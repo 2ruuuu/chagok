@@ -48,7 +48,21 @@
 - 홈: 내 카드, 이번 달 수집 현황, 인기 영화(KOBIS), 곧 개봉(TMDB)
 - PWA: 앱 출시 없이 웹으로만 운영할 계획이라 홈 화면 추가 · iOS 스플래시까지 넣음
 
+## 화면
+
+데스크톱 기준 (모바일 퍼스트로 만들고 태블릿 · 데스크톱 반응형 추가, 데이터는 시연용 데모 데이터)
+
+| 홈 | 내 수집 현황 · 인기 영화 |
+| --- | --- |
+| <img src="docs/screenshots/home.webp" alt="홈: 인사말과 내 카드 캐러셀" /> | <img src="docs/screenshots/home-stats.webp" alt="홈: 이번 달 수집 현황과 요즘 인기 있는 영화" /> |
+| **컬렉션** | **랭킹** |
+| <img src="docs/screenshots/collection.webp" alt="컬렉션: 연도별 카드 그리드" /> | <img src="docs/screenshots/ranking.webp" alt="랭킹: 내 순위 패널과 시상대 · 순위 목록" /> |
+
 ## 티켓 인증
+
+<p align="center">
+  <img src="docs/screenshots/verify.webp" alt="티켓 인증 첫 화면: 촬영 안내와 앨범에서 업로드" width="720" />
+</p>
 
 ```mermaid
 flowchart TD
