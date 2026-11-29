@@ -22,6 +22,13 @@
 - Vercel Hobby 플랜
 - 함수 리전 icn1(서울): vercel.json regions. Supabase가 ap-northeast-2(서울)라 맞춤 (기본값 iad1이면 DB 조회마다 미국 왕복)
 
+## 메일 (SMTP)
+
+- Supabase Auth 메일(가입 인증 번호)은 Resend SMTP로 보냄 (Supabase 대시보드 Authentication SMTP 설정, 코드엔 안 남음)
+- 지금은 도메인 미인증 -> resend.dev 테스트 발송이라 Resend 계정 이메일로만 감, 다른 주소는 실패 (토스트 "인증번호를 보내지 못했어요.")
+- 커스텀 SMTP를 쓰면 Supabase 조직 멤버 초대로는 안 풀림 (그건 기본 메일 서버 제한)
+- 출시 전: 도메인을 사서 Resend에서 인증하고, Supabase SMTP 보내는 주소를 그 도메인으로 바꾸기
+
 ## keep-alive cron
 
 Supabase 무료 플랜은 한동안 안 쓰면 일시정지됨 -> 매일 한 번 DB 조회해서 막음
