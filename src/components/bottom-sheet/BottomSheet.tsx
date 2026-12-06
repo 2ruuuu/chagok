@@ -30,7 +30,8 @@ interface BottomSheetProps {
 }
 
 /**
- * 화면 하단에서 올라오는 시트.
+ * 화면 하단에서 올라오는 시트. 데스크톱(xl)은 화면 가운데 팝업으로 (아래에서 올라오는 건 터치 화면 방식이라)
+ * - 데스크톱: 가운데 최대 400px, 네 모서리 둥글게, 손잡이 숨김, 살짝 올라오며 나타남 (CSS xl:만, 동작은 같음)
  * - body에 포털로 렌더링, 열려 있는 동안 뒤 페이지 스크롤 잠금
  * - 열리면 시트로 포커스 이동, Tab은 시트 안에서만 순환, 닫히면 원래 위치로 포커스 복귀
  * - 배경 탭 / ESC로 닫기 (dismissible)
@@ -141,7 +142,10 @@ const BottomSheet = ({
       <div
         className={cn(
           "absolute inset-x-0 bottom-0 mx-auto w-full max-w-107.5 transition-transform duration-300 ease-out motion-reduce:transition-none",
-          visible ? "translate-y-0" : "translate-y-full",
+          "xl:top-1/2 xl:bottom-auto xl:max-w-100 xl:transition-[translate,opacity] xl:motion-reduce:transition-none",
+          visible
+            ? "translate-y-0 xl:-translate-y-1/2 xl:opacity-100"
+            : "translate-y-full xl:translate-y-[-45%] xl:opacity-0",
         )}
       >
         {above && (
@@ -158,10 +162,16 @@ const BottomSheet = ({
           onKeyDown={handlePanelKeyDown}
           className={cn(
             "rounded-t-3xl bg-background-elevated-normal pb-[max(2rem,env(safe-area-inset-bottom))] text-label-normal outline-none",
+            // 데스크톱 팝업: 네 모서리 둥글게, 화면보다 길면 안에서 스크롤
+            "xl:max-h-[calc(100dvh-4rem)] xl:overflow-y-auto xl:rounded-3xl xl:pb-6",
             className,
           )}
         >
-          <div className="flex justify-center pt-3" aria-hidden="true">
+          {/* 손잡이: 데스크톱은 안 보이게 (자리는 남겨 위 여백 유지) */}
+          <div
+            className="flex justify-center pt-3 xl:invisible"
+            aria-hidden="true"
+          >
             <span className="h-1 w-10 rounded-full bg-neutral-10" />
           </div>
           {children}

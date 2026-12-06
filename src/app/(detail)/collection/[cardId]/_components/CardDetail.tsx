@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import ThreeDotIcon from "@/assets/icons/three-dot.svg";
 import CloseIcon from "@/assets/icons/X.svg";
 import Button from "@/components/button/Button";
@@ -11,19 +11,24 @@ import TicketCard from "@/components/ticket-card/TicketCard";
 import TicketInfo from "@/components/ticket-info/TicketInfo";
 import Toast from "@/components/toast/Toast";
 import { useCardImage } from "@/hooks/useCardImage";
+import { useMediaQuery, XL_QUERY } from "@/hooks/useMediaQuery";
 import type { CollectionCard } from "@/lib/cards/my-cards";
-import CardMenuSheet from "./CardMenuSheet";
+import CardMenuSheet, { CARD_MENU_ID } from "./CardMenuSheet";
 import DeleteCardDialog from "./DeleteCardDialog";
 
 interface CardDetailProps {
   card: CollectionCard;
 }
 
-/** 카드 상세: 탭해서 앞/뒷면 뒤집기, ⋮ 메뉴, 컬렉션으로 돌아가기 */
+/** 카드 상세: 탭해서 앞/뒷면 뒤집기, ⋮ 메뉴(데스크톱은 드롭다운), 컬렉션으로 돌아가기 */
 const CardDetail = ({ card }: CardDetailProps) => {
   const router = useRouter();
   const [flipped, setFlipped] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // ⋮ 메뉴: 데스크톱(xl)은 버튼 아래 드롭다운, 그 외는 바텀시트
+  const isDesktop = useMediaQuery(XL_QUERY);
+  const menuContainerRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   // 컬렉션에서 들어왔으면 뒤로가기(연도 탭 · 정렬 유지), 링크로 바로 들어왔으면 컬렉션으로
@@ -49,16 +54,43 @@ const CardDetail = ({ card }: CardDetailProps) => {
         >
           <Image src={CloseIcon} alt="" aria-hidden className="size-6" />
         </button>
-        <button
-          type="button"
-          aria-label="카드 메뉴"
-          aria-haspopup="dialog"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen(true)}
-          className="-mr-1 flex size-8 cursor-pointer items-center justify-center outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
-        >
-          <Image src={ThreeDotIcon} alt="" aria-hidden className="size-6" />
-        </button>
+        <div ref={menuContainerRef} className="relative">
+          <button
+            ref={menuButtonRef}
+            type="button"
+            aria-label="카드 메뉴"
+            aria-haspopup={isDesktop ? "menu" : "dialog"}
+            aria-expanded={menuOpen}
+            aria-controls={menuOpen && isDesktop ? CARD_MENU_ID : undefined}
+            onClick={() => setMenuOpen((value) => !value)}
+            className="-mr-1 flex size-8 cursor-pointer items-center justify-center outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
+          >
+            <Image src={ThreeDotIcon} alt="" aria-hidden className="size-6" />
+          </button>
+          <CardMenuSheet
+            open={menuOpen}
+            onClose={() => setMenuOpen(false)}
+            onSaveImage={() => {
+              setMenuOpen(false);
+              cardImage.save();
+            }}
+            onShare={
+              cardImage.canShare
+                ? () => {
+                    setMenuOpen(false);
+                    cardImage.openShare();
+                  }
+                : undefined
+            }
+            onDelete={() => {
+              setMenuOpen(false);
+              setDeleteOpen(true);
+            }}
+            isDesktop={isDesktop}
+            containerRef={menuContainerRef}
+            triggerRef={menuButtonRef}
+          />
+        </div>
       </header>
 
       <main className="flex flex-1 flex-col items-center">
@@ -90,26 +122,6 @@ const CardDetail = ({ card }: CardDetailProps) => {
         </Button>
       </div>
 
-      <CardMenuSheet
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        onSaveImage={() => {
-          setMenuOpen(false);
-          cardImage.save();
-        }}
-        onShare={
-          cardImage.canShare
-            ? () => {
-                setMenuOpen(false);
-                cardImage.openShare();
-              }
-            : undefined
-        }
-        onDelete={() => {
-          setMenuOpen(false);
-          setDeleteOpen(true);
-        }}
-      />
       <DeleteCardDialog
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}

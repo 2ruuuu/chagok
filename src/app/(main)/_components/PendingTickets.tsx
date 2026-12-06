@@ -32,7 +32,9 @@ interface PendingTicketsProps {
 /**
  * 홈 "확인 중인 티켓": 직접 확인이 필요한 티켓(검수 대상)의 진행 상태.
  * 확인 완료를 누르면 별점부터 이어 쓰고, 확인 실패를 누르면 다시 인증함. 없으면 섹션을 숨김.
- * TODO: 태블릿 · 데스크톱 배치는 반응형 작업 때 (지금은 모바일 시안 그대로)
+ * 반응형 (시안 없이 만든 것, 2026-12-05): 모바일 한 줄씩 / 태블릿(md) 2열 / 데스크톱(xl) 3열 (최대 3개라 한 줄)
+ * - 데스크톱은 제목 · 카드 · 글자를 한 단계 크게 (홈 SectionHeader와 같은 heading3), 호버하면 배경 살짝 밝게
+ * - 토스트는 하단 바 위(bottom-28), 데스크톱은 하단 바가 없어서 아래로
  */
 const PendingTickets = ({ tickets }: PendingTicketsProps) => {
   const router = useRouter();
@@ -77,23 +79,28 @@ const PendingTickets = ({ tickets }: PendingTicketsProps) => {
   };
 
   return (
-    <section aria-labelledby={TITLE_ID} className="mt-10 flex flex-col gap-4">
-      <h2 id={TITLE_ID} className="px-1 text-label1 text-static-white">
+    <section
+      aria-labelledby={TITLE_ID}
+      className="mt-10 flex flex-col gap-4 xl:gap-5"
+    >
+      <h2
+        id={TITLE_ID}
+        className="px-1 text-label1 text-static-white xl:text-heading3 xl:font-semibold"
+      >
         확인 중인 티켓
       </h2>
-      <ul className="flex flex-col gap-2.5">
+      <ul className="grid gap-2.5 md:grid-cols-2 md:gap-3 xl:grid-cols-3 xl:gap-4">
         {items.map((ticket) => (
           <li key={ticket.id}>
             <button
               type="button"
               onClick={() => handleClick(ticket)}
-              className="flex w-full cursor-pointer items-center gap-4 rounded-lg border border-line-normal bg-common-0/4 p-3 text-left outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
+              className="flex h-full w-full cursor-pointer items-center gap-4 rounded-lg border border-line-normal bg-common-0/4 p-3 text-left outline-none transition-colors focus-visible:outline-2 focus-visible:outline-primary-40 xl:gap-5 xl:p-4 xl:hover:bg-common-0/8"
             >
               <MiniCard
                 poster={ticket.poster}
-                showBadge={false}
-                sizes="60px"
-                className="h-21 w-15"
+                sizes="(min-width: 1440px) 80px, 60px"
+                className="h-21 w-15 xl:h-28 xl:w-20"
               />
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span
@@ -106,10 +113,10 @@ const PendingTickets = ({ tickets }: PendingTicketsProps) => {
                 >
                   {STATUS_LABEL[ticket.status]}
                 </span>
-                <span className="truncate text-label1 text-static-white">
+                <span className="truncate text-label1 text-static-white xl:text-body1 xl:font-semibold">
                   {ticket.title}
                 </span>
-                <span className="truncate text-caption1 text-neutral-20">
+                <span className="truncate text-caption1 text-neutral-20 xl:text-label2">
                   {getDescription(ticket)}
                 </span>
               </span>
@@ -119,7 +126,7 @@ const PendingTickets = ({ tickets }: PendingTicketsProps) => {
       </ul>
       <Toast
         message={toast}
-        className="pointer-events-none fixed inset-x-0 bottom-28 z-50 flex justify-center"
+        className="pointer-events-none fixed inset-x-0 bottom-28 z-50 flex justify-center xl:bottom-10"
       />
     </section>
   );
