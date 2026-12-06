@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import ChevronRightIcon from "@/assets/icons/chevron-right.svg";
+import ChevronRightIcon from "@/assets/icons/chevron-right-gray.svg";
 import TicketCard, { type Ticket } from "@/components/ticket-card/TicketCard";
 import TicketInfo from "@/components/ticket-info/TicketInfo";
 import { cn } from "@/lib/cn";

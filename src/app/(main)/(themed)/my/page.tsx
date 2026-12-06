@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import ChevronRightIcon from "@/assets/icons/chevron-right.svg";
+import ChevronRightIcon from "@/assets/icons/chevron-right-gray.svg";
 import PencilFilledIcon from "@/assets/icons/pencil-filled.svg";
 import SettingIcon from "@/assets/icons/setting-white.svg";
 import Avatar from "@/components/avatar/Avatar";

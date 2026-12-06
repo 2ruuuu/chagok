@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import ChevronRightIcon from "@/assets/icons/chevron-right.svg";
+import ChevronRightIcon from "@/assets/icons/chevron-right-gray.svg";
 import TmdbLogo from "@/assets/icons/tmdb.svg";
 import PageHeader from "@/components/page-header/PageHeader";
 import { APP_VERSION } from "@/constants/app";

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import Check from "@/assets/icons/check.svg";
 import CheckActive from "@/assets/icons/check-active.svg";
-import ChevronRight from "@/assets/icons/chevron-right.svg";
+import ChevronRight from "@/assets/icons/chevron-right-gray.svg";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import Button from "@/components/button/Button";
 import Toast from "@/components/toast/Toast";

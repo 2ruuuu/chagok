@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import ChevronRight from "@/assets/icons/chevron-right.svg";
+import ChevronRight from "@/assets/icons/chevron-right-gray.svg";
 
 interface SectionHeaderProps {
   /** <section aria-labelledby>에 연결할 제목 id */
