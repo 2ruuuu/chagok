@@ -1,16 +1,13 @@
-import Button from "@/components/button/Button";
+import Link from "next/link";
+import { buttonVariants } from "@/components/button/Button";
 import HorizontalScroll from "@/components/horizontal-scroll/HorizontalScroll";
+import { POPULAR_MOVIES_HREF } from "@/constants/nav";
+import { formatAudience } from "@/lib/movies/format";
 import type { PopularMovie } from "@/lib/movies/types";
 import MoviePosterImage from "./MoviePosterImage";
 import SectionHeader from "./SectionHeader";
 
 const TITLE_ID = "popular-movies-title";
-
-/** 누적 관객 수: 1만 명 이상은 만 단위(200만 명), 그 아래는 그대로(9,876명) */
-const formatAudience = (count: number) =>
-  count >= 10_000
-    ? `${Math.floor(count / 10_000).toLocaleString("ko-KR")}만 명`
-    : `${count.toLocaleString("ko-KR")}명`;
 
 interface PopularMoviesProps {
   movies: PopularMovie[];
@@ -28,7 +25,11 @@ const PopularMovies = ({ movies }: PopularMoviesProps) => {
       aria-labelledby={TITLE_ID}
       className="mt-15 flex flex-col gap-5 xl:mt-0"
     >
-      <SectionHeader id={TITLE_ID} title="요즘 인기 있는 🔥" />
+      <SectionHeader
+        id={TITLE_ID}
+        title="요즘 인기 있는 🔥"
+        href={POPULAR_MOVIES_HREF}
+      />
       {movies.length > 0 ? (
         <HorizontalScroll
           aria-label="요즘 인기 있는 영화"
@@ -83,10 +84,12 @@ const PopularMovies = ({ movies }: PopularMoviesProps) => {
           박스오피스 정보를 불러오지 못했어요.
         </p>
       )}
-      {/* TODO: 랭킹 페이지가 생기면 <Link className={buttonVariants({ variant: "outline" })}>로 */}
-      <Button type="button" variant="outline">
+      <Link
+        href={POPULAR_MOVIES_HREF}
+        className={buttonVariants({ variant: "outline" })}
+      >
         랭킹 더보기
-      </Button>
+      </Link>
     </section>
   );
 };

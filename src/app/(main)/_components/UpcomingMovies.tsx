@@ -1,4 +1,5 @@
 import HorizontalScroll from "@/components/horizontal-scroll/HorizontalScroll";
+import { UPCOMING_MOVIES_HREF } from "@/constants/nav";
 import { cn } from "@/lib/cn";
 import type { UpcomingMovie } from "@/lib/movies/types";
 import MoviePosterImage from "./MoviePosterImage";
@@ -14,13 +15,17 @@ interface UpcomingMoviesProps {
 }
 
 /**
- * 홈 다섯 번째 섹션: 곧 개봉하는 영화 (TMDB, 가로 캐러셀, D-N 뱃지)
+ * 홈 다섯 번째 섹션: 곧 개봉하는 영화 (TMDB, 가로 캐러셀, D-N 뱃지), 제목 옆 화살표 -> /movies/upcoming
  * 데스크톱(xl)은 가로 스크롤 대신 5열 그리드, 포스터가 칸 폭에 맞춰 커짐 (비율 100:143 유지)
  */
 const UpcomingMovies = ({ movies }: UpcomingMoviesProps) => {
   return (
     <section aria-labelledby={TITLE_ID} className="mt-15 flex flex-col gap-5">
-      <SectionHeader id={TITLE_ID} title="곧 개봉해요 🎬" />
+      <SectionHeader
+        id={TITLE_ID}
+        title="곧 개봉해요 🎬"
+        href={UPCOMING_MOVIES_HREF}
+      />
       {movies.length > 0 ? (
         <HorizontalScroll
           aria-label="곧 개봉해요"

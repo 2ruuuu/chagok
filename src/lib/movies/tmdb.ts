@@ -22,6 +22,7 @@ const movieListSchema = z.object({
       release_date: z.string().optional().default(""),
     }),
   ),
+  total_pages: z.number().optional().default(1),
 });
 
 const releaseDatesSchema = z.object({
@@ -34,6 +35,8 @@ const releaseDatesSchema = z.object({
           release_date: z.string(),
           /** 1 프리미어, 2 제한 상영, 3 극장 개봉, 4 디지털, 5 실물, 6 TV */
           type: z.number(),
+          /** 관람등급 (한국: All · 12 · 15 · 18 · Restricted Screening 등, 개봉 전엔 빈 경우 많음) */
+          certification: z.string().optional().default(""),
         }),
       ),
     }),
@@ -43,6 +46,22 @@ const releaseDatesSchema = z.object({
 const creditsSchema = z.object({
   cast: z.array(z.object({ name: z.string(), order: z.number() })),
   crew: z.array(z.object({ name: z.string(), job: z.string() })),
+});
+
+/** 영화 상세 + 크레딧 + 개봉 정보 (append_to_response로 한 번에) */
+const movieDetailSchema = z.object({
+  id: z.number(),
+  title: z.string(),
+  poster_path: z.string().nullable(),
+  overview: z.string().nullable().optional(),
+  /** 분, 개봉 전엔 0이나 null인 경우 많음 */
+  runtime: z.number().nullable().optional(),
+  genres: z
+    .array(z.object({ name: z.string() }))
+    .optional()
+    .default([]),
+  credits: creditsSchema.optional(),
+  release_dates: releaseDatesSchema.optional(),
 });
 
 export type TmdbMovie = z.infer<typeof movieListSchema>["results"][number];
@@ -113,6 +132,27 @@ export const discoverKoreanReleases = async (from: string, to: string) => {
   return data?.results ?? [];
 };
 
+/**
+ * 한국 개봉 정보: 개봉일 YYYY-MM-DD (극장 개봉 → 제한 상영 순으로 가장 이른 날) + 관람등급 (적혀 있는 것, 없으면 빈 문자열)
+ */
+const koreanRelease = (
+  data: z.output<typeof releaseDatesSchema> | null | undefined,
+) => {
+  const korea = data?.results.find((item) => item.iso_3166_1 === "KR");
+  if (!korea) return null;
+  const pick = (type: number) =>
+    korea.release_dates
+      .filter((item) => item.type === type)
+      .sort((a, b) => a.release_date.localeCompare(b.release_date))[0];
+  const release = pick(3) ?? pick(2);
+  if (!release) return null;
+  const certification =
+    release.certification ||
+    korea.release_dates.find((item) => item.certification)?.certification ||
+    "";
+  return { date: release.release_date.slice(0, 10), certification };
+};
+
 /** 한국 극장 개봉일 YYYY-MM-DD (극장 개봉 → 제한 상영 순으로 찾음). 없으면 null */
 export const getKoreanReleaseDate = async (movieId: number) => {
   const data = await tmdbFetch(
@@ -121,15 +161,18 @@ export const getKoreanReleaseDate = async (movieId: number) => {
     releaseDatesSchema,
     DAY,
   );
-  const korea = data?.results.find((item) => item.iso_3166_1 === "KR");
-  if (!korea) return null;
-  const pick = (type: number) =>
-    korea.release_dates
-      .filter((item) => item.type === type)
-      .map((item) => item.release_date.slice(0, 10))
-      .sort()[0];
-  return pick(3) ?? pick(2) ?? null;
+  return koreanRelease(data)?.date ?? null;
 };
+
+/** 크레딧 -> 감독 · 출연 (출연은 크레딧 순서대로) */
+const toPeople = (data: z.output<typeof creditsSchema>) => ({
+  directors: data.crew
+    .filter((person) => person.job === "Director")
+    .map((person) => person.name),
+  cast: [...data.cast]
+    .sort((a, b) => a.order - b.order)
+    .map((person) => person.name),
+});
 
 /** 감독 · 출연 (출연은 크레딧 순서대로). 잘 안 바뀌어서 7일 캐시 */
 export const getMovieCredits = async (movieId: number) => {
@@ -139,13 +182,70 @@ export const getMovieCredits = async (movieId: number) => {
     creditsSchema,
     7 * DAY,
   );
+  return data ? toPeople(data) : null;
+};
+
+/**
+ * 한국 극장 개봉일이 from~to(YYYY-MM-DD) 사이인 영화 전부 (곧 개봉하는 영화 페이지).
+ * discover는 한 번에 20편이라 마지막 페이지까지 받되 최대 maxPages까지 (인기순이라 뒤쪽은 거의 안 알려진 영화)
+ */
+export const discoverAllKoreanReleases = async (
+  from: string,
+  to: string,
+  maxPages = 5,
+) => {
+  const fetchPage = (page: number) =>
+    tmdbFetch(
+      "/discover/movie",
+      {
+        region: "KR",
+        with_release_type: "2|3", // 제한 상영 · 극장 개봉
+        "release_date.gte": from,
+        "release_date.lte": to,
+        sort_by: "popularity.desc",
+        include_adult: "false",
+        page: String(page),
+      },
+      movieListSchema,
+      6 * 60 * 60,
+    );
+
+  const first = await fetchPage(1);
+  if (!first) return [];
+  const lastPage = Math.min(first.total_pages, maxPages);
+  const rest = await Promise.all(
+    Array.from({ length: lastPage - 1 }, (_, index) => fetchPage(index + 2)),
+  );
+  // 페이지마다 따로 캐시돼서 인기순이 바뀌면 같은 영화가 두 번 올 수 있음 -> id로 한 번만
+  const seen = new Set<number>();
+  return [first, ...rest]
+    .flatMap((data) => data?.results ?? [])
+    .filter((movie) => {
+      if (seen.has(movie.id)) return false;
+      seen.add(movie.id);
+      return true;
+    });
+};
+
+/**
+ * 곧 개봉하는 영화 페이지용 영화 정보: 상세(장르 · 러닝타임 · 줄거리) + 감독 · 출연 + 한국 개봉일 · 관람등급을 한 번에.
+ * 개봉 전이라 정보가 바뀔 수 있어서 하루 캐시
+ */
+export const getMovieDetail = async (movieId: number) => {
+  const data = await tmdbFetch(
+    `/movie/${movieId}`,
+    { append_to_response: "credits,release_dates" },
+    movieDetailSchema,
+    DAY,
+  );
   if (!data) return null;
   return {
-    directors: data.crew
-      .filter((person) => person.job === "Director")
-      .map((person) => person.name),
-    cast: [...data.cast]
-      .sort((a, b) => a.order - b.order)
-      .map((person) => person.name),
+    title: data.title,
+    posterPath: data.poster_path,
+    overview: data.overview?.trim() || null,
+    runtime: data.runtime || null,
+    genres: data.genres.map((genre) => genre.name),
+    ...(data.credits ? toPeople(data.credits) : { directors: [], cast: [] }),
+    release: koreanRelease(data.release_dates),
   };
 };
