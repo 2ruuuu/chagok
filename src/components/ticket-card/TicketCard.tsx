@@ -1,9 +1,11 @@
 "use client";
 
+import { cva } from "class-variance-authority";
 import Image, { type StaticImageData } from "next/image";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
-import BadgeCheck from "@/assets/icons/badge-check.svg";
 import BadgeCheckGreen from "@/assets/icons/badge-check-green.svg";
+import CardFrame, { isFramedTier } from "@/components/card-frame/CardFrame";
+import type { CardTier } from "@/lib/cards/tier";
 import { cn } from "@/lib/cn";
 
 export type Ticket = {
@@ -12,6 +14,8 @@ export type Ticket = {
   /** import한 이미지 또는 이미지 URL (TMDB 포스터 등) */
   poster: StaticImageData | string;
   format: string;
+  /** 카드 등급 (lib/cards/tier.ts). 브론즈~레드는 테두리 · 뒷면 색이 달라짐, 없으면 노테두리 */
+  tier?: CardTier;
   theater: string;
   screen: string;
   watchedAt: string;
@@ -52,7 +56,7 @@ interface TicketCardProps {
   flipped?: boolean;
   onFlippedChange?: (flipped: boolean) => void;
   /**
-   * 지금 주목받는 카드인지 (캐러셀 가운데). false면 계속 도는 효과(빛 쓸기 · 배지 테두리 회전)를 끔 (화면에 여러 장일 때 성능).
+   * 지금 주목받는 카드인지 (캐러셀 가운데). false면 계속 도는 효과(빛 쓸기)를 끔 (화면에 여러 장일 때 성능).
    * 안 넘기면 true (카드 상세처럼 한 장만 있을 때)
    */
   active?: boolean;
@@ -214,19 +218,14 @@ interface CardFaceProps {
 }
 
 interface CardFrontProps extends CardFaceProps {
-  /** 계속 도는 효과(빛 쓸기 · 배지 테두리 회전), 가운데 카드만 */
+  /** 계속 도는 효과(빛 쓸기), 가운데 카드만 */
   animated: boolean;
 }
 
 const CardFront = ({ ticket, flipped, animated }: CardFrontProps) => {
-  return (
-    <span
-      className={cn(
-        FACE_CLASS,
-        "bg-neutral-99",
-        flipped && "motion-reduce:opacity-0",
-      )}
-    >
+  // 포스터 + 효과. 등급 카드는 프레임 안 창에, 기본 카드는 면에 꽉 차게
+  const art = (
+    <>
       <Image
         src={ticket.poster}
         alt={`${ticket.title} 포스터`}
@@ -255,32 +254,53 @@ const CardFront = ({ ticket, flipped, animated }: CardFrontProps) => {
           )}
         />
       )}
+    </>
+  );
 
-      <span
-        className={cn(
-          "holo-ring absolute top-3 right-3 flex items-center gap-1 rounded-full py-1 pr-2.5 pl-1.5",
-          "bg-material-dimmer backdrop-blur-md",
-        )}
-      >
-        {/* 회전 테두리: 틀(링 모양)은 가만히, 안의 무지개만 transform으로 돎. 옆 카드는 멈춤 */}
-        <span aria-hidden className="holo-ring-frame">
-          <span
-            className={cn(
-              "holo-ring-gradient",
-              animated && "animate-holo-ring motion-reduce:animate-none",
-            )}
-          />
-        </span>
-        <Image src={BadgeCheck} alt="" aria-hidden className="size-4" />
-        <span className="text-caption2 font-semibold tracking-wider text-static-white">
-          VERIFIED
-        </span>
-      </span>
+  return (
+    <span
+      className={cn(
+        FACE_CLASS,
+        "bg-neutral-99",
+        flipped && "motion-reduce:opacity-0",
+      )}
+    >
+      {isFramedTier(ticket.tier) ? (
+        <CardFrame
+          tier={ticket.tier}
+          format={ticket.format}
+          theater={ticket.theater}
+        >
+          {art}
+        </CardFrame>
+      ) : (
+        art
+      )}
     </span>
   );
 };
 
+// 뒷면 등급 색 (card-effects.css 등급 뒷면): 바탕 · 무지개 띠 · 금속 글자. 노테두리 · 다이아는 기본 뒷면
+const backTierVariants = cva("", {
+  variants: {
+    tier: {
+      standard: "",
+      bronze: "back-bronze holo-bronze",
+      silver: "back-silver holo-silver",
+      gold: "back-gold holo-gold",
+      diamond: "",
+      red: "back-red holo-wine",
+    },
+  },
+});
+
+/** 뒷면 머리글 · 포맷을 등급 색 금속 글자로 쓰는 등급 */
+const hasMetalBack = (tier: CardTier | undefined) =>
+  tier === "bronze" || tier === "silver" || tier === "gold" || tier === "red";
+
 const CardBack = ({ ticket, flipped }: CardFaceProps) => {
+  const metal = hasMetalBack(ticket.tier);
+
   const rows = [
     ["극장", ticket.theater],
     ["상영관", ticket.screen],
@@ -293,6 +313,7 @@ const CardBack = ({ ticket, flipped }: CardFaceProps) => {
       className={cn(
         FACE_CLASS,
         "card-notched [--notch-y:66%] motion-safe:rotate-y-180",
+        backTierVariants({ tier: ticket.tier ?? "standard" }),
         !flipped && "motion-reduce:opacity-0",
       )}
     >
@@ -303,10 +324,20 @@ const CardBack = ({ ticket, flipped }: CardFaceProps) => {
 
       <span className="relative flex h-full flex-col px-5 pt-6 pb-5">
         <span className="flex items-center justify-between">
-          <span className="foil-text text-label3 font-semibold tracking-widest">
-            CHAGOK TICKET
+          <span
+            className={cn(
+              "text-label3 font-semibold tracking-widest",
+              metal ? "foil-metal" : "foil-text",
+            )}
+          >
+            {ticket.tier === "red" ? "CHAGOK LANDMARK" : "CHAGOK TICKET"}
           </span>
-          <span className="holo-text text-label3 font-extrabold tracking-widest">
+          <span
+            className={cn(
+              "text-label3 font-extrabold tracking-widest",
+              metal ? "foil-metal" : "holo-text",
+            )}
+          >
             {ticket.format}
           </span>
         </span>

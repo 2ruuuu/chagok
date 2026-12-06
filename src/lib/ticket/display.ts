@@ -1,4 +1,5 @@
 import type { RecognizedTicket } from "@/app/verify/_stores/useVerifyStore";
+import { cardTier, screenFormat } from "@/lib/cards/tier";
 import { type AutoChain, type Chain, isAutoChain } from "./normalize";
 
 /**
@@ -11,9 +12,6 @@ const CHAIN_LABELS: Record<AutoChain, string> = {
   lotte: "롯데시네마",
   megabox: "메가박스",
 };
-
-// 상영관 이름에서 상영 포맷 (없으면 2D)
-const FORMAT_PATTERN = /IMAX|4DX|SCREENX|DOLBY|MX4D|SUPER\s*4D/i;
 
 const KST_PARTS = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Seoul",
@@ -65,9 +63,14 @@ export const showtimeParts = (screenedAt: Date) => {
   };
 };
 
-/** 상영관 이름에서 상영 포맷 (IMAX · 4DX · SCREENX · DOLBY 등, 없으면 2D) */
-export const formatFromScreen = (screen: string | null) =>
-  screen?.match(FORMAT_PATTERN)?.[0].toUpperCase() ?? "2D";
+/**
+ * 상영관 이름에서 상영 포맷 (IMAX · DOLBY CINEMA · 4DX · SCREENX 등, 없으면 2D).
+ * 규칙은 lib/cards/tier.ts (CGV "Dolby"는 Dolby Atmos라 체인도 같이 봄)
+ */
+export const formatFromScreen = (
+  screen: string | null,
+  chain: Chain | null = null,
+) => screenFormat(screen, chain).format;
 
 export const buildRecognizedTicket = (input: {
   ticketId: string;
@@ -93,7 +96,13 @@ export const buildRecognizedTicket = (input: {
   releasedAt: `${input.movie.releasedAt.replaceAll("-", ".")}.`,
   country: input.movie.country,
   genres: input.movie.genres,
-  format: formatFromScreen(input.screen),
+  format: formatFromScreen(input.screen, input.chain),
+  // 카드 등급 (성지 · 프리미엄 · 스페셜 · 기본): 발급 화면 카드에 바로 보임
+  tier: cardTier({
+    chain: input.chain,
+    theater: input.theater,
+    screen: input.screen,
+  }).tier,
   theater: theaterLabel(input.chain, input.theater, input.rawTheater),
   screen: input.screen ?? "",
   ...showtimeParts(input.screenedAt),

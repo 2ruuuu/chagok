@@ -106,10 +106,8 @@ const ConfirmView = () => {
 
               <div className="mt-10 flex flex-col gap-5">
                 <section className="flex gap-5 rounded-lg border border-line-normal bg-common-0/10 p-5">
-                  {/* 발급 전이라 VERIFIED 배지 없음 */}
                   <MiniCard
                     poster={ticket.poster}
-                    showBadge={false}
                     sizes="100px"
                     className="h-35 w-25"
                   />

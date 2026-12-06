@@ -1,11 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Ticket } from "@/components/ticket-card/TicketCard";
-import {
-  formatFromScreen,
-  showtimeParts,
-  theaterLabel,
-} from "@/lib/ticket/display";
+import { showtimeParts, theaterLabel } from "@/lib/ticket/display";
 import type { Chain } from "@/lib/ticket/normalize";
+import { cardTier } from "./tier";
 
 /**
  * 내 카드 조회 (cards + tickets + movies + reviews). 컬렉션 · 카드 상세 · 마이에서 씀
@@ -60,6 +57,11 @@ const toCollectionCard = (row: CardRow): CollectionCard | null => {
     ? ticket.reviews[0]
     : ticket.reviews;
   const { watchedAt, showtime } = showtimeParts(new Date(ticket.screened_at));
+  const { format, tier } = cardTier({
+    chain: ticket.chain,
+    theater: ticket.theater,
+    screen: ticket.screen,
+  });
 
   return {
     id: row.id,
@@ -67,7 +69,8 @@ const toCollectionCard = (row: CardRow): CollectionCard | null => {
     originalTitle: movie.original_title,
     // TODO: 포스터 없는 영화는 아직 발급 단계에서 걸러짐 (인식 때 검수로). 빈 포스터 시안 나오면 처리
     poster: movie.poster_url ?? "",
-    format: formatFromScreen(ticket.screen),
+    format,
+    tier,
     theater: theaterLabel(
       ticket.chain,
       ticket.theater,

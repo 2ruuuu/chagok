@@ -95,7 +95,11 @@ export const buildHomeCards = (cards: CollectionCard[], now = new Date()) => {
     monthCount: thisMonthCards.length,
     yearCount: yearCards.length,
     lastMonthCount: collectedIn(lastMonth.year, lastMonth.month).length,
-    cards: thisMonthCards.map((card) => ({ id: card.id, poster: card.poster })),
+    cards: thisMonthCards.map((card) => ({
+      id: card.id,
+      poster: card.poster,
+      tier: card.tier,
+    })),
     monthlyCounts,
     topFormats,
   };

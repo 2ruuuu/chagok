@@ -1,6 +1,7 @@
 import type { StaticImageData } from "next/image";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import type { CardTier } from "@/lib/cards/tier";
 import { DRAFT_LIFETIME_MS } from "../_constants";
 
 /** 서버가 티켓에서 읽어 온 값 + 대조한 영화 정보. 사용자는 고칠 수 없음 */
@@ -21,6 +22,8 @@ export type RecognizedTicket = {
   country: string;
   genres: string[];
   format: string;
+  /** 카드 등급 (lib/cards/tier.ts). 이 필드가 생기기 전에 저장된 진행 상태에는 없음 */
+  tier?: CardTier;
   theater: string;
   screen: string;
   /** 관람일 YYYY.MM.DD */

@@ -1,5 +1,6 @@
 import type { StaticImageData } from "next/image";
 import MiniCard from "@/components/mini-card/MiniCard";
+import type { CardTier } from "@/lib/cards/tier";
 import { cn } from "@/lib/cn";
 
 const MAX_CARDS = 5;
@@ -9,6 +10,8 @@ export type StackCard = {
   id: string;
   /** import한 이미지 또는 이미지 URL */
   poster: StaticImageData | string;
+  /** 카드 등급 (성지 · 프리미엄 · 스페셜은 금속 프레임) */
+  tier?: CardTier;
 };
 
 interface CardStackProps {
@@ -35,11 +38,10 @@ const CardStack = ({ cards, className }: CardStackProps) => {
           // 몇 번째 카드인지에 따라 달라지는 값이라 style로 계산
           style={{ left: `${((index * 54) / 296) * 100}%` }}
         >
-          {/* 위의 제목("N월에 모은 카드")이 내용을 설명하므로 포스터는 꾸밈용.
-              아래 카드의 배지는 어차피 가려지므로 맨 위 카드에만 */}
+          {/* 위의 제목("N월에 모은 카드")이 내용을 설명하므로 포스터는 꾸밈용 */}
           <MiniCard
             poster={card.poster}
-            showBadge={index === visibleCards.length - 1}
+            tier={card.tier}
             className="card-stack-item h-full w-full"
           />
         </li>
