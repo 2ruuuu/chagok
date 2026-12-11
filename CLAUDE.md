@@ -42,7 +42,7 @@ npx tsc --noEmit
 - lib/supabase/: 클라이언트 3개 + proxy
 - app/(detail): 하단 바 없는 전체 화면 (카드 상세 /collection/[cardId])
 - app/(main)/(themed): 테마 화면 + 하단 바 (마이)
-- app/(sub): 테마 화면, 하단 바 없음, 데스크톱은 TopNav (프로필 편집 · 알림 · 나의 감상 · 관람 리뷰 · 설정)
+- app/(sub): 테마 화면, 하단 바 없음, 데스크톱은 TopNav (프로필 편집 · 알림 · 나의 감상 · 관람 리뷰 · 설정 · 카드 등급 안내)
 - 테마 화면은 ThemedScreen(data-theme) 안이라 시맨틱 토큰이 테마 값으로 바뀜, 지금은 dark만 (화이트 · 나이트 모드는 나중에)
 - mocks/: 여러 라우트가 같이 쓰는 목데이터 (DB 생기면 교체)
 - hooks: 훅들
@@ -98,10 +98,11 @@ npx tsc --noEmit
 
 - 기획 판단 필요할 때: .claude/docs/product.md
 - 티켓 인증 (화면 · API · 테이블): .claude/docs/ticket-verify.md
-- 화면 · 컴포넌트 · Figma: .claude/docs/design-system.md
+- 화면 · 컴포넌트 · Figma: .claude/docs/design-system.md (랜딩 /welcome 포함)
 - DB: .claude/docs/supabase.md
 - 로그인 · 회원가입: .claude/docs/auth.md
 - 환경 변수 · 배포 · cron: .claude/docs/infra.md
+- 분석 · 에러 · 성능 도구 (Amplitude · Sentry · Speed Insights): .claude/docs/monitoring.md
 
 ## 물어보고 할 것 / 하지 말 것
 
@@ -118,11 +119,18 @@ npx tsc --noEmit
 
 ## 지금 상태
 
-- 끝: 이메일 가입/로그인, 티켓 카드 · 캐러셀 · 카드 묶음, 홈(내 카드 · 이번 달 수집 현황 cards 실데이터), 하단 바 아이콘, 랭킹(매일 00:00 집계 · 순위 변화 · 반응형), 컬렉션 · 카드 상세(cards 실데이터, 이미지로 저장 · 공유), 마이 · 프로필 편집(닉네임 · 사진) · 설정 다크 테마(ThemedScreen) · 반응형(가운데 한 열), 알림 · 공지 탭 목록(UI만, 데이터 없어서 지금은 빈 화면), 홈 인기 영화(KOBIS) · 곧 개봉(TMDB) 실데이터, 전체 화면 반응형(로그인 · 가입 · 카드 상세 포함), 티켓 인증 서버(인식 · 3사 지점 대조 · 확인 요청 · 카드 발급 · 검수 승인/반려, ticket-verify.md 구현 상태)
+- 끝: 이메일 가입/로그인, 티켓 카드 · 캐러셀 · 카드 묶음, 홈(내 카드 · 이번 달 수집 현황 cards 실데이터), 하단 바 아이콘, 랭킹(매일 00:00 집계 · 순위 변화 · 반응형), 컬렉션 · 카드 상세(cards 실데이터, 이미지로 저장 · 공유), 마이 · 프로필 편집(닉네임 · 사진) · 설정 다크 테마(ThemedScreen) · 반응형(가운데 한 열), 알림 · 공지 탭 목록(UI만, 데이터 없어서 지금은 빈 화면), 홈 인기 영화(KOBIS) · 곧 개봉(TMDB) 실데이터, 인기 영화 전체 보기(/movies/popular), 곧 개봉 전체 보기(/movies/upcoming, 30일 안 전부 · 관람 등급 아이콘), 카드 등급 테두리(노테두리 · 브론즈 · 실버 · 골드 · 다이아 · 레드, product.md 카드 등급), 전체 화면 반응형(로그인 · 가입 · 카드 상세 포함), 티켓 인증 서버(인식 · 3사 지점 대조 · 확인 요청 · 카드 발급 · 검수 승인/반려, ticket-verify.md 구현 상태), 랜딩(/welcome, 로그인 전 소개 · 반응형, design-system.md 랜딩)
 - 남음 (auth.md 할 일 참고)
+  - 랜딩 연결: proxy에서 비로그인 → /welcome · /welcome 공개 경로, 첫 카드 직후 홈 화면 추가 안내 (product.md 랜딩)
   - 소셜 로그인 실제 테스트 (코드 연결 · 약관 동의 · 가입 완료 기준 변경은 끝)
   - 비밀번호 찾기
   - 알림 · 나의 감상 · 관람 리뷰 · 설정 하위 항목: 빈 화면만 (시안 대기)
   - 카드 상세 TODO: 관람평 수정 · 카드 삭제 동작 (지금은 UI만)
   - 별 아이콘 (관람평 · 컬렉션 별점, 지금은 자리 비움 / "별점" 글자)
+  - 본격 배포 전 Amplitude · Sentry · Speed Insights 붙이기 (monitoring.md)
+  - 인기 영화 전체 보기: 홈 섹션이랑 내용 겹침 -> 디자이너랑 방향 정하기 (design-system.md 열린 질문)
+  - 카드 등급: 1차 구현 끝(/card-demo에서 확인) · 등급 안내(/collection/tiers) · 공유 이미지 테두리, 디자이너 확인 · 보조 배지(음향 · 좌석)는 아직 (product.md 카드 등급)
 - 다음: 카드 삭제 · 관람평 수정 -> 알림 · 공지 테이블 연결 (타입 · 규칙은 lib/notifications.ts)
+
+
+- Codex 리뷰 결과가 나와도, 내가 요청하기 전에는 코드를 수정하지 않는다. 결과 요약과 수정 제안만 한다.

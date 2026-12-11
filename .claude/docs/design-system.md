@@ -32,6 +32,7 @@
 - 예시: Heading2/Semibold -> text-heading2 font-semibold
 - 예시: Label1/Medium -> text-label1 font-medium
 - 폰트는 Pretendard Variable (src/assets/fonts/, layout.tsx에서 next/font/local로), 기본 font-sans
+- 랜딩(/welcome) 큰 제목 전용: text-hero1(56, 데스크톱) · text-hero2(44, 태블릿). 앱 화면은 display1까지만 (2026-12-11, 시안 없이 만든 것)
 
 ## 그림자 · 블러
 
@@ -74,13 +75,32 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - 카드 묶음: card-stack-item(왼쪽 · 아래 그림자), card-holo-static, holo-border
 - 작은 카드 그림자: card-mini-shadow (아래 그림자 + 흰 10% 테두리, 관람평 · 컬렉션)
 - 테마: ease-spring, animate-card-wobble, animate-card-sheen
+- 랜딩: landing-reveal (스크롤해서 화면에 들어올 때 아래에서 떠오름). animation-timeline: view()를 아는 브라우저만 움직이고 모르면 그대로 보임, 동작 줄이기면 없음
 - 홀로그램 색은 :root의 --holo-*
+  - card-holo-static(컬렉션 · 카드 묶음 작은 카드)만 초록을 회색 쪽으로 낮춤(green-30 45% + neutral-50) + 투명도 0.3 (2026-12-02): 초록이 제일 밝아 color-dodge에서 카드 왼쪽 위가 초록빛으로 번졌음
 - card-scene 붙은 바깥 요소에 포인터 값(--px, --py, --rx, --ry, --hyp, --lift)이 들어가고 안쪽 레이어가 읽어서 움직임
-- 새로 만들 땐 Tailwind 기본 클래스랑 이름 안 겹치게 (ring -> holo-ring, text-로 시작하면 tailwind-merge가 헷갈려서 foil-text)
+- 새로 만들 땐 Tailwind 기본 클래스랑 이름 안 겹치게 (ring 같은 이름은 holo- 붙이기, text-로 시작하면 tailwind-merge가 헷갈려서 foil-text)
 - 움직이는 효과는 prefers-reduced-motion일 때 멈추는 것까지 같이 작성
 - 계속 도는 효과는 transform · opacity로만 (background-position · 커스텀 속성(@property) 애니메이션은 매 프레임 다시 그려서 렉)
-- 인증 배지 회전 테두리: holo-ring(배지) > holo-ring-frame(링 마스크) > holo-ring-gradient(+ animate-holo-ring), 무지개 정사각형을 rotate로 돌림
-- TicketCard active=false(캐러셀 옆 카드)면 빛 쓸기 없음 · 배지 회전 멈춤, 가운데 카드만 움직임
+- 카드 앞면 VERIFIED 배지는 없앰 (2026-12-06, MiniCard · TicketCard · 공유 이미지 전부): 인증 표시는 뒷면 "관람 인증" + 인증번호로. 배지용 회전 테두리(holo-ring · animate-holo-ring)도 같이 지움
+- TicketCard active=false(캐러셀 옆 카드)면 빛 쓸기 없음, 가운데 카드만 움직임
+- 카드 등급 테두리 (2026-12-02, 6단계, 등급 규칙은 product.md 카드 등급)
+  - card-frame: 금속 테두리 바탕. 색 --frame-dark/mid/light/ink, 반사 세기 --frame-shine, 헤어라인 --frame-grain (포인터 따라 반사 줄 이동)
+  - frame-bronze · frame-silver · frame-gold · frame-diamond · frame-red 가 이 변수만 바꿈
+  - 재질로 구분: 브론즈 어두운 구리(반사 10%, 무광) < 실버 무채색 은(45%) < 골드 노란 금(55%) + 반짝이 < 다이아 푸른 얼음빛(45%) + card-frame-prism(은은한 무지개, color 블렌드) < 레드 와인빛(28%) + 포스터 창 가는 금 테 + holo-gold + 금박 글자
+  - 다이아 · 레드는 브론즈 · 실버처럼 은은하게 (2026-12-02): 커팅 면 · 진한 무지개 · 센 반짝이를 넣었더니 너무 화려해서 뺌, 반짝이는 --sparkle-base · --sparkle-gain으로 약하게
+  - card-frame-sparkle: 골드 · 다이아 · 레드, 색 · 블렌드 · 세기는 --sparkle-color · --sparkle-blend · --sparkle-base · --sparkle-gain (레드 금가루, 다이아 normal, 둘 다 약하게)
+  - card-art-window: 포스터 창 테두리 색 · 두께는 --window-rim · --window-rim-width (기본 검은 1px, 레드 금 1px)
+  - 명판 글자: plate-engrave(--frame-ink + 흰 하이라이트), 레드만 foil-gold. 브론즈는 바탕이 어두워서 ink를 밝게
+  - 등급 뒷면 (브론즈 · 실버 · 골드 · 레드, 노테두리 · 다이아는 기본 뒷면): TicketCard backTierVariants
+    - back-*: 바탕(card-back-bg의 --back-base) + 금속 글자 색(--foil), 글자가 흰색이라 등급 색을 neutral-99에 섞어 어둡게
+    - holo-bronze · holo-silver · holo-gold · holo-wine: 뒷면 무지개 띠 · 홀로그램(--holo-*)을 등급 색 한 계열로
+    - 머리글(CHAGOK TICKET, 레드는 CHAGOK LANDMARK) · 포맷은 foil-metal (--foil 색 금속 글자, 레드 명판도 이걸 씀)
+    - 레드 뒷면은 holo-wine: holo-gold를 쓰면 금 띠가 섞여 바탕이 갈색으로 보였음
+  - 레드는 쨍한 red-60 대신 red-80 · red-99(와인 · 버건디), 밝은 쪽만 금을 살짝 섞음 (red-60은 싸 보였음)
+  - 다이아는 blue-15 · blue-30으로 푸르게: 흰색 위주면 실버랑 비슷해 보였음
+  - 반사 줄(card-frame 첫 레이어)은 좁게(45~55%) 유지: 넓히면 쉬고 있을 때 테두리 전체가 하얗게 떠서 글자가 안 보였음
+  - 골드는 yellow-40 · yellow-20으로 채도 높게: medal-gold 그대로면 브론즈랑 비슷한 갈색으로 보였음
 
 ## 아이콘
 
@@ -113,10 +133,18 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - TicketCarousel 데스크톱(xl): 캐러셀 영역 양 끝(16 안쪽)에 좌우 화살표(chevron-right.svg, 왼쪽은 rotate-180), 첫 · 마지막 카드면 그쪽 화살표 숨김
 - CardStack: 최신순 카드 중 앞 5장만 겹쳐서 보여줌 (13장 넘겨도 5장), 클릭 없음, 카드는 MiniCard
 - CardStack은 상자 좌우 폭에 꽉 참: 묶음 <ul>은 폭 100% + 비율 296:112, 카드는 그 안에 absolute로 % 배치 (시안 카드 80, 한 장씩 54씩 오른쪽, 296 기준)
-- MiniCard: 기본 80×112 작은 인증 카드 (요즘 내가 본은 100×140으로 className · sizes 덮어씀) (포스터 + 고정 홀로그램 + VERIFIED 배지), CardStack · 최근 남긴 관람평 · 컬렉션 그리드에서 씀. 크게 쓰면 sizes 넘기기
+- CardFrame: 등급 테두리 공통 (TicketCard 앞면 · MiniCard가 같이 씀). tier가 standard(노테두리)가 아닐 때만 감싸고, 노테두리는 지금처럼 꽉 찬 포스터. 크기는 @container + cqw라 80px 카드부터 큰 카드까지 같은 비율, 각인 글자는 8.75rem 넘어야 보이고 극장 이름은 15rem 넘어야 보임
+- MiniCard: 기본 80×112 작은 인증 카드 (요즘 내가 본은 100×140으로 className · sizes 덮어씀) (포스터 + 고정 홀로그램), CardStack · 최근 남긴 관람평 · 컬렉션 그리드에서 씀. 크게 쓰면 sizes 넘기기
 - Dialog: 화면 가운데 확인 창 (네이티브 <dialog> showModal). open, onClose, labelledBy, describedBy. 카드 삭제 확인에서 씀
 - TicketInfo: 티켓 카드 아래 제목 + 개봉일 | 국가 | 장르 (홈 캐러셀 · 카드 상세)
 - 어두운 화면의 바텀시트는 className="bg-neutral-80 px-5 text-static-white"로 덮어씀 (정렬 · 카드 메뉴)
+- 데스크톱(xl) 시트 · 메뉴 (2026-12-05, 시안 없이 만든 것): 아래에서 올라오는 시트는 터치 화면 방식이라 데스크톱은 바꿈
+  - 버튼에 붙은 짧은 메뉴(정렬 · 카드 ⋮): 버튼 바로 아래 드롭다운 components/dropdown-menu (DropdownMenu · DropdownMenuItem · DropdownMenuSeparator)
+    - 오른쪽 맞춤 min-w-40 · neutral-80 상자 + neutral-75 테두리, 항목 h-10 body2, 고른 항목 · 호버 neutral-75, 삭제는 구분선 아래 빨간 글자
+    - 열리면 고른 항목(없으면 첫 항목)으로 포커스, 위아래 화살표 이동, 바깥 클릭 · ESC · Tab으로 닫힘 (role menu · menuitem · menuitemradio)
+    - 어느 쪽을 열지는 hooks/useMediaQuery(XL_QUERY), 버튼 aria-haspopup도 menu / dialog로 바뀜
+  - 그 외 바텀시트(약관 · 가입 그만두기 · 인증번호 도움말 · 정보가 다른가요 · 프로필 사진 · 공유): BottomSheet가 xl에서 가운데 팝업 (최대 400, 네 모서리 둥글게, 손잡이 숨김, 화면보다 길면 안에서 스크롤)
+  - 태블릿은 터치라 바텀시트 그대로
 - HorizontalScroll: 화면 끝까지 닿는 가로 스크롤 <ul> (레이아웃 px-5를 -mx-5로 상쇄), 각 <li>에 snap-start, 간격 · grid는 className으로
 - HorizontalScroll <ul>에 relative 있음 -> 안의 sr-only가 스크롤 밖으로 안 빠짐 (빼지 않기)
 - Avatar: 동그란 프로필 사진 (src 없으면 assets/imgs/profile.png), size는 sizes용 px, 크기는 className으로
@@ -140,7 +168,7 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
   - [다른 티켓 인증하기] → /verify
 - 데스크톱(xl) 글자 한 단계 크게: 섹션 제목 heading3 semibold, 영화 제목 body1 semibold, 부가 정보 caption1 -> label2
 - 인사: 닉네임 없으면 "안녕하세요!", 카드 수는 cards 전체 장수
-- 섹션 제목 + 화살표는 (main)/_components/SectionHeader, 전체 보기 페이지 생기면 href 넘기기
+- 섹션 제목 + 화살표는 (main)/_components/SectionHeader, 전체 보기 페이지 생기면 href 넘기기 (인기 영화는 /movies/popular 연결, [랭킹 더보기]도 같은 곳 · 곧 개봉은 /movies/upcoming)
 - (main)/_mocks/home.ts에는 홈에서 뺀 "요즘 내가 본" 목데이터만 남음
 - 인기 영화 · 곧 개봉은 실제 데이터: src/lib/movies/home.ts (getPopularMovies, getUpcomingMovies), 타입은 lib/movies/types.ts, 기준은 product.md 영화 데이터
 - 영화 포스터는 (main)/_components/MoviePosterImage (못 찾으면 회색 빈 칸)
@@ -153,7 +181,10 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 
 - (main) 안이라 하단 바 있음, 헤더는 BackButton + 가운데 "컬렉션"
 - 연도 탭: 관람한 해 기준, 카드 있는 해만 최신 해부터 (전체 · 2026 · 2025), 고르면 제목이 "2026 n장"
-- 정렬: "최근 관람순 ∨" 누르면 바텀시트 (최근 관람순 · 오래된 관람순 · 별점 높은순), 기본은 최근 관람순, 고른 항목은 bg-neutral-75
+- 정렬: "최근 관람순 ∨" 누르면 바텀시트 (최근 관람순 · 오래된 관람순 · 별점 높은순 · 등급 높은순 · 등급 낮은순), 기본은 최근 관람순, 고른 항목은 bg-neutral-75
+  - 등급순 (2026-12-05): 같은 등급끼리는 최근 관람순, URL은 ?sort=tier-high · tier-low
+  - 데스크톱(xl)은 바텀시트 대신 버튼 바로 아래 드롭다운 (2026-12-05, 시안 없이 만든 것): 열리면 화살표 180도
+    - 공통 드롭다운(components/dropdown-menu) 사용, 동작은 위 "데스크톱(xl) 시트 · 메뉴"
 - 별점이 같으면 최근 관람순
 - 연도 · 정렬은 URL 쿼리 (?year=2026&sort=rating), 기본값은 쿼리에서 뺌 -> 상세 갔다 와도 유지
 - 정렬 옵션 · URL 만드는 함수는 constants/collection.ts (SORT_OPTIONS, collectionHref)
@@ -170,7 +201,7 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - 카드 탭하면 뒤집힘, 위 안내 문구도 같이 바뀜 (탭하면 뒷면으로 / 다시 탭하면 앞면으로)
 - X · [확인]: 컬렉션으로 (히스토리 있으면 router.back, 링크로 바로 들어왔으면 replace("/collection"))
 - [이미지로 저장]: TODO
-- ⋮ 메뉴 시트: 관람평 수정 · 이미지로 저장 · 공유하기 (TODO, 지금은 시트만 닫힘), 카드 삭제 (빨간 글자, 위와 간격 띄움)
+- ⋮ 메뉴 시트: 관람평 수정 · 이미지로 저장 · 공유하기 (TODO, 지금은 시트만 닫힘), 카드 삭제 (빨간 글자, 위와 간격 띄움). 데스크톱은 ⋮ 아래 드롭다운 (2026-12-05)
 - 카드 삭제 -> 시트 닫고 화면 가운데 Dialog "카드를 삭제할까요? / 삭제한 카드는 복구할 수 없어요." [취소] [삭제하기], 삭제는 TODO
 - 없는 cardId면 notFound()
 
@@ -205,10 +236,105 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
   - 랭킹 기준 안내 RankingGuide: 모바일 · 태블릿은 목록 아래, 데스크톱은 내 순위 패널 아래 (패널과 같이 sticky)
 - 시안 캡처만 보고 값을 잰 것: 간격 · 크기 · 트로피 · 빛 투명도 -> 시안과 대조 필요
 
+## 요즘 인기 있는 영화 (/movies/popular)
+
+- 홈 "요즘 인기 있는 🔥" 전체 보기: 섹션 화살표 · [랭킹 더보기] 둘 다 여기로 (constants/nav.ts POPULAR_MOVIES_HREF)
+- (main) 안이라 하단 바 있음, 하단 바 · TopNav에서 홈이 현재 탭 (nav.ts HOME_SUB_PATHS에 /movies)
+- 헤더: BackButton + 가운데 "요즘 인기 있는 영화" (시안 "있는영화"는 띄어 씀)
+- "YYYY.MM.DD 기준"(박스오피스 집계 날짜, 보통 어제) · 오른쪽 "영화진흥위원회 통합전산망", caption1 neutral-50
+  - 시안은 "2026.10.20 19:00 기준"이지만 KOBIS 일별 박스오피스는 하루 단위라 시각 없이 날짜만
+- 목록: KOBIS 일별 박스오피스 1~10위, 줄 사이 line-normal, 영화 눌러도 동작 없음
+  - 순위 heading2 왼쪽 정렬(w-5), 1~3위 흰색 · 4위부터 neutral-20
+  - 포스터 90×126(5:7) rounded-md, 제목 label2 흰색, 개봉일 · 장르 · 상영시간 caption1 neutral-15, "누적 관객수" neutral-15 + 값 neutral-5
+  - 개봉일 없으면 빼고 장르 · 상영시간만
+- 데이터: lib/movies/home.ts getBoxOffice (집계 날짜 + 목록), 홈 · 인증은 getPopularMovies(목록만), 누적 관객수 글자는 lib/movies/format.ts
+- 불러오기 실패 · 0편이면 "박스오피스 정보를 불러오지 못했어요."
+- 반응형 (시안 없이 만든 것, 2026-12-02)
+  - 태블릿(md): 한 줄 목록 그대로, 포스터 100×140 · 순위 heading1 · 제목 body1 semibold · 정보 · 기준 줄 label2 · 줄 위아래 20 (768에서 2열이면 제목이 많이 잘려서 한 줄 유지)
+  - 데스크톱(xl): 같은 크기로 2열(1~5위 · 6~10위, 열 간격 40, 5위 아래 줄 지움), 뒤로가기 유지(홈 하위 화면) + 제목 왼쪽 heading1
+- 시안 캡처만 보고 값을 잰 것: 간격 · 크기 · 글자색 -> 시안과 대조 필요
+- 캡처 잴 때 하단 바 폭(343)을 기준으로 비율 계산
+- 열린 질문 (TODO, 디자이너랑 정하기)
+  - 홈 "요즘 인기 있는 🔥"랑 내용이 거의 같음: 홈도 1~10위 다 보여줌 (데스크톱은 5줄 2열 그대로), 페이지에만 있는 건 기준 날짜 · 출처 · 개봉 월일뿐
+  - A (이걸로 가고 싶음): 페이지에 홈에 없는 정보 넣기. 박스오피스 응답에 이미 오는 값이라 호출 안 늘어남 (지금은 kobis.ts 스키마에서 버림)
+    - 순위 변동: rankInten(전일 대비) · rankOldAndNew(OLD/NEW) -> 카드 랭킹 RankChangeBadge(▲N · ▼N · NEW) 그대로 써서 앱 안 표현 맞추기
+    - 어제 관객 수: audiCnt (+ audiInten 전일 대비), 예: "어제 3만 명 · 누적 86만 명"
+    - 그 외 오는 값: scrnCnt(스크린 수) · showCnt(상영 횟수) · salesShare(매출 점유율)
+    - 홈은 "요즘 뭐가 인기인지 훑어보기", 페이지는 "박스오피스 자세히 보기"로 역할 나눔
+  - B: 홈은 1~4위 정도만, 나머지는 페이지에서. 단순하지만 10편뿐이라 더보기로 6편 더 보는 셈 + 홈 레이아웃 바뀜
+  - 나중에: 주간 · 주말 박스오피스 탭, 내가 인증한 영화에 "봤어요" 표시 (KOBIS 영화코드 ↔ movies 테이블 연결 방법 먼저 확인)
+  - 정해지면 순위 변동 · 어제 관객 수부터
+
+## 곧 개봉하는 영화 (/movies/upcoming, 디자이너 시안 2026-12-06)
+
+- 홈 "곧 개봉해요 🎬" 화살표로 들어옴 (constants/nav.ts UPCOMING_MOVIES_HREF), (main) 안이라 하단 바 있음 · 홈이 현재 탭
+- 헤더: 인기 영화 페이지와 같은 규칙 (BackButton + 가운데 "곧 개봉하는 영화", 데스크톱은 왼쪽 heading1)
+- 30일 안 개봉작 전부, 달 -> 개봉일 순으로 묶음
+  - 달 제목 "N월 개봉 예정 N편": body1 bold -> md heading3 -> xl heading2
+  - 날짜 줄 "12월 9일 수요일" + D-day 배지(당일 D-Day): label2 semibold -> md body1, 배지 caption2 -> md caption1, D-7 이내 primary-40 · 그 외 neutral-70
+  - 같은 날은 TMDB 인기순, 0편이면 "30일 안에 개봉하는 영화 정보가 없어요."
+- 그리드: 2열(모바일) · 3열(md) · 4열(xl), 포스터 5:7 rounded-lg (MoviePosterImage, w500)
+- 카드 글자 (없는 정보는 줄째 빼거나 그 값만 뺌, 카드 눌러도 동작 없음)
+  - 관람 등급 아이콘 18px(assets/icons/age-all · 12 · 15 · 18 · restricted.svg, alt에 등급 이름) + 제목 한 줄 body2 semibold -> md body1
+  - "장르(첫 번째만) · N분", "감독 · 출연 3명" 한 줄씩 caption1 neutral-40 -> md label2
+  - 줄거리 2줄 caption1 neutral-20 -> md label2
+- 시안에서 뺀 것: 알림 버튼, "예매 중" 배지 (예매 데이터 없음)
+- 홈 곧 개봉 배지는 D-10 미만이 빨강이라 이 페이지(D-7 이내)와 기준이 다름 -> 디자이너 확인 후 맞추기
+- 데이터: lib/movies/home.ts getUpcomingMovieDetails, 기준은 product.md 영화 데이터
+
+## 카드 테두리 가이드 (/collection/tiers, 디자이너 시안 2026-12-06)
+
+- (sub) 테마 화면 (다크 배경, 시안의 회색 배경은 작업 화면 배경으로 보고 앱 다크 유지, 시안의 하단 바는 안 넣음), 헤더 PageHeader "카드 테두리 가이드" 뒤로가기 -> 이전 화면 (없으면 /collection)
+- 순서: 소개 문구 -> 입체 캐러셀 -> 썸네일 6칸 -> < 등급 이름 > -> 정보 상자 -> 자주 묻는 질문 (_components/TierGuide · TierStack · TierFaq)
+- 소개 문구: heading3 bold (md heading2) + body3 label-alternative (md body2), 사이 6, 캐러셀까지 32 (md 40)
+- 입체 캐러셀 (TierStack): 가운데 카드 뒤로 양옆 2장씩 겹쳐 쌓임, 6장이라 반대편 한 장은 숨김, 끝없이 돎
+  - 시안 375 기준 캡처로 잼: 카드 196 (md 240), 가까운 카드 ±22.5% · 90% · 검은 막 35%, 먼 카드 ±44% · 82% · 55% (옮기는 거리는 카드 폭 대비 %라 크기 바뀌어도 같은 비율)
+  - 좌우로 밀어서 넘김 (40px, 마우스 끌기도), 세로 스크롤은 브라우저에 둠 (touch-pan-y), 화면 읽기에선 숨김 (썸네일 · 화살표가 같은 일)
+  - 넘김 300ms (translate · scale · opacity), 움직임 줄이기면 바로 바뀜
+  - 카드는 MiniCard 그대로 (명판), 기울이기 · 뒤집기 없음
+- 썸네일: 6칸을 똑같이 나눈 grid (최대 336 · md 384), 고른 것만 흰 테두리 2px + 안쪽 2px 띄움, 나머지 50% 흐리게 (호버 80%)
+  - 시안에서 6개가 335 폭에 딱 맞아서 가로 스크롤 대신 칸 나누기 (좁은 폰에선 작아짐)
+- < 등급 이름 >: chevron-left-white · chevron-right-white (24, 누르는 영역 40), 이름 heading3 semibold (md heading2), 이름 칸 폭 고정이라 화살표가 안 움직임, aria-live로 바뀐 등급 읽음
+- 정보 상자: background-elevated-normal, 둥글기 16, 안쪽 20 (md 24), 높이 248 고정 (md 272, 기본처럼 내용이 길면 아래로만 늘어남)
+  - 이름 body1 semibold -> 설명 body2 label-alternative -> "해당 상영관" label3 label-assistive -> 칩 (fill-strong, body3 semibold, 둥글기 6) -> 덧붙임 body3 label-alternative
+  - 시안은 덧붙임이 더 흐린데 글자라서 읽히게 label-alternative
+- 자주 묻는 질문 (TierFaq): 제목 body1 semibold (md heading3), 항목 사이 8 (md 12)
+  - 항목: background-elevated-normal, 둥글기 8, 브라우저 기본 <details> (처음 닫힘, 하나씩 따로 열림), 열리면 chevron-bottom-white가 180도
+  - 질문 semibold body3 · 답 label3 label-alternative / md body2 · body3 / xl body1 · body2, 안쪽 여백 16 -> md 20 -> xl 24
+- 시안 수치 없이 캡처로 잰 것: 간격 · 크기 전부 -> Figma 값 받으면 대조
+
+## 랜딩 (/welcome, 2026-12-11, 시안 없이 만든 것)
+
+- 로그인 전 소개 화면 (결정 이유는 product.md 랜딩). app/welcome, 하단 바 · TopNav 없음
+- ThemedScreen(dark) 안이라 시맨틱 토큰으로 칠함, 버튼은 전부 로그인 화면으로 (welcome/_constants.ts START_HREF)
+- 순서: 헤더 → 첫 화면 → 문제 → 이용 방법 → 왜 티켓인지 → 카드 테두리 → 모으면 생기는 것 → 자주 묻는 질문 → 마지막 버튼 → 푸터
+- 폭 · 여백: (main) 레이아웃과 같은 규칙 (LANDING_CONTAINER), 섹션 위아래 64 · md 96 · xl 112 (SECTION_SPACE)
+- 섹션 제목(SectionHeading): 가운데 정렬, 섹션 이름 primary-30 → 제목 heading1 · md display2 · xl display1 → 설명 label-alternative
+- 헤더(LandingHeader): sticky 어두운 유리(흐림 12px), 로고 · [로그인], 태블릿부터 [시작하기] 버튼
+- 첫 화면(Hero): 모바일 · 태블릿은 글자 → 카드 한 열(버튼이 카드보다 먼저 보이게), 데스크톱은 왼쪽 글자 · 오른쪽 카드
+  - 제목 display1 → md hero2 → xl hero1, "카드"만 foil-metal(금박)
+  - 버튼 아래 근거 한 줄 "CGV · 롯데시네마 · 메가박스 티켓은 바로 인증돼요" (circle-check-green)
+  - 카드: TicketCard 그대로 (기울이기 · 반짝임 · 누르면 뒷면). 랜드마크 예시 카드 = 어제 박스오피스 1위 제목 · 포스터(w780) + 예시 극장 · 좌석 · 메모 (_data/sample-ticket.ts), 아래 "예시 카드 · 누르면 뒷면을 볼 수 있어요"
+  - 박스오피스를 못 불러오면 가상 포스터 "마지막 회차" (원제는 비움: 뒷면에서 제목 옆에 붙어 제목이 두 줄로 쪼개짐)
+  - 뒤에 MiniCard 2장(다이아 · 골드) 기울여 겹침, 모바일은 화면 밖으로 잘림 (섹션 overflow-x-clip)
+  - 카드 뒤 빛은 그림 파일 대신 radial 그라디언트(medal-gold · primary-40): main-bg.png를 쓰면 LCP로 잡히고 파일이 큼
+- 문제(ProblemSection): 종이 티켓 · 인스타 스토리 · 별점 3칸 (모바일 한 열 · md 3칸), 위 작은 그림은 CSS로 그림 (바래는 종이 티켓 · 스토리 진행 막대 · 회색 별), 아래 "차곡은 극장에 다녀온 증거, 티켓에서 시작해요"
+- 이용 방법(HowItWorks): 인증 화면 읽는 중 일러스트 + 스캔 선 그대로 (--scan-distance 모바일 168 · md 224 · xl 280) + 3단계 (번호 원 + 절취선 같은 점선)
+- 왜 티켓인지(Manifesto): 큰 티켓 모양 판 (card-notched, 노치 높이 = 아래 꼬리표 위), 꼬리표는 카드 뒷면과 같은 말 CHAGOK TICKET · 관람 인증
+- 카드 테두리(TierShowcase): 테두리 가이드와 같은 문구 (constants/card-tiers.ts), 대표 상영관은 앞에서 두 개만
+  - 모바일 가로 스크롤 (화면 끝까지, 키보드로 밀 수 있게 목록에 tabIndex) · md 3칸 2줄 · xl 6칸 한 줄
+- 모으면 생기는 것(ArchiveFeatures): 컬렉션(CardStack) · 수집 현황(막대 · 포맷 칩) · 공유 이미지(9:16 흐린 포스터 + 카드) · 랭킹(왕관 시상대), 그림 숫자는 예시 값. 모바일 한 열 · md 2칸 · xl 4칸
+- 자주 묻는 질문(LandingFaq): TierFaq와 같은 <details>, 데스크톱은 왼쪽 제목 · 오른쪽 목록
+- 마지막 버튼(FinalCta): "서랍 속 티켓부터 꺼내 보세요", 바탕은 아래에서 올라오는 따뜻한 빛
+- 푸터(LandingFooter): 로고 · 소개 · 연도, TMDB 로고 · 문구 + 영화진흥위원회 출처 + 포스터 저작권 문구 (설정 화면과 같은 출처 표시)
+- 모바일 하단 고정 버튼(StickyCta, md부터 없음): 첫 화면 버튼을 지나면 올라오고, 마지막 버튼이 보이거나 지나가면 내려감 (IntersectionObserver, 헤더 높이만큼 빼고 봄), 숨었을 때 inert
+- 버튼 문구는 하나로: "첫 카드 받으러 가기" (CTA_LABEL)
+- 글자색: 정보가 있는 글자는 label-alternative까지만 (label-assistive는 어두운 바탕에서 대비 2.4라 안 씀)
+
 ## 테마 화면 ((main)/(themed) · (sub))
 
 - 하단 바 있음 (main)/(themed): 마이 /my
-- 하단 바 없음 (sub): 프로필 편집 /my/edit, 알림 /notifications, 나의 감상 /my/comments, 관람 리뷰 /my/reviews, 설정 /settings와 하위 페이지
+- 하단 바 없음 (sub): 프로필 편집 /my/edit, 알림 /notifications, 나의 감상 /my/comments, 관람 리뷰 /my/reviews, 설정 /settings와 하위 페이지, 카드 등급 안내 /collection/tiers (컬렉션 하위라 데스크톱 TopNav는 컬렉션이 현재 탭)
 - (main)/(themed) · (sub) layout 모두 components/themed-screen/ThemedScreen: data-theme(지금은 dark) + 글자색 text-label-normal
 - globals.css [data-theme="dark"]가 시맨틱 토큰(label · background · fill · line · interaction)을 어두운 값(hex 직접)으로 덮어씀 -> 이 화면들은 시맨틱 토큰만 쓰기 (bg-common-0 같은 아토믹 X)
   - 페이지 배경 background-alternative(#161514 = secondary-100), 카드 · 메뉴 상자 background-elevated-normal + border line-alternative, 목록 호버 fill-normal
