@@ -1004,3 +1004,32 @@
   background-clip: text;
   color: transparent;
 }
+
+/* ───────── 랜딩 (/welcome) ───────── */
+
+/*
+ * 스크롤해서 화면에 들어올 때 아래에서 살짝 떠오름 (섹션 제목 · 카드 묶음).
+ * 스크롤 연동 애니메이션(animation-timeline: view())을 아는 브라우저에서만 움직이고, 모르는 브라우저는 처음부터 그대로 보임.
+ * 동작 줄이기 설정이면 없음. transform · opacity만 움직여서 다시 그리기 없음
+ * animation 단축 속성이 timeline을 덮어쓰므로 animation-timeline은 반드시 그 뒤에
+ */
+@utility landing-reveal {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: landing-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 25%;
+    }
+  }
+}
+
+@keyframes landing-reveal {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

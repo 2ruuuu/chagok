@@ -160,6 +160,17 @@
 
   /* 타이포 */
   --text-*: initial;
+  /* 랜딩(/welcome) 첫 화면 큰 제목 전용 (앱 화면은 display1까지만, 시안 없이 만든 것). 데스크톱 hero1 · 태블릿 hero2 */
+  --text-hero1: 3.5rem;
+  --text-hero1--line-height: 4.5rem;
+  --text-hero1--letter-spacing: -0.02em;
+  --text-hero1--font-weight: 700;
+
+  --text-hero2: 2.75rem;
+  --text-hero2--line-height: 3.5rem;
+  --text-hero2--letter-spacing: -0.02em;
+  --text-hero2--font-weight: 700;
+
   --text-display1: 2rem;
   --text-display1--line-height: 2.5rem;
   --text-display1--letter-spacing: -0.01em;
