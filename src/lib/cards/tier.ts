@@ -39,7 +39,7 @@ const STANDARD: ScreenFormat = { format: "2D", tier: "standard" };
 /**
  * 상영관 이름 -> 포맷. 위에서부터 먼저 맞는 것
  * 순서 주의: ULTRA 4DX가 4DX보다, 돌비 비전 · 애트모스가 돌비 시네마보다 먼저
- * 바꾸면 테두리 가이드 칩(app/(sub)/collection/tiers/_constants.ts)도 같이
+ * 바꾸면 테두리 가이드 · 랜딩 칩(constants/card-tiers.ts)도 같이
  */
 const FORMAT_RULES: { pattern: RegExp; result: ScreenFormat }[] = [
   {
@@ -81,7 +81,7 @@ const FORMAT_RULES: { pattern: RegExp; result: ScreenFormat }[] = [
 
 /**
  * 국내 딱 한 곳뿐인 상영관(성지, 레드): 체인 + 지점(표준 이름, 체인 이름 · 공백 뺌) + 포맷
- * 바꾸면 테두리 가이드 칩(app/(sub)/collection/tiers/_constants.ts)도 같이
+ * 바꾸면 테두리 가이드 · 랜딩 칩(constants/card-tiers.ts)도 같이
  */
 const LANDMARKS: { chain: Chain; theater: string; format: string }[] = [
   // 용아맥: 국내 유일 1.43:1 IMAX

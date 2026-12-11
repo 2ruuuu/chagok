@@ -3,8 +3,8 @@
 import type { StaticImageData } from "next/image";
 import { type PointerEvent, useRef } from "react";
 import MiniCard from "@/components/mini-card/MiniCard";
+import { GUIDE_TIERS, TIER_GUIDES } from "@/constants/card-tiers";
 import { cn } from "@/lib/cn";
-import { GUIDE_TIERS, TIER_GUIDES } from "../_constants";
 
 /** 이만큼 넘게 밀면 다음 · 이전 카드로 */
 const SWIPE_THRESHOLD = 40;

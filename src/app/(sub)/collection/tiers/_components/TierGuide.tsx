@@ -5,9 +5,9 @@ import { useState } from "react";
 import ChevronLeftIcon from "@/assets/icons/chevron-left-white.svg";
 import ChevronRightIcon from "@/assets/icons/chevron-right-white.svg";
 import MiniCard from "@/components/mini-card/MiniCard";
+import { GUIDE_TIERS, TIER_GUIDES } from "@/constants/card-tiers";
 import { CARD_TIER_NAMES } from "@/constants/collection";
 import { cn } from "@/lib/cn";
-import { GUIDE_TIERS, TIER_GUIDES } from "../_constants";
 import TierStack from "./TierStack";
 
 const INFO_TITLE_ID = "tier-guide-title";

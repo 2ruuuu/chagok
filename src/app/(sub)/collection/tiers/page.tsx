@@ -1,10 +1,10 @@
 import samplePoster from "@/assets/imgs/sample-poster.webp";
 import PageHeader from "@/components/page-header/PageHeader";
+import { GUIDE_TIERS } from "@/constants/card-tiers";
 import { CARD_TIERS, type CardTier } from "@/lib/cards/tier";
 import { getPopularMovies } from "@/lib/movies/home";
 import TierFaq from "./_components/TierFaq";
 import TierGuide from "./_components/TierGuide";
-import { GUIDE_TIERS } from "./_constants";
 
 const isCardTier = (value: unknown): value is CardTier =>
   CARD_TIERS.some((tier) => tier === value);
