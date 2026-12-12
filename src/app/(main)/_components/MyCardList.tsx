@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import SearchIcon from "@/assets/icons/search.svg";
 import MainBg from "@/assets/imgs/main-bg.png";
 import { buttonVariants } from "@/components/button/Button";
 import NotificationBell from "@/components/notification-bell/NotificationBell";
@@ -76,11 +77,13 @@ const MyCardList = ({
             지금까지 {cardCount}장의 카드를 모았어요!
           </p>
         </div>
-        {/* 데스크톱은 상단 헤더에 알림이 있어서 숨김 */}
-        <NotificationBell
-          hasUnread={hasUnreadNotifications}
-          className="xl:hidden"
-        />
+        {/* 데스크톱은 상단 헤더에 알림이 있어서 숨김 (검색 · 알림 둘 다) */}
+        <div className="flex items-center gap-4 xl:hidden">
+          <Link href="/search" aria-label="영화 검색">
+            <Image src={SearchIcon} alt="" aria-hidden />
+          </Link>
+          <NotificationBell hasUnread={hasUnreadNotifications} />
+        </div>
         {/* 데스크톱만: 왼쪽 칸이 비지 않게 컬렉션으로 가는 버튼 */}
         <Link
           href="/collection"

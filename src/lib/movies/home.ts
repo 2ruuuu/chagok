@@ -35,13 +35,16 @@ const toDashedDate = (ymd: string) =>
     ? `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6)}`
     : null;
 
-/** KOBIS 영화 → TMDB 포스터. 한글 제목+연도 → 한글 제목 → 영문 제목 순으로 찾음 */
-const findPoster = async (title: string, titleEn: string, year: string) => {
+/** KOBIS 영화 → TMDB 영화(포스터 · id). 한글 제목+연도 → 한글 제목 → 영문 제목 순으로 찾음 */
+const findTmdbMovie = async (title: string, titleEn: string, year: string) => {
   const movie =
     (year ? await searchMovie(title, year) : null) ??
     (await searchMovie(title)) ??
     (titleEn ? await searchMovie(titleEn, year || undefined) : null);
-  return posterUrl(movie?.poster_path ?? null);
+  return {
+    poster: posterUrl(movie?.poster_path ?? null),
+    tmdbId: movie ? String(movie.id) : null,
+  };
 };
 
 /**
@@ -62,7 +65,7 @@ export const getBoxOffice = async (): Promise<BoxOffice> => {
       const info = await getMovieInfo(item.movieCd);
       const openDt = info?.openDt || item.openDt.replaceAll("-", "");
       const year = openDt.slice(0, 4) || info?.prdtYear || "";
-      const poster = await findPoster(
+      const { poster, tmdbId } = await findTmdbMovie(
         item.movieNm,
         info?.movieNmEn ?? "",
         year,
@@ -70,6 +73,7 @@ export const getBoxOffice = async (): Promise<BoxOffice> => {
 
       return {
         id: item.movieCd,
+        tmdbId,
         rank: Number(item.rank),
         title: item.movieNm,
         poster,
@@ -125,7 +129,7 @@ export const getUpcomingMovies = async (): Promise<UpcomingMovie[]> => {
  * TMDB 한국 관람등급 -> 5단계. 표기가 여러 가지라 글자로 봄 (All · 전체관람가 / 12 / 15 / 18 · 19 · 청소년관람불가 / Restricted Screening · 제한상영가)
  * 모르는 표기 · 빈 값이면 null (배지 안 보임)
  */
-const toAgeRating = (certification: string): AgeRating | null => {
+export const toAgeRating = (certification: string): AgeRating | null => {
   const value = certification.replaceAll(" ", "");
   if (!value) return null;
   if (/restricted|제한/i.test(value)) return "restricted";

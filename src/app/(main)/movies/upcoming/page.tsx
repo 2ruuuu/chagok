@@ -1,14 +1,11 @@
-import Image, { type StaticImageData } from "next/image";
-import Age12Icon from "@/assets/icons/age-12.svg";
-import Age15Icon from "@/assets/icons/age-15.svg";
-import Age18Icon from "@/assets/icons/age-18.svg";
-import AgeAllIcon from "@/assets/icons/age-all.svg";
-import AgeRestrictedIcon from "@/assets/icons/age-restricted.svg";
+import Image from "next/image";
+import Link from "next/link";
 import BackButton from "@/components/back-button/BackButton";
+import MoviePosterImage from "@/components/movie-poster-image/MoviePosterImage";
+import { AGE_ICONS } from "@/constants/age-ratings";
 import { cn } from "@/lib/cn";
 import { getUpcomingMovieDetails } from "@/lib/movies/home";
-import type { AgeRating, UpcomingMovieDetail } from "@/lib/movies/types";
-import MoviePosterImage from "../../_components/MoviePosterImage";
+import type { UpcomingMovieDetail } from "@/lib/movies/types";
 
 /** 개봉까지 이 날 수 이하면 빨간 D-day 배지 (D-Day 포함) */
 const URGENT_DAYS = 7;
@@ -22,17 +19,6 @@ const WEEKDAYS = [
   "금요일",
   "토요일",
 ];
-
-type AgeIcon = { icon: StaticImageData; label: string };
-
-/** 관람등급 아이콘 (영화비디오법 5단계, 청소년관람불가는 18) */
-const AGE_ICONS: Record<AgeRating, AgeIcon> = {
-  all: { icon: AgeAllIcon, label: "전체 관람가" },
-  "12": { icon: Age12Icon, label: "12세 이상 관람가" },
-  "15": { icon: Age15Icon, label: "15세 이상 관람가" },
-  "18": { icon: Age18Icon, label: "청소년 관람불가" },
-  restricted: { icon: AgeRestrictedIcon, label: "제한 상영가" },
-};
 
 type DayGroup = {
   /** YYYY-MM-DD */
@@ -175,12 +161,18 @@ const MovieCard = ({ movie }: MovieCardProps) => {
 
   return (
     <li className="min-w-0">
-      {/* 아래 제목 글자가 영화 이름을 알려줘서 포스터는 꾸밈용 */}
-      <MoviePosterImage
-        poster={movie.poster}
-        sizes="(min-width: 1440px) 285px, (min-width: 768px) 33vw, 50vw"
-        className="aspect-5/7 w-full rounded-lg"
-      />
+      {/* 포스터를 누르면 영화 상세. 아래 제목 글자가 영화 이름을 알려줘서 포스터 자체는 꾸밈용 */}
+      <Link
+        href={`/movies/${movie.id}`}
+        aria-label={`${movie.title} 상세`}
+        className="block rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-40"
+      >
+        <MoviePosterImage
+          poster={movie.poster}
+          sizes="(min-width: 1440px) 285px, (min-width: 768px) 33vw, 50vw"
+          className="aspect-5/7 w-full rounded-lg"
+        />
+      </Link>
       <div className="mt-3 flex flex-col gap-1">
         <p className="flex min-w-0 items-center gap-1.5">
           {age && (

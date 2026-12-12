@@ -62,6 +62,12 @@ const movieDetailSchema = z.object({
     .default([]),
   credits: creditsSchema.optional(),
   release_dates: releaseDatesSchema.optional(),
+  /** TMDB 대표 개봉일 YYYY-MM-DD 또는 빈 문자열 (한국 개봉일이 없을 때 대신 씀) */
+  release_date: z.string().optional().default(""),
+  production_countries: z
+    .array(z.object({ iso_3166_1: z.string() }))
+    .optional()
+    .default([]),
 });
 
 export type TmdbMovie = z.infer<typeof movieListSchema>["results"][number];
@@ -112,6 +118,17 @@ export const searchMovie = async (title: string, year?: string) => {
     DAY,
   );
   return data?.results.find((movie) => movie.poster_path) ?? null;
+};
+
+/** 검색 화면: 제목으로 검색한 결과 전부 (TMDB 관련도순, 한 페이지 20편). 요청 실패면 null */
+export const searchMovies = async (query: string) => {
+  const data = await tmdbFetch(
+    "/search/movie",
+    { query, region: "KR", include_adult: "false" },
+    movieListSchema,
+    DAY,
+  );
+  return data?.results ?? null;
 };
 
 /** 한국 극장 개봉일이 from~to(YYYY-MM-DD) 사이인 영화, 인기순 20편 */
@@ -228,7 +245,7 @@ export const discoverAllKoreanReleases = async (
 };
 
 /**
- * 곧 개봉하는 영화 페이지용 영화 정보: 상세(장르 · 러닝타임 · 줄거리) + 감독 · 출연 + 한국 개봉일 · 관람등급을 한 번에.
+ * 영화 정보 (곧 개봉하는 영화 페이지 · 검색 · 영화 상세): 상세(장르 · 러닝타임 · 줄거리) + 감독 · 출연 + 한국 개봉일 · 관람등급을 한 번에.
  * 개봉 전이라 정보가 바뀔 수 있어서 하루 캐시
  */
 export const getMovieDetail = async (movieId: number) => {
@@ -247,5 +264,8 @@ export const getMovieDetail = async (movieId: number) => {
     genres: data.genres.map((genre) => genre.name),
     ...(data.credits ? toPeople(data.credits) : { directors: [], cast: [] }),
     release: koreanRelease(data.release_dates),
+    releaseDate: data.release_date || null,
+    /** 제작 국가 코드 (KR, US 등) */
+    countries: data.production_countries.map((country) => country.iso_3166_1),
   };
 };

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import CertificationIcon from "@/assets/icons/certification.svg";
+import SearchIcon from "@/assets/icons/search.svg";
 import chagokLogo from "@/assets/imgs/chagok-logo.png";
 import NotificationBell from "@/components/notification-bell/NotificationBell";
 import { isActivePath, NAV_ITEMS, VERIFY_HREF } from "@/constants/nav";
@@ -14,7 +15,7 @@ const FOCUS_CLASS =
 
 /**
  * 데스크톱(xl 1440~) 상단 헤더. 모바일 · 태블릿은 하단 바(BottomNav)를 씀 (시안 없이 만든 것).
- * 왼쪽 로고 · 글자 메뉴(홈 · 컬렉션 · 랭킹 · 마이), 오른쪽 알림 · [티켓 인증]
+ * 왼쪽 로고 · 글자 메뉴(홈 · 컬렉션 · 랭킹 · 마이), 오른쪽 검색 · 알림 · [티켓 인증]
  */
 interface TopNavProps {
   /** 안 읽은 알림 · 공지가 있으면 종에 빨간 점 */
@@ -68,6 +69,16 @@ const TopNav = ({ hasUnreadNotifications }: TopNavProps) => {
           </ul>
         </nav>
         <div className="flex items-center gap-6">
+          <Link
+            href="/search"
+            aria-label="영화 검색"
+            aria-current={
+              isActivePath(pathname, "/search") ? "page" : undefined
+            }
+            className={cn("rounded-xs", FOCUS_CLASS)}
+          >
+            <Image src={SearchIcon} alt="" aria-hidden />
+          </Link>
           <NotificationBell
             hasUnread={hasUnreadNotifications}
             className={cn("rounded-xs", FOCUS_CLASS)}
