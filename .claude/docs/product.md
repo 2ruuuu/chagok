@@ -185,5 +185,6 @@
   - 아이폰 홈 화면 앱은 Safari와 저장소가 따로라 설치 후 다시 로그인해야 할 수 있음 -> 실제 아이폰으로 확인하고, 그러면 안내에 "앱에서 한 번 더 로그인해야 할 수 있어요" 한 줄
 - 남음
   - proxy 연결: 비로그인 사용자를 /login 대신 /welcome으로, /welcome을 PUBLIC_EXACT_PATHS에, 로그인한 사람이 /welcome에 오면 /로
+    - /에 온 비로그인은 리다이렉트 말고 rewrite (SEO: 랜딩이 /에 떠야 함, seo.md 출시 전)
   - 홈 화면 앱(standalone)으로 열었는데 로그아웃 상태면 랜딩 대신 /login (start_url에 표시를 붙이거나 랜딩에서 standalone이면 replace)
   - 이벤트 로깅 맨 앞에 "랜딩 방문 → 시작하기 클릭" 넣기

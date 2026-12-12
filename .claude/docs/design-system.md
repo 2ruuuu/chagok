@@ -334,7 +334,7 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 ## 테마 화면 ((main)/(themed) · (sub))
 
 - 하단 바 있음 (main)/(themed): 마이 /my
-- 하단 바 없음 (sub): 프로필 편집 /my/edit, 알림 /notifications, 나의 감상 /my/comments, 관람 리뷰 /my/reviews, 설정 /settings와 하위 페이지, 카드 등급 안내 /collection/tiers (컬렉션 하위라 데스크톱 TopNav는 컬렉션이 현재 탭)
+- 하단 바 없음 (sub): 검색 /search, 영화 상세 /movies/[TMDB id], 프로필 편집 /my/edit, 알림 /notifications, 나의 감상 /my/comments, 관람 리뷰 /my/reviews, 설정 /settings와 하위 페이지, 카드 등급 안내 /collection/tiers (컬렉션 하위라 데스크톱 TopNav는 컬렉션이 현재 탭)
 - (main)/(themed) · (sub) layout 모두 components/themed-screen/ThemedScreen: data-theme(지금은 dark) + 글자색 text-label-normal
 - globals.css [data-theme="dark"]가 시맨틱 토큰(label · background · fill · line · interaction)을 어두운 값(hex 직접)으로 덮어씀 -> 이 화면들은 시맨틱 토큰만 쓰기 (bg-common-0 같은 아토믹 X)
   - 페이지 배경 background-alternative(#161514 = secondary-100), 카드 · 메뉴 상자 background-elevated-normal + border line-alternative, 목록 호버 fill-normal
@@ -382,3 +382,33 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - 메뉴는 settings/_constants.ts SETTINGS_SECTIONS (계정 · 알림 · 기록 관리 · 도움말)
 - 프로필 편집 -> /my/edit, 나머지(연결된 계정 · 서비스 알림 · 휴지통 · 카드 내보내기 · 문의하기 · 개인정보 처리 방침)는 /settings/... "준비 중이에요"
 - 개인정보 처리 방침 문서는 아직 없음 (terms.ts privacy는 가입용 수집·이용 동의라 다른 문서)
+
+## 검색 (/search)
+
+- 들어가는 곳: 홈 오른쪽 위 돋보기(모바일 · 태블릿, 종 왼쪽) / 데스크톱 TopNav 돋보기(종 왼쪽), 아이콘 search.svg
+- (sub) 테마 화면, 헤더는 PageHeader 대신 search/_components/SearchBar (뒤로가기 + 검색창, 데스크톱은 고정 안 함 · 위 여백 40)
+- 검색어 없음: 최근 검색어(이 기기 localStorage, 최대 10, 없으면 섹션 숨김) · 인기 검색어(목데이터 8개, 2열, 1~3위 primary-40)
+- ?q=: TMDB 제목 검색 상위 10편 (lib/movies/search.ts), 결과 없음 · 불러오기 실패는 가운데 두 줄 안내, 검색 중엔 회색 줄 3개
+- 검색창: 비었을 땐 돋보기 + 안내 문구, 입력하면 돋보기 빼고 오른쪽 지우기(clear.svg), 글자 16px (iOS 확대 방지), 엔터로 검색
+- 반응형 (시안 없이 만든 것, 2026-12-12): (sub) 가운데 한 열 그대로, 최근 검색어 칩은 md부터 가로 스크롤 대신 줄바꿈, 결과 포스터 88×126 -> md 100×140 (인기 영화 전체 보기와 같게)
+- 아직: 결과 누르면 영화 상세로 (상세 페이지 생기면), 인기 검색어 실제 집계
+
+## 영화 상세 (/movies/[TMDB id])
+
+- (sub) 테마 화면 (하단 바 없음, 같은 /movies 아래인 인기 · 곧 개봉 전체 보기는 (main)), 주소는 TMDB id (검색 · 곧 개봉 · 인기 영화 모두 TMDB id가 있음)
+- 들어오는 곳: 검색 결과(한 편 전체), 인기 영화 전체 보기 · 곧 개봉 전체 보기의 포스터. 홈 섹션에서는 안 들어감 (사용자 결정 2026-12-12), 인기 영화는 TMDB에서 못 찾은 영화면 포스터 링크 없음
+- 헤더: 뒤로가기만 (제목은 포스터 아래에 있어서), 이전 화면 없으면 홈으로 replace
+- 포스터 168×235(5:7) · 제목 heading3 · 연도 · 국가 · 장르 · 러닝타임 / 관람등급 아이콘 + 이름 · 개봉일 (한국 개봉일, 없으면 TMDB 대표 개봉일)
+- 통계 3칸: 박스 오피스 · 누적 관객 = 어제 KOBIS 1~10위 안일 때만 (getBoxOffice의 tmdbId로 찾음, 밖이면 "-"), 관람객 평점 = get_movie_rating (관람평 없으면 "-")
+- 줄거리: 3줄 + 더보기 / 펼치면 접기 (_components/ExpandableText, 실제로 잘렸을 때만 버튼). 감독(여러 명이면 ·) · 출연(크레딧 순 3명, ·로 이음) 따로
+- 실관람평: 제목 + 정렬(최신순 기본 · 공감순 · 별점 높은순 · 별점 낮은순, ?sort=, 바텀시트/데스크톱 드롭다운은 컬렉션 정렬과 같은 방식) + 카드 3개, 4개 이상이면 [실관람평 전체보기](outline), 없으면 "아직 실관람평이 없어요"
+- 카드(ReviewCard): 사진 32 · 닉네임 / 별점, 본문 3줄 + 더보기 · 접기, 공감은 늘 왼쪽 (heart-empty.svg / 공감하면 heart-red.svg). 누르면 리뷰 상세는 나중에
+- 공감: 로그인한 사람 누구나 (내 관람평도), 누르면 바로 바뀌고 저장 실패하면 되돌림, 비로그인은 /login으로 (toggleReviewLike)
+- 실관람평 전체보기(/movies/[id]/reviews): PageHeader 제목 = 영화 제목, "실관람평 N" + 정렬(상세에서 고른 정렬 이어받음), 바닥 400px 전에 20개씩 더 (불러오는 동안 빈 카드 2개)
+- 하단 고정 [티켓 인증하고 리뷰 쓰기] -> /verify, 상세 · 전체보기 둘 다 항상 보임 (_components/MovieDetailCta)
+- 시안 없이 정한 것: 국가 이름은 Intl 한국어 이름 (KR만 시안대로 "한국"), 통계 상자 배경 background-elevated-normal, 전체보기의 정렬 버튼도 상세와 같게 꺾쇠 표시
+- 반응형 (시안 없이 만든 것, 2026-12-12): (sub) 가운데 한 열 그대로 (실관람평 카드도 한 열, 데스크톱 내용 폭 640이라 2열이면 3줄 카드가 너무 좁음)
+  - md부터: 포스터 168 -> 200 (xl 220), 제목 heading2, 정보 · 본문 body1, 섹션 제목 heading3, 통계 값 heading3 · 이름 label2, 카드 여백 20 · 본문 body1
+  - 헤더는 데스크톱에서 고정 안 함 (TopNav 아래로 가려지지 않게, PageHeader와 같은 규칙)
+  - 하단 고정 버튼 폭은 가운데 한 열 내용 폭에 맞춤: 390 / md 560 / xl 640
+- 아직: 리뷰 상세(카드 누르면 · 조회수), 스포일러 가리기(has_spoiler)

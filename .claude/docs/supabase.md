@@ -87,6 +87,11 @@ reviews (20261122110000)
 - 카드를 지워도 남음, 탈퇴하면 같이 삭제 (user_id cascade)
 - 지금은 본인 것만 조회. 사이트 공개는 user_id 숨긴 뷰로, 수정은 컬럼 단위 grant로 (화면 만들 때)
 
+review_likes (20261212100000)
+
+- 관람평 공감, (review_id, user_id) 기본키라 한 사람 한 번. 관람평 · 탈퇴 시 같이 삭제
+- 본인 것만 조회 · 추가 · 삭제 (내 관람평에도 공감 가능), 공감 수는 get_movie_reviews로
+
 cards (20261122110000)
 
 - 티켓 1장당 1장 (ticket_id unique), memo(선택, 500자), serial(card_serial_seq 전체 발급 순번), certificate_id (CHG-관람일YYMMDD-순번 4자리, 넘으면 그대로)
@@ -118,6 +123,11 @@ rankings · ranking_runs (20261123090000)
   - 오늘 00:00(KST) 전에 받은 카드만 셈 (cron이 늦게 돌아도 기준 같음), 닉네임 없는 사람 빠짐
   - 순위: rank() over (장수 내림차순), 같은 순위 안 순서는 reached_at
   - 새 날이면 지금 순위를 prev_rank로 넘김, 같은 기준으로 다시 돌리면(수동) prev_rank · prev_counted_until 그대로 (변화가 0으로 안 바뀌게)
+- get_movie_rating(p_tmdb_id) (20261212090000): 영화 상세 관람객 평점, anon · authenticated 호출 가능
+  - reviews를 movies.tmdb_id로 묶어 average(소수 첫째 자리, 없으면 null) · review_count만 반환 (누가 몇 점인지는 안 보임), 닉네임 없는 사람은 뺌 (목록과 개수 맞춤)
+- get_movie_reviews(p_tmdb_id, p_sort, p_limit, p_offset) (20261212100000): 실관람평 목록, anon · authenticated 호출 가능
+  - id · nickname · avatar_path · rating · body · created_at · like_count · liked(내가 공감했는지, 비로그인 false), user_id는 안 내보냄
+  - p_sort: latest · likes · rating_desc · rating_asc (같으면 최신순), limit 최대 50
 - record_signup_agreements(p_marketing): 약관 동의 기록, authenticated만
   - 필수 약관 시각은 처음 한 번만, 마케팅은 바뀔 때마다 시각 갱신
   - 나중에 마케팅 수신 설정 화면에서도 재사용 가능

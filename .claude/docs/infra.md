@@ -28,6 +28,7 @@
 - 지금은 도메인 미인증 -> resend.dev 테스트 발송이라 Resend 계정 이메일로만 감, 다른 주소는 실패 (토스트 "인증번호를 보내지 못했어요.")
 - 커스텀 SMTP를 쓰면 Supabase 조직 멤버 초대로는 안 풀림 (그건 기본 메일 서버 제한)
 - 출시 전: 도메인을 사서 Resend에서 인증하고, Supabase SMTP 보내는 주소를 그 도메인으로 바꾸기
+- 도메인 이름 · vercel.app 리다이렉트 · 검색엔진 등록은 seo.md
 
 ## keep-alive cron
 
@@ -60,15 +61,12 @@ curl -H "Authorization: Bearer $(grep '^CRON_SECRET=' .env.local | cut -d= -f2-)
 ## 폰으로 개발 서버 접속
 
 - next.config.ts의 allowedDevOrigins랑 Supabase Redirect URLs에 같은 사설 IP가 있어야 함
-- 지금 값: 192.168.*.*, 172.30.*.*, 10.64.120.123 (Redirect URLs는 Supabase 대시보드에서 확인)
-- 172.*.*.* 통째로 열지 않기
+- 지금 값: 192.168.*.*, 172.*.*.*, 10.64.120.123, 192.0.*.* (Redirect URLs는 Supabase 대시보드에서 확인)
 - iPhone Safari가 예전 CSS를 계속 쓸 때가 있음 (새로고침해도 그대로) -> 새로 만든 클래스만 안 먹어서 크기 0 · 간격 없음처럼 보임
 - 폰에서만 깨지면 코드 고치기 전에 개인정보 보호 탭이나 새 탭으로 먼저 확인
 - 아이폰 핫스팟(통신사 데이터)에 맥북을 붙이면 IPv6 전용이라 맥북에 IPv4 주소가 없음 (ipconfig getifaddr en0이 비어 있음)
   - next dev의 Network 주소 192.0.0.x는 맥북 안의 가상 주소라 폰에서 안 닿음
-  - 이럴 땐 터널: 개발 서버 켠 채로 npx cloudflared tunnel --url http://localhost:3000 -> https://xxxx.trycloudflare.com 주소로 폰 접속 (https라 PWA 테스트에도 맞음)
-  - allowedDevOrigins에 *.trycloudflare.com 있음. 터널 주소는 누구나 들어올 수 있으니 테스트 끝나면 끄기
-  - 로그인 · OAuth를 터널 주소로 하려면 Supabase Redirect URLs에도 추가해야 함
+  - 이럴 땐 맥북과 폰을 같은 일반 Wi-Fi에 붙이고 ipconfig getifaddr en0로 나온 주소:3000으로 접속 (터널은 안 쓰기로 함, 2026-12-06)
 - 학교 · 회사 · 카페 Wi-Fi는 기기끼리 통신을 막는 경우가 많음 (같은 Wi-Fi여도 폰에서 안 열림)
 - 그래도 이상하면 화면에 측정값 띄우는 임시 컴포넌트로 확인 (getComputedStyle, document.styleSheets에 새 클래스 있는지)
 
