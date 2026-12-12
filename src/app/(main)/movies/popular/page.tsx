@@ -1,9 +1,10 @@
+import Link from "next/link";
 import BackButton from "@/components/back-button/BackButton";
+import MoviePosterImage from "@/components/movie-poster-image/MoviePosterImage";
 import { cn } from "@/lib/cn";
 import { formatAudience } from "@/lib/movies/format";
 import { getBoxOffice } from "@/lib/movies/home";
 import type { PopularMovie } from "@/lib/movies/types";
-import MoviePosterImage from "../../_components/MoviePosterImage";
 
 /** 이 순위까지 숫자를 흰색으로 (그 아래는 회색) */
 const HIGHLIGHT_RANK = 3;
@@ -88,12 +89,26 @@ const MovieRow = ({ movie }: MovieRowProps) => {
         <span className="sr-only">순위 </span>
         {movie.rank}
       </span>
-      {/* 제목이 옆에 있으므로 포스터는 꾸밈용 */}
-      <MoviePosterImage
-        poster={movie.poster}
-        sizes="(min-width: 768px) 100px, 90px"
-        className="ml-2.5 h-31.5 w-22.5 shrink-0 rounded-md md:ml-3 md:h-35 md:w-25"
-      />
+      {/* 포스터를 누르면 영화 상세 (TMDB에서 못 찾은 영화는 이동 없음). 제목이 옆에 있으므로 포스터 자체는 꾸밈용 */}
+      {movie.tmdbId ? (
+        <Link
+          href={`/movies/${movie.tmdbId}`}
+          aria-label={`${movie.title} 상세`}
+          className="ml-2.5 shrink-0 rounded-md outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-40 md:ml-3"
+        >
+          <MoviePosterImage
+            poster={movie.poster}
+            sizes="(min-width: 768px) 100px, 90px"
+            className="h-31.5 w-22.5 rounded-md md:h-35 md:w-25"
+          />
+        </Link>
+      ) : (
+        <MoviePosterImage
+          poster={movie.poster}
+          sizes="(min-width: 768px) 100px, 90px"
+          className="ml-2.5 h-31.5 w-22.5 shrink-0 rounded-md md:ml-3 md:h-35 md:w-25"
+        />
+      )}
       <div className="ml-4 flex min-w-0 flex-col gap-1 md:ml-5 md:gap-1.5">
         <h2 className="truncate text-label2 text-static-white md:text-body1 md:font-semibold">
           {movie.title}
