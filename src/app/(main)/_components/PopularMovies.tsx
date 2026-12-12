@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/button/Button";
 import HorizontalScroll from "@/components/horizontal-scroll/HorizontalScroll";
+import MoviePosterImage from "@/components/movie-poster-image/MoviePosterImage";
 import { POPULAR_MOVIES_HREF } from "@/constants/nav";
 import { formatAudience } from "@/lib/movies/format";
 import type { PopularMovie } from "@/lib/movies/types";
-import MoviePosterImage from "./MoviePosterImage";
 import SectionHeader from "./SectionHeader";
 
 const TITLE_ID = "popular-movies-title";

@@ -1,8 +1,8 @@
 import HorizontalScroll from "@/components/horizontal-scroll/HorizontalScroll";
+import MoviePosterImage from "@/components/movie-poster-image/MoviePosterImage";
 import { UPCOMING_MOVIES_HREF } from "@/constants/nav";
 import { cn } from "@/lib/cn";
 import type { UpcomingMovie } from "@/lib/movies/types";
-import MoviePosterImage from "./MoviePosterImage";
 import SectionHeader from "./SectionHeader";
 
 const TITLE_ID = "upcoming-movies-title";
