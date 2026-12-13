@@ -37,6 +37,7 @@ export async function GET(
       "id, movies(title, poster_url, released_on, country, genres), tickets(chain, theater, screen, extracted)",
     )
     .eq("id", cardId)
+    .is("deleted_at", null) // 휴지통 카드는 이미지 저장 · 공유 안 됨
     .maybeSingle()
     .overrideTypes<
       {

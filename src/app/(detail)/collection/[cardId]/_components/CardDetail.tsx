@@ -123,6 +123,7 @@ const CardDetail = ({ card }: CardDetailProps) => {
       </div>
 
       <DeleteCardDialog
+        cardId={card.id}
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
       />

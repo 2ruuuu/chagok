@@ -33,6 +33,7 @@ const RankingPage = async () => {
           .from("cards")
           .select("id", { count: "exact", head: true })
           .eq("user_id", userId)
+          .is("deleted_at", null)
       : null,
   ]);
 
