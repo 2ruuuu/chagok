@@ -4,12 +4,23 @@ import ChevronRightIcon from "@/assets/icons/chevron-right-gray.svg";
 import TmdbLogo from "@/assets/icons/tmdb.svg";
 import PageHeader from "@/components/page-header/PageHeader";
 import { APP_VERSION } from "@/constants/app";
+import SettingsToast from "./_components/SettingsToast";
 import { SETTINGS_SECTIONS } from "./_constants";
 
-const SettingsPage = () => {
+/** 하위 화면에서 보내고 돌아올 때 (?sent=) 보여줄 토스트 */
+const SENT_MESSAGES: Record<string, string> = {
+  contact: "문의를 보냈어요",
+};
+
+const SettingsPage = async ({ searchParams }: PageProps<"/settings">) => {
+  const { sent } = await searchParams;
+  const sentMessage =
+    typeof sent === "string" ? (SENT_MESSAGES[sent] ?? null) : null;
+
   return (
     <>
       <PageHeader title="설정" back={{ fallback: "/my" }} />
+      <SettingsToast message={sentMessage} />
 
       <div className="flex flex-col gap-6 pt-6 md:gap-8">
         {SETTINGS_SECTIONS.map((section) => {
