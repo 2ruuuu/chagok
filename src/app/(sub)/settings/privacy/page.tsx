@@ -1,14 +1,8 @@
-import EmptyState from "@/components/empty-state/EmptyState";
-import PageHeader from "@/components/page-header/PageHeader";
+import { redirect } from "next/navigation";
 
-// TODO: 시안 받으면 채우기
-const PrivacyPolicyPage = () => {
-  return (
-    <>
-      <PageHeader title="개인정보 처리 방침" back={{ fallback: "/settings" }} />
-      <EmptyState message="준비 중이에요" />
-    </>
-  );
+/** 개인정보 처리방침은 로그인 전에도 보여야 해서 공개 페이지 /privacy로 옮김 (예전 주소로 와도 열리게) */
+const SettingsPrivacyRedirect = () => {
+  redirect("/privacy");
 };
 
-export default PrivacyPolicyPage;
+export default SettingsPrivacyRedirect;

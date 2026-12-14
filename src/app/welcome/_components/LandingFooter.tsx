@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import TmdbLogo from "@/assets/icons/tmdb.svg";
 import chagokLogo from "@/assets/imgs/chagok-logo.png";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/constants/site";
@@ -13,6 +14,7 @@ interface LandingFooterProps {
 /**
  * 랜딩 아래: 로고 · 한 줄 소개, 영화 데이터 출처 (TMDB 비상업 이용 조건 문구 · 로고, 영화진흥위원회).
  * 첫 화면 · 테두리 카드에 박스오피스 포스터를 써서 설정 화면과 같은 출처 표시를 여기도 둠
+ * 개인정보 처리방침 링크: 법에서 정한 이름 그대로, 다른 글과 구분되게 굵고 밝은 색 (privacy.md)
  */
 const LandingFooter = ({ year }: LandingFooterProps) => {
   return (
@@ -32,6 +34,12 @@ const LandingFooter = ({ year }: LandingFooterProps) => {
           <p className="text-body3 text-label-alternative">
             {SITE_DESCRIPTION}
           </p>
+          <Link
+            href="/privacy"
+            className="self-start rounded-xs text-caption1 font-semibold text-label-normal outline-none hover:underline focus-visible:outline-2 focus-visible:outline-primary-40"
+          >
+            개인정보 처리방침
+          </Link>
           <p className="text-caption1 text-label-alternative">
             © {year} {SITE_NAME}
           </p>

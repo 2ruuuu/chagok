@@ -12,6 +12,12 @@ const PUBLIC_PATHS = [
   "", // 임시
 ];
 
+/**
+ * 로그인 · 가입 상태와 상관없이 누구나 보는 공개 문서 (개인정보 처리방침).
+ * 가입 중(약관 시트의 링크)에도 열려야 해서 가입 단계 검사도 건너뜀
+ */
+const OPEN_DOCUMENT_PATHS = ["/privacy"];
+
 /** 회원가입 중 세션이 생기기 전 단계 */
 const PUBLIC_EXACT_PATHS = ["/signup", "/signup/verify"];
 
@@ -36,7 +42,11 @@ const SESSION_SIGNUP_STEP_PATHS = ["/signup/password", "/signup/nickname"];
 const matchesPrefix = (pathname: string, path: string) =>
   pathname === path || pathname.startsWith(`${path}/`);
 
+const isOpenDocumentPath = (pathname: string) =>
+  OPEN_DOCUMENT_PATHS.some((path) => matchesPrefix(pathname, path));
+
 const isPublicPath = (pathname: string) =>
+  isOpenDocumentPath(pathname) ||
   PUBLIC_EXACT_PATHS.includes(pathname) ||
   PUBLIC_PATHS.some((path) => matchesPrefix(pathname, path));
 
@@ -89,8 +99,12 @@ export async function updateSession(request: NextRequest) {
     return isPublicPath(pathname) ? response : redirectTo("/login");
   }
 
-  // OAuth 콜백·API는 가입 단계 검사 대상이 아님
-  if (matchesPrefix(pathname, "/auth") || matchesPrefix(pathname, "/api")) {
+  // OAuth 콜백·API·공개 문서는 가입 단계 검사 대상이 아님
+  if (
+    matchesPrefix(pathname, "/auth") ||
+    matchesPrefix(pathname, "/api") ||
+    isOpenDocumentPath(pathname)
+  ) {
     return response;
   }
 
