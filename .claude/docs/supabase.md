@@ -64,7 +64,8 @@ profiles
 - nickname: null(가입 덜 끝남) 또는 한글 · 영문 · 숫자 2~20자 (profiles_nickname_format, 20261031090000에서 1자 -> 2자)
 - avatar_path: avatars 버킷 안 경로(<user id>/<시각>.jpg), null이면 기본 이미지(assets/imgs/profile.png). 본인 id 폴더로 시작해야 함 (profiles_avatar_path_own_folder)
 - nickname은 대소문자 무시하고 unique -> 겹치면 23505
-- 약관 컬럼은 record_signup_agreements RPC로만 기록
+- 약관 컬럼은 record_signup_agreements RPC로만 기록 (서비스 알림의 이벤트·혜택 스위치도 이걸로 marketing_agreed를 바꿈)
+- 알림 설정 (20261212110000): notify_release · notify_ranking · notify_review_like (기본 true), 본인이 직접 update 가능
 
 tickets (20261122093000)
 
@@ -92,10 +93,21 @@ review_likes (20261212100000)
 - 관람평 공감, (review_id, user_id) 기본키라 한 사람 한 번. 관람평 · 탈퇴 시 같이 삭제
 - 본인 것만 조회 · 추가 · 삭제 (내 관람평에도 공감 가능), 공감 수는 get_movie_reviews로
 
+inquiries (20261213090000)
+
+- 설정 > 문의하기, 1건 = 1행: category(usage · bug · suggestion · etc) · body(1~500자) · reply_email
+- 로그인한 사람이 본인 문의 insert만 (조회 · 수정 없음), 확인은 Supabase 대시보드(최신순) + 디스코드 알림(유형만). 탈퇴하면 같이 삭제
+- 1년 지나면 purge_expired_inquiries가 삭제 (아래 보유 기간 파기)
+
 cards (20261122110000)
 
 - 티켓 1장당 1장 (ticket_id unique), memo(선택, 500자), serial(card_serial_seq 전체 발급 순번), certificate_id (CHG-관람일YYMMDD-순번 4자리, 넘으면 그대로)
-- 본인 것만 조회, 쓰기는 issue_card로만. 메모 수정 · 휴지통은 카드 상세 작업 때
+- 본인 것만 조회, 쓰기는 issue_card로만. 메모 수정은 카드 상세 작업 때
+- 휴지통 (20261212120000): deleted_at (null = 컬렉션). 앱 조회는 전부 .is("deleted_at", null) (lib/cards/my-cards.ts · 랭킹 · 카드 이미지), 휴지통은 lib/cards/trash.ts
+  - trash_card(p_card_id) · restore_cards(p_card_ids) · purge_cards(p_card_ids): authenticated, 본인 카드만, 시각은 서버가 정함 (deleted_at update 권한 안 줌). 30일 지난 카드는 복구 안 됨
+  - purge_expired_cards(): 30일 지난 휴지통 카드 완전 삭제, service_role만 (/api/cron/rankings가 집계 전에 부름)
+  - refresh_rankings도 휴지통 카드 빼고 셈
+  - 완전 삭제해도 관람평 · 티켓 지문은 남음 -> 같은 티켓 재발급은 reviews.ticket_id unique에서도 막힘
 
 notifications (20261122120000)
 
@@ -132,6 +144,13 @@ rankings · ranking_runs (20261123090000)
   - 필수 약관 시각은 처음 한 번만, 마케팅은 바뀔 때마다 시각 갱신
   - 나중에 마케팅 수신 설정 화면에서도 재사용 가능
 
+보유 기간 파기 (20261213100000, privacy.md)
+
+- purge_expired_tickets(): 카드 · 관람평 없고 사진도 지워진(image_path null) 티켓을 상영일(없으면 created_at)부터 1년 뒤 삭제, pending 제외. 가리키는 notifications.ticket_id는 null로
+- purge_expired_inquiries(): 1년 지난 문의
+- purge_auth_audit_logs(): 3개월 지난 auth.audit_log_entries (plpgsql이라 권한이 없으면 만들 때가 아니라 실행 때 실패 -> cron 로그)
+- 셋 다 service_role만, 반환값 = 지운 개수. 부르는 곳은 lib/retention/daily-cleanup.ts (랭킹 cron 집계 전, 티켓 사진 Storage 삭제가 먼저)
+
 ## 할 일
 
 - 없음
@@ -152,4 +171,5 @@ ticket-images (20261122094000)
 - 4MB · jpeg/png/webp만, 앱에서 긴 변 1600px jpeg로 줄여 인식 Route Handler로 보내고 서버가 저장
 - storage 정책 없음 -> 사용자는 조회 · 업로드 · 삭제 전부 불가, admin-client만 접근
 - 경로 <user id>/<ticket id>.jpg (tickets.image_path)
+- 보관: 발급 후 90일, 반려 후 30일, 인증 안 마친 사진(released · holding) 30일, pending은 검수 끝날 때까지 -> 매일 cron이 Storage에서 지우고 image_path null (lib/retention/daily-cleanup.ts). 화면에서 원본을 쓰는 곳은 없음
 - 보관: 카드 발급 후 90일, 반려 30일 뒤 삭제 (지문은 유지)

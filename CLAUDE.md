@@ -67,6 +67,7 @@ npx tsc --noEmit
 - 환경 변수는 src/lib/env.ts의 getSupabaseEnv() / requireEnv()로 꺼내기 (`!` 금지)
 - useMemo, useCallback은 안 씀 (React Compiler가 해줌)
 - 꾸밈 이미지는 alt="" + aria-hidden, 아이콘만 있는 버튼은 aria-label
+- 개인정보가 바뀌는 작업(새 수집 항목 · 외부 서비스 · 보관 기간 · 공개 범위)이면 처리방침 · 가입 동의서도 같이 (privacy.md)
 
 ## 스타일
 
@@ -104,6 +105,7 @@ npx tsc --noEmit
 - 환경 변수 · 배포 · cron: .claude/docs/infra.md
 - 분석 · 에러 · 성능 도구 (Amplitude · Sentry · Speed Insights): .claude/docs/monitoring.md
 - 검색 노출 (SEO · 도메인 · 검색엔진 등록): .claude/docs/seo.md
+- 개인정보 처리방침 · 보유 기간 자동 파기: .claude/docs/privacy.md
 
 ## 물어보고 할 것 / 하지 말 것
 
@@ -120,21 +122,22 @@ npx tsc --noEmit
 
 ## 지금 상태
 
-- 끝: 이메일 가입/로그인, 티켓 카드 · 캐러셀 · 카드 묶음, 홈(내 카드 · 이번 달 수집 현황 cards 실데이터), 하단 바 아이콘, 랭킹(매일 00:00 집계 · 순위 변화 · 반응형), 컬렉션 · 카드 상세(cards 실데이터, 이미지로 저장 · 공유), 마이 · 프로필 편집(닉네임 · 사진) · 설정 다크 테마(ThemedScreen) · 반응형(가운데 한 열), 알림 · 공지 탭 목록(UI만, 데이터 없어서 지금은 빈 화면), 홈 인기 영화(KOBIS) · 곧 개봉(TMDB) 실데이터, 인기 영화 전체 보기(/movies/popular), 곧 개봉 전체 보기(/movies/upcoming, 30일 안 전부 · 관람 등급 아이콘), 카드 등급 테두리(노테두리 · 브론즈 · 실버 · 골드 · 다이아 · 레드, product.md 카드 등급), 전체 화면 반응형(로그인 · 가입 · 카드 상세 포함), 티켓 인증 서버(인식 · 3사 지점 대조 · 확인 요청 · 카드 발급 · 검수 승인/반려, ticket-verify.md 구현 상태), 랜딩(/welcome, 로그인 전 소개 · 반응형, design-system.md 랜딩), 검색(/search, 반응형 · TMDB 제목 검색 상위 10편 · 최근 검색어는 기기 localStorage · 인기 검색어는 목데이터), 영화 상세(/movies/[TMDB id] · 실관람평 전체보기 /reviews, 반응형 · 실관람평 정렬 · 공감 실제 저장, design-system.md 영화 상세)
+- 끝: 이메일 가입/로그인, 티켓 카드 · 캐러셀 · 카드 묶음, 홈(내 카드 · 이번 달 수집 현황 cards 실데이터), 하단 바 아이콘, 랭킹(매일 00:00 집계 · 순위 변화 · 반응형), 컬렉션 · 카드 상세(cards 실데이터, 이미지로 저장 · 공유), 마이 · 프로필 편집(닉네임 · 사진) · 설정 다크 테마(ThemedScreen) · 반응형(가운데 한 열), 알림 · 공지 탭 목록(UI만, 데이터 없어서 지금은 빈 화면), 홈 인기 영화(KOBIS) · 곧 개봉(TMDB) 실데이터, 인기 영화 전체 보기(/movies/popular), 곧 개봉 전체 보기(/movies/upcoming, 30일 안 전부 · 관람 등급 아이콘), 카드 등급 테두리(노테두리 · 브론즈 · 실버 · 골드 · 다이아 · 레드, product.md 카드 등급), 전체 화면 반응형(로그인 · 가입 · 카드 상세 포함), 티켓 인증 서버(인식 · 3사 지점 대조 · 확인 요청 · 카드 발급 · 검수 승인/반려, ticket-verify.md 구현 상태), 랜딩(/welcome, 로그인 전 소개 · 반응형, design-system.md 랜딩), 개인정보 처리방침(/privacy 공개 · 보유 기간 매일 자동 파기, privacy.md), 검색(/search, 반응형 · TMDB 제목 검색 상위 10편 · 최근 검색어는 기기 localStorage · 인기 검색어는 목데이터), 영화 상세(/movies/[TMDB id] · 실관람평 전체보기 /reviews, 반응형 · 실관람평 정렬 · 공감 실제 저장, design-system.md 영화 상세), 설정 연결된 계정(보기만 · 반응형) · 서비스 알림(설정값 저장 · 반응형) · 휴지통(카드 상세 삭제 -> 휴지통 30일 · 복구 · 영구 삭제 · 반응형) · 문의하기(inquiries + 디스코드 알림 · 반응형)
 - 남음 (auth.md 할 일 참고)
   - 랜딩 연결: proxy에서 비로그인 → /welcome(/에서는 rewrite, seo.md) · /welcome 공개 경로, 첫 카드 직후 홈 화면 추가 안내 (product.md 랜딩)
   - 소셜 로그인 실제 테스트 (코드 연결 · 약관 동의 · 가입 완료 기준 변경은 끝)
   - 비밀번호 찾기
   - 검색: 인기 검색어 실제 집계
-  - 영화 상세: db push(get_movie_rating · review_likes · get_movie_reviews) · 리뷰 상세 · 스포일러 가리기 · 목데이터(mocks/movie-reviews.ts) 지우기
+  - db push: 영화 상세(get_movie_rating · review_likes · get_movie_reviews) · 서비스 알림(profiles notify_*) · 휴지통(cards.deleted_at · 휴지통 RPC · refresh_rankings) · 문의하기(inquiries)
+  - 영화 상세: 리뷰 상세 · 스포일러 가리기 · 목데이터(mocks/movie-reviews.ts) 지우기
   - 알림 · 나의 감상 · 관람 리뷰 · 설정 하위 항목: 빈 화면만 (시안 대기)
-  - 카드 상세 TODO: 관람평 수정 · 카드 삭제 동작 (지금은 UI만)
+  - 카드 상세 TODO: 관람평 수정 (카드 삭제는 휴지통으로 연결됨)
   - 별 아이콘 (관람평 · 컬렉션 별점, 지금은 자리 비움 / "별점" 글자)
   - 본격 배포 전 Amplitude · Sentry · Speed Insights 붙이기 (monitoring.md)
   - SEO: 출시 전엔 도메인 · 랜딩 연결만 맞춰 하고, 나머지는 출시 직후 (seo.md)
   - 인기 영화 전체 보기: 홈 섹션이랑 내용 겹침 -> 디자이너랑 방향 정하기 (design-system.md 열린 질문)
   - 카드 등급: 1차 구현 끝(/card-demo에서 확인) · 등급 안내(/collection/tiers) · 공유 이미지 테두리, 디자이너 확인 · 보조 배지(음향 · 좌석)는 아직 (product.md 카드 등급)
-- 다음: 카드 삭제 · 관람평 수정 -> 알림 · 공지 테이블 연결 (타입 · 규칙은 lib/notifications.ts)
+- 다음: 관람평 수정 -> 알림 · 공지 테이블 연결 (타입 · 규칙은 lib/notifications.ts)
 
 
 - Codex 리뷰 결과가 나와도, 내가 요청하기 전에는 코드를 수정하지 않는다. 결과 요약과 수정 제안만 한다.

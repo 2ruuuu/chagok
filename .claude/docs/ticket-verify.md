@@ -111,7 +111,7 @@
 - 압축한 이미지를 인식 Route Handler로 바로 보냄 -> 서버가 ticket-images(private) 버킷에 저장 + 같은 바이트로 LLM 호출
   - signed upload URL 안 씀 (2026-11-22): 압축하면 보통 1MB 안쪽이라 Vercel 4.5MB 제한에 안 걸림, 왕복 · 경로 검증 · 고아 파일이 없어짐
   - 서버도 4MB 넘거나 이미지가 아니면 거절 (압축이 안 된 경우 대비)
-- 원본 이미지는 검수 · 이의 제기 근거로 보관: 카드 발급 후 90일, 반려된 티켓은 30일 뒤 삭제 (지문은 계속 남김) -> 개인정보 처리방침에도 적기
+- 원본 이미지는 검수 · 이의 제기 근거로 보관: 카드 발급 후 90일, 반려된 티켓은 30일, 인증 안 마친 사진은 30일 뒤 삭제 (매일 cron, privacy.md). 지문(티켓 정보)은 카드 · 관람평이 있는 동안, 그 뒤 상영일부터 1년
 
 ### 3. 인식 대기
 
@@ -232,9 +232,10 @@
 
 - 처음엔 관리자 페이지 없이 Supabase 대시보드 (pending 목록 + private 버킷 원본 이미지)
 - 승인 · 반려는 DB 함수 하나로 묶기 (상태 변경 + 알림 생성 + 반려 시 지문 해제) -> 대시보드에서 컬럼만 바꾸면 알림이 안 생김
-- 새 pending 들어오면 디스코드 웹훅으로 나한테 알림 (DISCORD_WEBHOOK_URL, 서버에서만 호출)
+- 새 pending 들어오면 디스코드 웹훅으로 나한테 알림 (DISCORD_WEBHOOK_URL, 서버에서만 호출). 개인정보는 안 보냄: 영화 제목 · 사유만 (극장 · 상영 일시 · 좌석 · id 뺌, privacy.md)
 - 검수 방법 (approve_ticket · reject_ticket, 마이그레이션 20261122120000)
-  1. 디스코드 알림의 id로 Table Editor tickets 행 찾기 -> Storage ticket-images의 image_path 원본과 값 대조
+  1. SQL Editor에서 검수할 티켓 찾기 -> Storage ticket-images의 image_path 원본과 값 대조
+     select id, movie_title, chain, theater, screen, screened_at, seats, seat, booking_number, review_reason, image_path from public.tickets where status = 'pending' order by requested_at;
   2. SQL Editor에서 승인 또는 반려 (status 컬럼을 직접 바꾸지 않기, 알림이 안 생김)
      - 승인: select public.approve_ticket('<id>');
      - 틀린 값만 고쳐서 승인: select public.approve_ticket('<id>', p_theater => '광주터미널', p_seat => 'E8');
@@ -278,7 +279,7 @@
     - 예: "돈"(2019-03-20 개봉) 3/23(토) -> 2024가 아니라 2019
 - 상영 시작 시각이 아직 안 지난 티켓은 거절 (미래 날짜 거절을 시각까지)
 - 모든 필드 nullable + "안 보이면 null" 명시 (없는 값 지어내기 방지), 필수 값 null이면 pending
-- 개인정보 처리방침에 국외 이전 (Anthropic, 미국) 추가 (constants/terms.ts) — 모바일 티켓엔 예매자 이름 · 전화번호 일부가 있을 수 있음
+- 개인정보 처리방침에 국외 이전 (Anthropic, 미국) · AI 활용 · 자동화된 결정 적어 둠 (constants/privacy-policy.ts) — 모바일 티켓엔 예매자 이름 · 전화번호 일부가 있을 수 있음. 프롬프트 · 인식 항목 · 자동 인증 기준이 바뀌면 처리방침도
 
 ## 단계
 

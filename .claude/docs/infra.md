@@ -30,6 +30,8 @@
 - 출시 전: 도메인을 사서 Resend에서 인증하고, Supabase SMTP 보내는 주소를 그 도메인으로 바꾸기
 - 도메인 이름 · vercel.app 리다이렉트 · 검색엔진 등록은 seo.md
 
+- 랭킹 cron(/api/cron/rankings, 매일 00:00 KST)은 집계 전에 개인정보 보유 기간 정리도 함 (lib/retention/daily-cleanup.ts: 휴지통 카드 · 티켓 사진 · 티켓 정보 · 문의 · 로그인 기록, 실패해도 집계는 함, 로그 [cleanup], privacy.md)
+
 ## keep-alive cron
 
 Supabase 무료 플랜은 한동안 안 쓰면 일시정지됨 -> 매일 한 번 DB 조회해서 막음
@@ -54,7 +56,7 @@ curl -H "Authorization: Bearer $(grep '^CRON_SECRET=' .env.local | cut -d= -f2-)
 ## 랭킹 집계 cron
 
 - vercel.json: 매일 15:00 UTC (한국 00:00), Hobby라 최대 1시간 늦을 수 있음 -> 기준 시각은 refresh_rankings가 00:00으로 고정
-- src/app/api/cron/rankings/route.ts: CRON_SECRET 확인 후 admin-client로 refresh_rankings 호출
+- src/app/api/cron/rankings/route.ts: CRON_SECRET 확인 후 admin-client로 보유 기간 정리(runDailyCleanup) -> refresh_rankings 호출 (Hobby라 cron을 더 늘리지 않고 여기에 붙임)
 - 확인 방법은 keep-alive와 같음 (Request Logs requestPath:/api/cron/rankings)
 - 로컬: curl -H "Authorization: Bearer $(grep '^CRON_SECRET=' .env.local | cut -d= -f2-)" http://localhost:3000/api/cron/rankings
 
