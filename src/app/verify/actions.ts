@@ -18,13 +18,6 @@ const requestSchema = z.object({
 const EXPIRED_ERROR = "인증 시간이 지났어요. 티켓을 다시 찍어 주세요.";
 
 // 디스코드 알림용 (검수할 때 바로 읽히게)
-const CHAIN_LABELS: Record<string, string> = {
-  cgv: "CGV",
-  lotte: "롯데시네마",
-  megabox: "메가박스",
-  etc: "기타 극장",
-};
-
 const REASON_LABELS: Record<string, string> = {
   chain_unknown: "체인 못 읽음",
   other_chain: "3사 외 극장",
@@ -39,21 +32,6 @@ const REASON_LABELS: Record<string, string> = {
   low_confidence: "확신도 낮음",
   user_reported: "사용자가 정보 다름 신고",
 };
-
-const SHOWTIME_FORMAT = new Intl.DateTimeFormat("ko-KR", {
-  timeZone: "Asia/Seoul",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  weekday: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
-/** 2024. 09. 21. (토) 13:30 (KST) */
-const formatShowtime = (value: string | null) =>
-  value ? SHOWTIME_FORMAT.format(new Date(value)) : "일시 모름";
 
 /**
  * 확인 요청 (검수 대상 티켓 · 정보가 다를 때 · 자동 인증이 어려운 티켓).
@@ -79,9 +57,7 @@ export async function requestTicketReview(input: {
   // 본인 것 · 아직 임시 상태 · 30분 안인 것만
   const { data: ticket, error: selectError } = await admin
     .from("tickets")
-    .select(
-      "id, seats, review_reason, chain, theater, screened_at, movie_title, extracted",
-    )
+    .select("id, seats, review_reason, movie_title")
     .eq("id", ticketId)
     .eq("user_id", user.id)
     .eq("status", "holding")
@@ -127,22 +103,16 @@ export async function requestTicketReview(input: {
   // 조회와 변경 사이에 만료 · 해제됨
   if (!updated) return { error: EXPIRED_ERROR };
 
-  const chain = ticket.chain
-    ? (CHAIN_LABELS[ticket.chain] ?? ticket.chain)
-    : "체인 모름";
-  const theater = ticket.theater ?? ticket.extracted?.theater ?? "극장 모름";
   const reasonText =
     reasons.map((reason) => REASON_LABELS[reason] ?? reason).join(", ") ||
     "없음";
+  // 디스코드에는 개인정보를 보내지 않음 (위탁 계약이 없는 해외 서비스라 처리방침에 없음, privacy.md):
+  // 극장 · 상영 일시 · 좌석 · id 빼고 영화 제목 · 사유만. 검수할 티켓은 Supabase에서 status = 'pending'으로 찾기 (ticket-verify.md 검수 운영)
   await notifyPendingTicket(
     [
       "🎫 새 확인 요청",
       `영화: ${ticket.movie_title ?? "제목 모름"}`,
-      `극장: ${chain} ${theater}`,
-      `상영: ${formatShowtime(ticket.screened_at)}`,
-      `좌석: ${seat ?? (seats.join(", ") || "없음")}`,
       `사유: ${reasonText}`,
-      `id: ${ticket.id}`,
     ].join("\n"),
   );
 
