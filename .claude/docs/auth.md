@@ -60,7 +60,20 @@
 - /login/email EmailLoginForm: 본문 전체가 form 하나 (중간 SNS 버튼 CircleButton은 type="button")
 - 로그인 실패하면 어느 칸이 틀렸는지 안 알려줌, 에러는 비밀번호 아래에
 - 성공하면 / (가입 미완료면 proxy가 남은 단계로)
-- 로그아웃 버튼은 지금 화면에 없음 (홈 임시 버튼 지움, signOut 액션은 남아 있음 → 설정 시안 나오면 연결)
+- 로그아웃: 설정 맨 아래 [로그아웃] -> 확인 창 -> signOut -> /login (replace)
+  - scope local: 이 기기만 로그아웃 (Supabase 기본값 global은 다른 기기까지 전부 로그아웃됨)
+  - 작성 중이던 인증(sessionStorage)도 비움, 최근 검색어(localStorage)는 기기에 남음
+
+## 회원 탈퇴 (2026-12-15)
+
+- 설정 > 연결된 계정 맨 아래 [탈퇴하기] -> 확인 창 -> withdraw (connected-accounts/actions.ts) -> /welcome?withdrawn=1 (완료 토스트, 주소에서 바로 지움)
+- 순서: avatars · ticket-images의 <user id>/ 파일 전부 -> tickets 정리 -> admin deleteUser
+  - 사진이 먼저인 이유: 본인이 올린 파일이 Storage에 남아 있으면 Supabase가 계정 삭제를 막음
+  - tickets: 행은 남기고(재가입 후 같은 티켓 재인증 방지) user_id null · image_path null, holding · pending은 released (주인 없는 티켓이 검수 목록에 안 남게)
+  - 나머지(프로필 · 카드 · 관람평 · 공감 · 알림 · 문의 · 랭킹)는 cascade
+- 중간에 실패하면 계정은 남고 창 안에 안내, 다시 누르면 이어서 지움
+- 다른 기기의 access token은 만료(최대 1시간)까지 유효함 -> proxy가 프로필이 없어서 가입 단계로 보내고, 만료되면 /login
+- 카카오 · 구글 쪽 "연결된 서비스" 목록에는 차곡이 남음 (연결 끊기 API는 안 부름). 다시 로그인하면 새 계정으로 약관부터
 
 ## 소셜 로그인 (Google · Kakao)
 
@@ -98,6 +111,6 @@
 - 아이디 · 비밀번호 찾기 (/find-id, /find-password 빈 페이지, 비번 찾기는 가입 OTP 흐름 재사용 가능)
 - DB 닉네임 제약 2자: 마이그레이션 20261031090000_profile_avatar 작성
 - /signup/auth-complete 삭제할지 정하기
-- /card-demo 정리 (홈은 더 이상 안 씀, 페이지만 남음), 로그아웃 버튼 자리 정하기
+- /card-demo 정리 (홈은 더 이상 안 씀, 페이지만 남음)
 - 랭킹 공개(닉네임 · 프로필 사진 · 카드 수)는 가입 동의서 · 처리방침에 적어 둠 (2026-12-13). 숨기고 싶다는 반응 나오면 설정에 "랭킹에 나를 보이기"
 - 카카오 · 구글 OAuth 설정에 개인정보 처리방침 URL(/privacy) 등록 (출시 전, privacy.md)

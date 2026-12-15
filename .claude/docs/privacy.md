@@ -46,17 +46,17 @@
 | 로그인 기록 auth.audit_log_entries | 3개월 | purge_auth_audit_logs |
 | 휴지통 카드 | 30일 | purge_expired_cards |
 | Gmail 문의 메일 | 1년 | 수동: 매달 older_than:1y 검색 -> 삭제 -> 휴지통 비우기 |
-| 탈퇴 | 요청받은 날부터 10일 안 | 수동 (아래) |
+| 탈퇴 | 바로 (티켓 사진 포함, 티켓 정보는 연결만 끊고 위 기준) | 설정 > 연결된 계정 > 탈퇴하기 (auth.md 회원 탈퇴). 메일로 요청받으면 10일 안 수동 (아래) |
 
 - 매일 랭킹 cron(/api/cron/rankings, 00:00 KST)이 집계 전에 lib/retention/daily-cleanup.ts로 돌림. 단계마다 따로라 하나가 실패해도 나머지 · 집계는 진행, Vercel 로그 [cleanup]
 - 마이그레이션 20261213100000_retention_purge.sql (service_role만 실행)
 - 사진은 100장씩 최대 20번 (하루 2,000장, 남으면 다음 날 이어서). 100장인 이유: image_path를 비우는 .in()이 id를 URL에 넣어서 Supabase URL 한도 16KB(넘으면 520)에 걸림, 500장이면 약 19.5KB (Codex 리뷰 2026-12-13)
 - 카드를 지워도 관람평은 남음 (ticket-verify.md 6번) -> 처리방침에 적어 둠. 관람평 삭제는 지금 문의로
 
-탈퇴 요청 처리 (기능 생기기 전, 수동)
+메일로 온 탈퇴 요청 (로그인을 못 해서 앱에서 탈퇴할 수 없을 때, 수동)
 
 1. 요청한 이메일이 가입 이메일인지 확인 (다르면 본인 확인 더 하기)
-2. Supabase Storage avatars/<user id>/ 파일 지우기
+2. Supabase Storage avatars/<user id>/ · ticket-images/<user id>/ 파일 지우기, tickets의 image_path는 null로 · holding · pending은 released로 (SQL Editor)
 3. Authentication > Users에서 사용자 삭제 -> profiles · cards · reviews · review_likes · notifications · inquiries cascade, tickets는 user_id null (지문은 위 기준으로 파기)
 4. 10일 안에 처리 결과 메일로 알리기
 
@@ -65,7 +65,6 @@
 - 새 외부 서비스가 개인정보(IP · 기기 정보 · 이용 기록 포함)를 받으면 (Amplitude · Sentry · Speed Insights 붙일 때 등): PROCESSORS에 추가 + 한눈에 보기의 '분석 도구 안 씀' + 쿠키 항목 + 가입 동의서 고치기
 - 수집 항목 · 보유 기간 · 업체가 바뀌면: PRIVACY_POLICY_VERSIONS 맨 앞에 새 버전, 시행 7일 전 공지 (불리한 변경은 30일 전, 필요하면 다시 동의), 이전 버전 본문도 볼 수 있게 남기기 (지금은 첫 버전이라 이력만)
 - 공개되는 정보가 바뀌면 (영화 상세를 로그인 없이 공개 등): '다른 회원에게 보이는 정보' 고치기
-- 탈퇴 기능 만들면: '회원의 권리와 행사 방법'의 "탈퇴는 문의로", 약관 제9조와 맞추기
 
 ## 출시 전 할 일
 
@@ -73,7 +72,7 @@
 - [ ] db push 20261213100000_retention_purge, 다음 날 Vercel 로그 [cleanup] 확인 (로그인 기록 단계가 권한 오류면 Supabase가 auth 스키마 삭제를 막는 것 -> 대시보드 로그 보관 기간으로 대신할지 정하고 처리방침 고치기)
 - [ ] Supabase Authentication > Audit Logs의 "Write audit logs to the database"는 켜 둔 채로 (3개월 파기를 우리가 함)
 - [ ] 카카오 디벨로퍼스 · Google Cloud OAuth 동의 화면에 개인정보 처리방침 URL(https://<도메인>/privacy) 등록 (Google은 앱 게시(Publish)할 때 필수)
-- [ ] 회원 탈퇴 기능
+- [x] 회원 탈퇴 기능 (2026-12-15)
 - [ ] 광고 메일 보내기 전: 가입 때 수신 동의한 사람에게 처리 결과 알림(14일 안), 2년마다 재확인, 야간 발송 동의, 메일 제목 (광고) 표시 · 수신 거부 방법
 - [ ] Supabase · Vercel · Google · Anthropic · Resend 운영자 계정 2단계 인증
 - [ ] 이용자 늘면 검토: 운영자(관리자) 접속 기록 보관(안전성 확보조치 기준), 가입 동의서의 필수 '개인정보 수집·이용 동의'를 계약 이행 고지로 바꿀지(개정법은 필수 정보에 동의를 요구하지 않음)

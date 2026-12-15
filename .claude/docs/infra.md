@@ -12,6 +12,7 @@
 - DISCORD_WEBHOOK_URL: 비공개, 새 검수 요청 알림용 디스코드 웹훅 (src/lib/discord.ts, 서버에서만), Vercel에도 넣어야 함
 - KOBIS_API_KEY: 비공개, 영화진흥위원회 오픈API 키 (kobis.or.kr/kobisopenapi), Vercel에도 넣어야 함
 - TMDB_ACCESS_TOKEN: 비공개, TMDB API Read Access Token (비상업 개인 용도로 발급), Vercel에도 넣어야 함
+- ANTHROPIC_API_KEY: 비공개, 티켓 사진 인식용 Claude API 키 (src/lib/ticket/extract.ts, 서버에서만), Vercel에도 넣어야 함
 - NEXT_PUBLIC_ 붙은 건 빌드할 때 번들에 박힘 -> Vercel에서 값 바꾸면 재배포해야 적용
 - 코드에서 꺼낼 땐 src/lib/env.ts의 getSupabaseEnv() / requireEnv(process.env.XXX, "XXX") 사용 (`!` 금지)
 - process.env[name]처럼 동적으로 꺼내지 않기 (NEXT_PUBLIC_ 값이 번들에 안 박혀서 브라우저에서 undefined)
