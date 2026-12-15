@@ -39,7 +39,7 @@ npx tsc --noEmit
 - app/(auth): 로그인 · 회원가입
 - app/(main): 로그인 이후 메인 화면
 - components/: 공통 컴포넌트
-- lib/supabase/: 클라이언트 3개 + proxy
+- lib/supabase/: 클라이언트 4개 + proxy
 - app/(detail): 하단 바 없는 전체 화면 (카드 상세 /collection/[cardId])
 - app/(main)/(themed): 테마 화면 + 하단 바 (마이)
 - app/(sub): 테마 화면, 하단 바 없음, 데스크톱은 TopNav (프로필 편집 · 알림 · 나의 감상 · 관람 리뷰 · 설정 · 카드 등급 안내)
@@ -90,7 +90,7 @@ npx tsc --noEmit
 
 ## Supabase
 
-- 브라우저 client.ts / 서버 server.ts(await) / RLS 우회 admin-client.ts (서버만)
+- 브라우저 client.ts / 서버 server.ts(await) / RLS 우회 admin-client.ts (서버만) / 비밀번호 재설정 전용 stateless-client.ts (서버만)
 - 새 테이블은 RLS + 정책 + grant 같이 (grant 없으면 42501)
 - 스키마는 마이그레이션으로만
 - SQL Editor에서 테이블 건드리지 않기
@@ -126,7 +126,7 @@ npx tsc --noEmit
 - 남음 (auth.md 할 일 참고)
   - 랜딩 연결: proxy에서 비로그인 → /welcome(/에서는 rewrite, seo.md) · /welcome 공개 경로, 첫 카드 직후 홈 화면 추가 안내 (product.md 랜딩)
   - 소셜 로그인 실제 테스트 (코드 연결 · 약관 동의 · 가입 완료 기준 변경은 끝)
-  - 비밀번호 찾기
+  - 비밀번호 재설정: 화면 · 서버 코드는 끝, 남은 건 메일 템플릿 · 실제 메일 테스트 · 자물쇠 아이콘 (auth.md 할 일)
   - 검색: 인기 검색어 실제 집계
   - 영화 상세: 리뷰 상세 · 스포일러 가리기 · 목데이터(mocks/movie-reviews.ts) 지우기
   - 공지 탭 · 나의 감상 · 관람 리뷰 · 카드 내보내기: 빈 화면만 (나머지는 시안 대기, 공지는 테이블부터 정하기)

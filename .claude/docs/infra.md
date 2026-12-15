@@ -25,8 +25,9 @@
 
 ## 메일 (SMTP)
 
-- Supabase Auth 메일(가입 인증 번호)은 Resend SMTP로 보냄 (Supabase 대시보드 Authentication SMTP 설정, 코드엔 안 남음)
+- Supabase Auth 메일(가입 · 비밀번호 재설정 인증 번호)은 Resend SMTP로 보냄 (Supabase 대시보드 Authentication SMTP 설정, 코드엔 안 남음)
 - 지금은 도메인 미인증 -> resend.dev 테스트 발송이라 Resend 계정 이메일로만 감, 다른 주소는 실패 (토스트 "인증번호를 보내지 못했어요.")
+- 메일 본문은 대시보드 Authentication > Emails 템플릿, 번호는 {{ .Token }}. 재설정은 Reset Password 템플릿을 씀 (기본은 링크만 있어서 {{ .Token }}으로 바꿔야 함)
 - 커스텀 SMTP를 쓰면 Supabase 조직 멤버 초대로는 안 풀림 (그건 기본 메일 서버 제한)
 - 출시 전: 도메인을 사서 Resend에서 인증하고, Supabase SMTP 보내는 주소를 그 도메인으로 바꾸기
 - 도메인 이름 · vercel.app 리다이렉트 · 검색엔진 등록은 seo.md

@@ -118,7 +118,7 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 ## 공통 컴포넌트 (src/components/)
 
 - Button: 기본 type="submit" -> 폼 안 일반 버튼은 type="button", 페이지 이동은 <Link className={buttonVariants()}>
-- Button variant: primary, disable, outline, secondary(어두운 보조, 이미지로 저장), neutral(확인 창 취소), google, kakao / size: xl
+- Button variant: primary, disable, outline, secondary(어두운 보조, 이미지로 저장), neutral(확인 창 취소), light(밝은 버튼, 인증번호 재전송), google, kakao / size: xl
 - CircleButton: 동그란 소셜 로그인 버튼 (provider: google, kakao), type="button"
 - BackButton: onClick 없으면 router.back()
 - TextInput: labelText, error, helperText(에러 있으면 에러로 바뀜), suffix

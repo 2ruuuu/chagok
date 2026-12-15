@@ -8,6 +8,7 @@
 - client.ts: Client Component(브라우저), publishable key, RLS 적용
 - server.ts: Server Component · Route Handler · Server Action, publishable key + 쿠키 세션, RLS 적용
 - admin-client.ts: 관리자 기능만 (서버에서만), SUPABASE_SECRET_KEY, RLS 우회
+- stateless-client.ts: 비밀번호 재설정 전용 (서버에서만), publishable key, 로그인 쿠키를 안 읽고 안 씀 (auth.md 비밀번호 재설정)
 
 - server.ts는 안에서 cookies() 써서 async -> await createClient()
 - admin-client.ts는 @supabase/supabase-js로 쿠키 없이 만듦, 동기 함수라 createAdminClient()
@@ -132,6 +133,8 @@ rankings · ranking_runs (20261123090000)
 ## RPC
 
 - is_email_registered(p_email): 가입 완료된 이메일인지 (닉네임까지 있어야 완료), anon · authenticated 호출 가능
+- email_login_method(p_email) (20261215100000): 비밀번호 재설정용 로그인 방법, anon · authenticated 호출 가능
+  - null = 가입 완료된 계정 없음(is_email_registered와 같은 기준), email = 비밀번호 있음, kakao · google = 비밀번호 없는 소셜 계정
 - issue_card(p_ticket_id, p_user_id, p_seat, p_rating, p_review, p_memo): 카드 발급, service_role만 (앱 서버가 세션에서 user id 꺼내 호출)
   - 티켓 verified 확정(좌석 포함) + reviews + cards를 한 트랜잭션으로, 반환 card_id · certificate_id
   - 발급 가능: holding(30분 안 · review_reason 없음) 또는 verified인데 카드 없음(검수 승인)
