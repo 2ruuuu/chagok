@@ -1,7 +1,7 @@
+import Link from "next/link";
 import PageHeader from "@/components/page-header/PageHeader";
 import { maskEmail } from "@/lib/mask-email";
 import { createClient } from "@/lib/supabase/server";
-import WithdrawButton from "./_components/WithdrawButton";
 
 const TITLE_ID = "connected-accounts-title";
 
@@ -106,7 +106,12 @@ const ConnectedAccountsPage = async () => {
         </p>
       </section>
 
-      <WithdrawButton />
+      <Link
+        href="/settings/connected-accounts/withdraw"
+        className="mt-6 self-center rounded-xs px-3 py-2 text-body2 text-neutral-40 underline outline-none focus-visible:outline-2 focus-visible:outline-primary-40 md:text-body1"
+      >
+        탈퇴하기
+      </Link>
     </>
   );
 };

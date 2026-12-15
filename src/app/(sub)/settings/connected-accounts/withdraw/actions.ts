@@ -6,6 +6,11 @@ import { AVATAR_BUCKET } from "@/lib/avatar";
 import { TICKET_IMAGE_BUCKET } from "@/lib/retention/daily-cleanup";
 import { createAdminClient } from "@/lib/supabase/admin-client";
 import { createClient } from "@/lib/supabase/server";
+import {
+  type WithdrawFormValues,
+  type WithdrawOutput,
+  withdrawSchema,
+} from "./schemas";
 
 const FILE_BATCH = 100;
 
@@ -63,8 +68,29 @@ const deleteAccount = async (userId: string) => {
   if (deleteError) throw deleteError;
 };
 
-/** 회원 탈퇴 → 랜딩 (replace). ?withdrawn은 랜딩에서 완료 안내 토스트로 */
-export const withdraw = async (): Promise<{ error: string }> => {
+/**
+ * 고른 탈퇴 이유를 익명으로 저장 (누가 골랐는지 · 시각은 안 남김).
+ * 계정은 이미 지워졌으니 저장에 실패해도 탈퇴는 성공으로 처리하고 로그만 남김 (적은 글은 로그에 안 남김)
+ */
+const saveReason = async ({ reason, detail }: WithdrawOutput) => {
+  if (!reason) return;
+  const { error } = await createAdminClient()
+    .from("withdrawal_reasons")
+    .insert({ reason, detail });
+  if (error) console.error("[withdraw] 이유 저장 실패:", error.code);
+};
+
+/** 회원 탈퇴 → 완료 화면 /withdrawn (replace) */
+export const withdraw = async (
+  input: WithdrawFormValues,
+): Promise<{ error: string }> => {
+  const parsed = withdrawSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      error: parsed.error.issues[0]?.message ?? "입력값을 확인해 주세요.",
+    };
+  }
+
   const supabase = await createClient();
   // 되돌릴 수 없는 작업이라 getClaims(서명만 확인) 대신 실제 계정 확인
   const {
@@ -79,7 +105,9 @@ export const withdraw = async (): Promise<{ error: string }> => {
     return { error: "탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요." };
   }
 
+  await saveReason(parsed.data);
+
   // 계정은 이미 없으니 이 기기의 세션 쿠키만 지움
   await supabase.auth.signOut({ scope: "local" });
-  redirect("/welcome?withdrawn=1", RedirectType.replace);
+  redirect("/withdrawn", RedirectType.replace);
 };
