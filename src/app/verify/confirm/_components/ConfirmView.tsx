@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import CircleCheckIcon from "@/assets/icons/circle-check-green.svg";
 import Button from "@/components/button/Button";
@@ -12,6 +12,7 @@ import InfoMismatchSheet from "../../_components/InfoMismatchSheet";
 import { MovieMeta } from "../../_components/MovieSummary";
 import VerifyHeader from "../../_components/VerifyHeader";
 import VerifyStepGuard from "../../_components/VerifyStepGuard";
+import { NETWORK_ERROR } from "../../_constants";
 import { MOCK_TICKET_ID } from "../../_mocks/recognized";
 import {
   type RecognizedTicket,
@@ -62,12 +63,17 @@ const ConfirmView = () => {
       return;
     }
     startRequest(async () => {
-      const result = await requestTicketReview({
-        ticketId: ticket.ticketId,
-        seat: ticket.seat || null,
-        reported,
-      });
-      if (result?.error) showToast(result.error);
+      try {
+        const result = await requestTicketReview({
+          ticketId: ticket.ticketId,
+          seat: ticket.seat || null,
+          reported,
+        });
+        if (result?.error) showToast(result.error);
+      } catch (error) {
+        unstable_rethrow(error); // 성공하면 redirect가 에러로 옴
+        showToast(NETWORK_ERROR);
+      }
     });
   };
 
@@ -83,6 +89,9 @@ const ConfirmView = () => {
         ];
         const hasSeatChoice = ticket.seats.length > 1;
         const seatChosen = ticket.seat !== "";
+        // 좌석을 하나도 못 읽은 티켓(자유석 등)은 고를 게 없으니 그대로 확인 요청, 좌석은 검수에서 정함
+        const seatMissing = ticket.needsReview && ticket.seats.length === 0;
+        const canContinue = (seatChosen || seatMissing) && !requesting;
         const credits = [
           ["감독", ticket.director],
           ["출연", ticket.cast.join(", ")],
@@ -168,7 +177,7 @@ const ConfirmView = () => {
                           ))}
                         </div>
                       ) : (
-                        ticket.seat
+                        ticket.seat || "직접 확인할 때 채워 드려요"
                       )}
                     </dd>
                   </div>
@@ -204,8 +213,8 @@ const ConfirmView = () => {
               </button>
               <Button
                 type="button"
-                variant={seatChosen && !requesting ? "primary" : "disable"}
-                disabled={!seatChosen || requesting}
+                variant={canContinue ? "primary" : "disable"}
+                disabled={!canContinue}
                 onClick={
                   ticket.needsReview
                     ? () => requestReview(ticket, false)
