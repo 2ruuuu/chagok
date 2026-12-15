@@ -365,7 +365,8 @@
   - 인식 때 영화를 movies에 upsert하고 tickets.movie_id 연결
 - 임시 해제: 서버 액션 releaseTicket, 4번 화면 뒤로가기 · 다시 찍기 · "이어서 할까요?" 새로 하기에서 (기다리지 않음)
 - 검수 승인 · 반려 + 알림 (2026-11-22): 위 "검수 운영" 참고
-  - notifications 테이블에 쌓이기만 함. 알림 목록 화면 · 종 빨간 점은 시안 나오면 (지금 /notifications는 빈 화면)
+  - 알림은 /notifications 알림 탭 · 종 빨간 점에 보임 (2026-12-15, design-system.md 알림)
+  - 승인된 티켓 이어 쓰기(홈 · 알림)는 lib/ticket/resume.ts를 같이 씀. 카드를 영구 삭제해도 관람평이 남아 다시 발급이 안 되니, 카드나 관람평이 있으면 이미 받은 티켓으로 봄
   - 홈 "확인 중인 티켓": (main)/_data/pending-tickets.ts가 실제 tickets를 읽음 (확인을 요청한 티켓 중 카드 안 받은 것, 확인 실패는 7일까지)
   - 확인 완료를 누르면 별점부터 이어 씀 (30분 제한 없음), 발급은 issue_card가 verified + 카드 없음으로 처리
   - 영화를 못 찾은 티켓은 홈 목록에서 포스터 대신 chagok-projector.png
@@ -378,7 +379,7 @@
   - 디자인 확인: 개발 모드에서 /api/cards/preview-image (로그인 없이, 박스오피스 1위 영화로)
   - 저장 · 공유 동작은 hooks/useCardImage + components/share-card-sheet (발급 완료 · 카드 상세 · 카드 메뉴 시트가 같이 씀)
 - 컬렉션 · 카드 상세 · 마이 카드 수: cards 실데이터 (src/lib/cards/my-cards.ts, 2026-11-22), mocks/cards.ts 삭제
-- 아직 안 만든 것: 알림 목록 화면, 확인 실패 티켓을 다시 인증하면 목록에서 빼기, 문의에 티켓 이미지 자동 첨부, 검수 승인 함수 · 알림
+- 아직 안 만든 것: 확인 실패 티켓을 다시 인증하면 목록에서 빼기, 문의에 티켓 이미지 자동 첨부
 
 ## 열린 질문 (TODO)
 

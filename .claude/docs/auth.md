@@ -66,7 +66,9 @@
 
 ## 회원 탈퇴 (2026-12-15)
 
-- 설정 > 연결된 계정 맨 아래 [탈퇴하기] -> 확인 창 -> withdraw (connected-accounts/actions.ts) -> /welcome?withdrawn=1 (완료 토스트, 주소에서 바로 지움)
+- 설정 > 연결된 계정 맨 아래 [탈퇴하기] -> 안내 페이지(/settings/connected-accounts/withdraw, 이유 선택 · 동의 체크) -> 확인 창 -> withdraw (withdraw/actions.ts) -> /withdrawn (replace) -> [처음 화면으로] /welcome
+- /withdrawn은 계정이 없는 상태로 열려서 proxy PUBLIC_PATHS에 있어야 함 (빠지면 탈퇴 직후 /login으로 감)
+- 탈퇴하는 이유(선택)는 계정 삭제가 끝난 뒤 withdrawal_reasons에 익명으로 저장 (supabase.md). 저장에 실패해도 탈퇴는 성공, 로그 [withdraw] 이유 저장 실패
 - 순서: avatars · ticket-images의 <user id>/ 파일 전부 -> tickets 정리 -> admin deleteUser
   - 사진이 먼저인 이유: 본인이 올린 파일이 Storage에 남아 있으면 Supabase가 계정 삭제를 막음
   - tickets: 행은 남기고(재가입 후 같은 티켓 재인증 방지) user_id null · image_path null, holding · pending은 released (주인 없는 티켓이 검수 목록에 안 남게)

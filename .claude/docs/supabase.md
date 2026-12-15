@@ -99,6 +99,13 @@ inquiries (20261213090000)
 - 로그인한 사람이 본인 문의 insert만 (조회 · 수정 없음), 확인은 Supabase 대시보드(최신순) + 디스코드 알림(유형만). 탈퇴하면 같이 삭제
 - 1년 지나면 purge_expired_inquiries가 삭제 (아래 보유 기간 파기)
 
+withdrawal_reasons (20261215090000)
+
+- 탈퇴하는 이유, 1건 = 1행: reason(rarely_used · verify_hassle · missing_feature · other_service · etc) · detail('기타'일 때만, 200자, null 가능) · withdrawn_on(KST 날짜)
+- 익명: user_id 없음, 시각 대신 날짜만. 이유를 안 고르고 탈퇴하면 행 없음
+- 정책 없음 -> 앱 사용자는 조회 · 작성 불가, 탈퇴가 끝난 뒤 admin-client가 insert. 확인은 Supabase 대시보드
+- 1년 지나면 purge_expired_withdrawal_reasons가 삭제
+
 cards (20261122110000)
 
 - 티켓 1장당 1장 (ticket_id unique), memo(선택, 500자), serial(card_serial_seq 전체 발급 순번), certificate_id (CHG-관람일YYMMDD-순번 4자리, 넘으면 그대로)
@@ -112,7 +119,7 @@ cards (20261122110000)
 notifications (20261122120000)
 
 - 앱 안 알림: type ticket_approved · ticket_rejected · notice, body, ticket_id, read_at
-- 본인 것만 조회, 직접 수정은 read_at만 (읽음 표시). 만드는 건 approve_ticket · reject_ticket (공지는 나중)
+- 본인 것만 조회, 직접 수정은 read_at만 (읽음 표시). 만드는 건 approve_ticket · reject_ticket (공지는 나중). 조회 · 읽음 처리는 lib/notifications.ts · (sub)/notifications/actions.ts
 
 rankings · ranking_runs (20261123090000)
 
@@ -148,8 +155,9 @@ rankings · ranking_runs (20261123090000)
 
 - purge_expired_tickets(): 카드 · 관람평 없고 사진도 지워진(image_path null) 티켓을 상영일(없으면 created_at)부터 1년 뒤 삭제, pending 제외. 가리키는 notifications.ticket_id는 null로
 - purge_expired_inquiries(): 1년 지난 문의
+- purge_expired_withdrawal_reasons() (20261215090000): 1년 지난 탈퇴 이유
 - purge_auth_audit_logs(): 3개월 지난 auth.audit_log_entries (plpgsql이라 권한이 없으면 만들 때가 아니라 실행 때 실패 -> cron 로그)
-- 셋 다 service_role만, 반환값 = 지운 개수. 부르는 곳은 lib/retention/daily-cleanup.ts (랭킹 cron 집계 전, 티켓 사진 Storage 삭제가 먼저)
+- 전부 service_role만, 반환값 = 지운 개수. 부르는 곳은 lib/retention/daily-cleanup.ts (랭킹 cron 집계 전, 티켓 사진 Storage 삭제가 먼저)
 
 ## 할 일
 
