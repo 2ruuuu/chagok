@@ -17,7 +17,7 @@ interface TextInputProps extends Omit<ComponentProps<"input">, "size"> {
   error?: string;
   /** 입력창 안쪽 오른쪽에 표시할 내용 (타이머 등) */
   suffix?: ReactNode;
-  /** 입력창 아래 안내 문구 (입력 규칙 등). 에러가 있으면 에러 메시지로 대체됨 */
+  /** 입력창 아래 안내 문구 (입력 규칙 등, 줄바꿈은 \n). 에러가 있으면 에러 메시지로 대체됨 */
   helperText?: string;
   /**
    * 넘기면 포커스가 없을 때 × 지우기 버튼을 보여줌 (입력 중에는 숨김).
@@ -125,7 +125,10 @@ const TextInput = ({
               {error}
             </p>
           ) : (
-            <p id={helperId} className="px-1 text-label3 text-neutral-40">
+            <p
+              id={helperId}
+              className="px-1 text-label3 break-keep whitespace-pre-line text-neutral-40"
+            >
               {helperText}
             </p>
           )}

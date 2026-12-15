@@ -16,6 +16,9 @@ export const buttonVariants = cva(
         // 확인 창의 취소
         neutral:
           "bg-neutral-70 text-static-white hover:bg-neutral-60 cursor-pointer",
+        // 어두운 배경 위 밝은 버튼 (비밀번호 재설정의 인증번호 재전송)
+        light:
+          "bg-neutral-5 text-neutral-90 hover:bg-neutral-10 cursor-pointer",
         outline:
           "bg-none text-common-0 cursor-pointer rounded-lg border border-neutral-50 text-label1",
         google:

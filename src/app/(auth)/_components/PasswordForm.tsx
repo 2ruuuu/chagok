@@ -2,10 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
-import { setPassword } from "@/app/(auth)/actions";
+import type { AuthActionResult } from "@/app/(auth)/actions";
 import {
   MAX_PASSWORD_LENGTH,
   MIN_PASSWORD_LENGTH,
@@ -61,7 +61,15 @@ const RuleItem = ({ passed, label }: RuleItemProps) => (
   </li>
 );
 
-const PasswordForm = () => {
+interface PasswordFormProps {
+  title: ReactNode;
+  submitLabel: string;
+  /** 비밀번호를 저장하는 서버 액션. 성공하면 액션이 다음 화면으로 redirect */
+  action: (values: SetPasswordInput) => Promise<AuthActionResult>;
+}
+
+/** 새 비밀번호 + 확인 입력 (가입 /signup/password · 재설정 /find-password/password 공통) */
+const PasswordForm = ({ title, submitLabel, action }: PasswordFormProps) => {
   const {
     register,
     handleSubmit,
@@ -90,10 +98,10 @@ const PasswordForm = () => {
       ? errors.passwordCheck?.message
       : undefined;
 
-  // 성공하면 액션이 /signup/nickname 으로 redirect → 돌아오는 값이 없을 수 있음
+  // 성공하면 액션이 다음 화면으로 redirect → 돌아오는 값이 없을 수 있음
   const onSubmit = async (values: SetPasswordOutput) => {
     setServerError(null);
-    const result = await setPassword(values);
+    const result = await action(values);
     if (result?.error) {
       setServerError(result.error);
     }
@@ -108,11 +116,7 @@ const PasswordForm = () => {
       className="flex flex-1 flex-col justify-between pt-10"
     >
       <div className="flex flex-col gap-6">
-        <h1 className="text-heading1">
-          로그인에 사용할
-          <br />
-          비밀번호를 입력해 주세요.
-        </h1>
+        <h1 className="text-heading1">{title}</h1>
         <div className="flex flex-col gap-2">
           <PasswordInput
             id="password"
@@ -161,7 +165,7 @@ const PasswordForm = () => {
           variant={canSubmit ? "primary" : "disable"}
           disabled={!canSubmit}
         >
-          회원가입 완료
+          {submitLabel}
         </Button>
       </BottomCta>
     </form>
