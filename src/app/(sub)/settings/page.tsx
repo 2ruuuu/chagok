@@ -4,6 +4,7 @@ import ChevronRightIcon from "@/assets/icons/chevron-right-gray.svg";
 import TmdbLogo from "@/assets/icons/tmdb.svg";
 import PageHeader from "@/components/page-header/PageHeader";
 import { APP_VERSION } from "@/constants/app";
+import LogoutButton from "./_components/LogoutButton";
 import SettingsToast from "./_components/SettingsToast";
 import { SETTINGS_SECTIONS } from "./_constants";
 
@@ -55,6 +56,8 @@ const SettingsPage = async ({ searchParams }: PageProps<"/settings">) => {
           );
         })}
       </div>
+
+      <LogoutButton />
 
       <footer className="mt-6 flex flex-col items-center gap-4 pb-[max(2rem,env(safe-area-inset-bottom))] text-center text-caption1 text-label-alternative">
         <p>차곡 v{APP_VERSION}.</p>

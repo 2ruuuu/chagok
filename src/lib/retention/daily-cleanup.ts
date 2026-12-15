@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * 단계마다 따로 실행해서 하나가 실패해도 나머지는 진행, 실패는 로그로만 남김
  */
 
-const TICKET_IMAGE_BUCKET = "ticket-images";
+export const TICKET_IMAGE_BUCKET = "ticket-images";
 /** 티켓 원본 사진: 인증 완료(verified) 후 90일, 반려 후 30일, 인증을 마치지 않은 사진(임시 해제 · 만료)은 올린 날부터 30일 */
 const VERIFIED_IMAGE_DAYS = 90;
 const OTHER_IMAGE_DAYS = 30;

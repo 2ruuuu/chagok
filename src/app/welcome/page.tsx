@@ -20,6 +20,7 @@ import Manifesto from "./_components/Manifesto";
 import ProblemSection from "./_components/ProblemSection";
 import StickyCta from "./_components/StickyCta";
 import TierShowcase from "./_components/TierShowcase";
+import WithdrawnToast from "./_components/WithdrawnToast";
 import { buildSampleTicket } from "./_data/sample-ticket";
 
 export const metadata: Metadata = {
@@ -108,6 +109,7 @@ const WelcomePage = async () => {
       </main>
       <LandingFooter year={kstDate().slice(0, 4)} />
       <StickyCta />
+      <WithdrawnToast />
     </ThemedScreen>
   );
 };

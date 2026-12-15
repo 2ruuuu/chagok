@@ -1,6 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { RedirectType, redirect } from "next/navigation";
 import type { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -283,9 +283,16 @@ export async function signIn(input: SignInInput): Promise<AuthActionResult> {
   redirect("/");
 }
 
-/** 로그아웃 → /login. <form action={signOut}> 또는 onClick에서 호출 */
+/**
+ * 로그아웃 → /login (replace: 뒤로가기로 로그인 화면 이전에 돌아오지 않게). 설정의 로그아웃 · 가입 중단 시트에서 씀
+ * scope local: 이 기기만 로그아웃 (기본값 global은 같은 계정으로 로그인한 다른 기기까지 전부 로그아웃됨)
+ */
 export async function signOut() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
-  redirect("/login");
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  // 서버 세션 정리에 실패해도 이 기기의 세션 쿠키는 지워지므로 그대로 로그인 화면으로
+  if (error) {
+    console.error("[signOut] 세션 정리 실패:", error);
+  }
+  redirect("/login", RedirectType.replace);
 }

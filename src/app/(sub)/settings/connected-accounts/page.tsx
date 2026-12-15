@@ -1,6 +1,7 @@
 import PageHeader from "@/components/page-header/PageHeader";
 import { maskEmail } from "@/lib/mask-email";
 import { createClient } from "@/lib/supabase/server";
+import WithdrawButton from "./_components/WithdrawButton";
 
 const TITLE_ID = "connected-accounts-title";
 
@@ -104,6 +105,8 @@ const ConnectedAccountsPage = async () => {
           로그인에 쓰는 계정은 해제할 수 없어요.
         </p>
       </section>
+
+      <WithdrawButton />
     </>
   );
 };
