@@ -29,7 +29,8 @@
 
 - 시맨틱 먼저: label-*, background-*, fill-*, line-*, status-*, interaction-*, material-dimmer
 - 없으면 아토믹: primary-*, secondary-*, neutral-*, cool-neutral-*, common-*, status-{red|yellow|green|blue}-*
-- 브랜드 색: primary-40 (#a8342a), hover 50, active 60
+- 브랜드 색: primary-40 (#a8342a, 배지 · 체크 · 하단 바 빨간 원 · 포커스 테두리)
+- 빨간 버튼: primary-50 (#972f26), hover 60, active 70 (2026-12-20 시안 값으로 앱 전체 변경)
 - 다크 모드 토큰은 시안에 아직 없음
 
 ## 글자
@@ -136,11 +137,11 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - TextInput tone: 기본 dark(반투명 어두운 입력창), tone="light"는 테마와 상관없이 흰 입력창 · 어두운 글자 (프로필 편집), 라벨은 화면 테마를 따름
 - TextInput onClear: 넘기면 포커스 없을 때 × 지우기 버튼 (입력 중엔 숨김), 값 있을 때만 넘기기 (`onClear={email ? clearEmail : undefined}`)
 - 지우기 핸들러는 setValue("") + clearErrors + setFocus
-- PasswordInput: 눈 아이콘(보기/숨기기) 붙은 비밀번호 칸, TextInput props 그대로 받음 (type · suffix 빼고)
-- BottomCta: 하단 버튼 영역, 키보드 올라오면 키보드 위로 같이 올라감 (화면 높이 안 넘는 페이지 전제)
-- BottomSheet: open, onClose, labelledBy, dismissible(false면 배경 탭 · ESC로 안 닫힘), above(시트 위에 붙는 토스트 등)
+- PasswordInput: 눈 아이콘(보기/숨기기, 버튼 32 · 오른쪽 끝에서 8) 붙은 비밀번호 칸, TextInput props 그대로 받음 (type · suffix 빼고)
+- BottomCta: 하단 버튼 영역, 키보드 올라오면 키보드 위로 같이 올라감 (화면 높이 안 넘는 페이지 전제). 올리면 입력칸을 덮는 작은 화면에서는 안 올림 (입력칸 아래 안내 문구는 덮을 수 있음)
+- BottomSheet: open, onClose, labelledBy, dismissible(false면 배경 탭 · ESC로 안 닫힘), above(시트 위에 붙는 토스트 등). 위 모서리 20 (시안, 2026-12-20)
 - BottomSheet는 포커스 가두기 · 스크롤 잠금 · 닫히면 포커스 복귀까지 처리함
-- Toast: message가 null이면 숨김, 위치 · 시간은 쓰는 쪽에서 정함
+- Toast: message가 null이면 숨김, 위치 · 시간은 쓰는 쪽에서 정함. 모서리 4 · cool-neutral-80 90% · label2 · shadow-xl (시안, 2026-12-20)
 - TermsContent: constants/terms.ts의 약관 데이터를 그려줌
 - TicketCard: flipped, onFlippedChange 넘기면 밖에서 앞뒷면 제어, 안 넘기면 알아서 관리
 - TicketCarousel: 가운데 카드에 포커스, scroll-snap + 스크롤 위치로 크기 · 흐림 직접 바꿈 (리렌더 없음), 뒤집힌 카드는 하나만
@@ -165,6 +166,29 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - BottomNav: (main) 레이아웃 공통 하단 바 (시안 Tab Bar / Liquid Glass). 343×64 어두운 유리 알약(glass-bar), 화면 아래에서 34 띄움(시안 홈 바 영역, 안전 영역이 더 크면 그 값), 아이콘만(글자는 aria-label) → (main) 레이아웃 아래 여백은 40 + 안전 영역만 (바가 스크롤하면 숨어서 바 높이만큼 안 비움)
 - BottomNav 칸: 5칸 균등(grid-cols-5), 현재 탭 뒤 밝은 알약(glass-pressed)은 칸 폭 × 52 하나만 두고 탭이 바뀌면 미끄러져 이동(누르는 순간 출발), 아래로 스크롤하면 숨김 · 위로 올리면 다시
 - BottomNav 아이콘: 평소 xxx-gray.svg, 현재 탭 xxx-white.svg (home, collection, ranking, my), 인증은 48 빨간 원(bg-primary-40 + tab-primary: 흰 30% 0.5 테두리 · 안쪽 흰 12% · 바깥 0 4 14 primary-40 35%) 안의 certification.svg
+
+## 로그인 · 비밀번호 재설정 (2026-12-20 시안 수치로 맞춤)
+
+- 시안 좌표는 상태 바 56이 포함된 값 -> 화면에서 잰 값과 비교할 때 56 빼기
+- (auth) 레이아웃 하단 여백 44 (시안: 버튼 아래 10 + 홈 바 34), BottomCta의 AUTH_LAYOUT_BOTTOM_SPACE와 같이 바꾸기
+- /login: 소셜 버튼 글자 label2, 링크 아래로 화면 끝까지 104, "또는" · 링크 label3 neutral-70 (명암비 약 2.3:1인 걸 알고 시안대로 하기로 함)
+- 구분선은 line-normal
+- 시안과 다른 것: "자동 로그인 설정" 없음(auth.md), 뒤로가기 왼쪽 여백은 20으로 통일(시안은 화면마다 16 · 20)
+- 시안과 다른 것: 아래 링크(이메일 로그인 | 회원가입, 비밀번호 재설정 | 회원가입)는 글자 전체를 한 덩어리로 가운데 (시안은 왼쪽으로 11~12 치우침)
+- 문구 (시안과 다름, 2026-12-20): 로그인 · 가입 화면 제목(h1)은 마침표 없음, "인증번호"는 붙여 씀, 비밀번호 길이는 "8~20자"
+- 스플래시 로고 폭 130 (Splash.tsx), 검은 배경 + 흰 로고
+
+## 회원가입 (2026-12-20 시안 수치로 맞춤)
+
+- 인증번호 제목은 "{이메일} / 주소로 인증번호를 보냈어요" (긴 이메일은 줄바꿈), 재전송 버튼은 비밀번호 재설정과 같은 모양 (CodeForm)
+- 비밀번호 불일치 에러가 뜨면 "비밀번호 일치" 규칙 줄은 숨김
+- 가입 완료 로고 폭 130 (스플래시와 같게, 시안은 빈 상자)
+- 약관 시트 · 도움말 · 가입 그만두기 시트 제목: heading2 bold neutral-80
+- 시안과 다른 것
+  - 약관 시트에 "만 14세 이상입니다 (필수)" 있음
+  - 도움말 시트 내용은 우리 것 그대로 (시안의 "문의를 남겨주세요"는 문의하기가 로그인 뒤에만 열려서 못 씀)
+  - 이메일 화면 버튼은 늘 "다음" (시안은 빈 화면만 "인증 번호 전송"), "이미 계정이 있으신가요?"는 버튼 위 20 (시안은 화면마다 20 · 40), 키보드가 올라오면 숨김 (시안과 같음)
+  - 닉네임 예시는 "촉촉한초코칩" (띄어쓰기를 막는 규칙이라)
 
 ## 홈 (/)
 
