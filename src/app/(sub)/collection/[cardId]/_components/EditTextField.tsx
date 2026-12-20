@@ -49,7 +49,7 @@ const EditTextField = ({
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           {...field}
-          className="size-full resize-none rounded-lg bg-transparent px-4 pt-4 pb-10 text-body2 text-label-normal outline-none placeholder:text-label-assistive md:text-body1"
+          className="size-full resize-none rounded-lg bg-transparent px-4 pt-4 pb-10 text-body2 font-medium text-label-normal outline-none placeholder:text-label-assistive md:text-body1"
         />
         <p
           aria-hidden

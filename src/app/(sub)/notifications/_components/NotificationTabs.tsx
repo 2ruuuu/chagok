@@ -18,11 +18,11 @@ interface NotificationTabsProps {
  */
 const NotificationTabs = ({ current }: NotificationTabsProps) => {
   return (
-    // 헤더(h-14) 바로 아래에 붙어서 같이 고정 (데스크톱은 상단 헤더 TopNav h-18 아래), 레이아웃 px-5를 상쇄해서 밑줄이 끝까지
+    // 헤더(h-12) 바로 아래에 붙어서 같이 고정 (데스크톱은 상단 헤더 TopNav h-18 아래), 레이아웃 px-5를 상쇄해서 밑줄이 끝까지
     <div
       role="tablist"
       aria-label="알림 종류"
-      className="sticky top-14 z-20 xl:top-18 -mx-5 flex border-b border-line-normal bg-background-alternative"
+      className="sticky top-12 z-20 xl:top-18 -mx-5 flex border-b border-line-normal bg-background-alternative"
     >
       {TABS.map((tab) => {
         const selected = tab.id === current;

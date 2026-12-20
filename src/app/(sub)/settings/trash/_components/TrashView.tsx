@@ -198,7 +198,7 @@ const TrashView = ({ initialCards }: TrashViewProps) => {
         labelledBy={DIALOG_TITLE_ID}
         describedBy={DIALOG_DESC_ID}
       >
-        <div className="pt-3 text-center text-body1 font-medium">
+        <div className="text-center text-body2">
           <h2 id={DIALOG_TITLE_ID}>
             {selected.size > 1
               ? `카드 ${selected.size}장을 삭제할까요?`
@@ -206,7 +206,7 @@ const TrashView = ({ initialCards }: TrashViewProps) => {
           </h2>
           <p id={DIALOG_DESC_ID}>삭제한 카드는 복구할 수 없어요.</p>
         </div>
-        <div className="mt-6 flex gap-2.5">
+        <div className="mt-4 flex gap-2">
           <Button
             type="button"
             variant="neutral"

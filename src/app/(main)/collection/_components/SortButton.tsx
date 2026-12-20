@@ -57,7 +57,7 @@ const SortButton = ({ year, sort }: SortButtonProps) => {
         aria-expanded={open}
         aria-controls={menuOpen ? MENU_ID : undefined}
         onClick={() => setOpen((value) => !value)}
-        className="flex cursor-pointer items-center gap-1 text-label1 font-semibold text-static-white outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
+        className="flex cursor-pointer items-center gap-1 text-label2 text-static-white md:text-label1 outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
       >
         <span className="sr-only">정렬: </span>
         {currentLabel}
@@ -100,7 +100,7 @@ const SortButton = ({ year, sort }: SortButtonProps) => {
         <h2 id={TITLE_ID} className="sr-only">
           정렬
         </h2>
-        <ul className="mt-4 flex flex-col gap-1">
+        <ul className="mt-6.5 mb-4 flex flex-col">
           {SORT_OPTIONS.map((option) => {
             const isSelected = option.value === sort;
             return (
@@ -110,8 +110,8 @@ const SortButton = ({ year, sort }: SortButtonProps) => {
                   aria-current={isSelected || undefined}
                   onClick={() => handleSelect(option.value)}
                   className={cn(
-                    "flex h-14 w-full cursor-pointer items-center rounded-lg px-4 text-left text-body1 text-neutral-15 outline-none focus-visible:outline-2 focus-visible:outline-primary-40",
-                    isSelected && "bg-neutral-75",
+                    "flex h-13 w-full cursor-pointer items-center rounded-lg px-3 text-left text-label1 font-medium text-neutral-15 outline-none focus-visible:outline-2 focus-visible:outline-primary-40",
+                    isSelected && "bg-background-transparent-normal",
                   )}
                 >
                   {option.label}

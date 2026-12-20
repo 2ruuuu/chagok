@@ -12,7 +12,7 @@ export const buttonVariants = cva(
         disable: "bg-neutral-20 text-common-0",
         // 어두운 배경 위 보조 버튼 (카드 상세의 이미지로 저장)
         secondary:
-          "bg-neutral-75 text-neutral-20 hover:bg-neutral-70 cursor-pointer",
+          "bg-neutral-75 text-neutral-30 hover:bg-neutral-70 cursor-pointer",
         // 확인 창의 취소
         neutral:
           "bg-neutral-70 text-static-white hover:bg-neutral-60 cursor-pointer",

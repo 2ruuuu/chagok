@@ -41,7 +41,7 @@ const DeleteCardDialog = ({ cardId, open, onClose }: DeleteCardDialogProps) => {
       labelledBy={TITLE_ID}
       describedBy={DESC_ID}
     >
-      <div className="pt-3 text-center text-body1 font-medium">
+      <div className="text-center text-body2">
         <h2 id={TITLE_ID}>카드를 삭제할까요?</h2>
         <p id={DESC_ID}>삭제한 카드는 30일 동안 휴지통에 보관돼요.</p>
         {error && (
@@ -50,7 +50,7 @@ const DeleteCardDialog = ({ cardId, open, onClose }: DeleteCardDialogProps) => {
           </p>
         )}
       </div>
-      <div className="mt-6 flex gap-2.5">
+      <div className="mt-4 flex gap-2">
         <Button
           type="button"
           variant="neutral"

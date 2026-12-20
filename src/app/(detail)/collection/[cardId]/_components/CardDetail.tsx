@@ -60,7 +60,7 @@ const CardDetail = ({ card }: CardDetailProps) => {
 
   return (
     <>
-      <header className="flex h-14 items-center justify-between">
+      <header className="flex h-12 items-center justify-between">
         <button
           type="button"
           aria-label="닫기"
@@ -117,20 +117,21 @@ const CardDetail = ({ card }: CardDetailProps) => {
       </header>
 
       <main className="flex flex-1 flex-col items-center">
-        <p aria-hidden className="mt-4 text-label3 text-neutral-60">
+        <p aria-hidden className="mt-4 text-body2 text-neutral-60">
           {flipped ? "다시 탭하면 앞면으로" : "탭하면 뒷면으로"}
         </p>
-        <div className="mt-7 flex flex-col items-center gap-5">
+        <div className="mt-10 flex flex-col items-center gap-5">
           <TicketCard
             ticket={card}
             flipped={flipped}
             onFlippedChange={setFlipped}
+            compact
           />
           <TicketInfo ticket={card} />
         </div>
       </main>
 
-      <div className="flex gap-2.5 pt-8 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      <div className="flex gap-2.5 pt-8 pb-[max(2.75rem,env(safe-area-inset-bottom))]">
         <Button
           type="button"
           variant={cardImage.busy ? "disable" : "secondary"}

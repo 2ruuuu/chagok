@@ -57,7 +57,7 @@ const EditScreen = ({
       <form
         noValidate
         onSubmit={onSubmit}
-        className="flex flex-1 flex-col pt-7"
+        className="flex flex-1 flex-col pt-8 pb-1 xl:pb-0"
       >
         <div className="flex gap-5">
           <MiniCard
@@ -69,10 +69,10 @@ const EditScreen = ({
             className="card-mini-shadow h-21 w-15 md:h-28 md:w-20"
           />
           <div className="flex min-w-0 flex-1 flex-col">
-            <h2 className="truncate text-body2 text-label-alternative md:text-body1">
+            <h2 className="truncate px-0.5 text-body2 font-medium text-label-alternative md:text-body1">
               {card.title}
             </h2>
-            <p className="text-caption1 text-label-alternative md:text-body2">
+            <p className="mt-0.5 px-0.5 text-caption1 text-label-alternative md:text-body2">
               {card.watchedAt} 관람
             </p>
             {summary}

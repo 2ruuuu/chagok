@@ -20,11 +20,11 @@ const LeaveEditDialog = ({ open, onStay, onLeave }: LeaveEditDialogProps) => {
       labelledBy={TITLE_ID}
       describedBy={DESC_ID}
     >
-      <div className="pt-3 text-center text-body1 font-medium">
+      <div className="text-center text-body2">
         <h2 id={TITLE_ID}>수정을 그만할까요?</h2>
         <p id={DESC_ID}>바꾼 내용은 저장되지 않아요.</p>
       </div>
-      <div className="mt-6 flex gap-2.5">
+      <div className="mt-4 flex gap-2">
         <Button
           type="button"
           variant="neutral"

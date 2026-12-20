@@ -9,6 +9,7 @@ const twMerge = extendTailwindMerge({
         "hero2",
         "display1",
         "display2",
+        "ticket-title",
         "heading1",
         "heading2",
         "heading3",

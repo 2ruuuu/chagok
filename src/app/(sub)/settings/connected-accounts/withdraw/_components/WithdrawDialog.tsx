@@ -58,11 +58,11 @@ const WithdrawDialog = ({
       labelledBy={TITLE_ID}
       describedBy={DESC_ID}
     >
-      <div className="flex flex-col gap-1 pt-1 text-center">
-        <h2 id={TITLE_ID} className="text-body2 font-medium">
+      <div className="flex flex-col gap-0.5 text-center">
+        <h2 id={TITLE_ID} className="text-body2">
           정말 탈퇴할까요?
         </h2>
-        <p id={DESC_ID} className="text-body3 text-neutral-30">
+        <p id={DESC_ID} className="text-body2 text-neutral-30">
           {cardCount > 0
             ? `모은 카드 ${cardCount}장과 모든 기록이 삭제되고,`
             : "모든 기록이 삭제되고,"}
@@ -75,7 +75,7 @@ const WithdrawDialog = ({
           </p>
         )}
       </div>
-      <div className="mt-4 flex gap-2.5">
+      <div className="mt-4 flex gap-2">
         <Button
           type="button"
           variant="neutral"

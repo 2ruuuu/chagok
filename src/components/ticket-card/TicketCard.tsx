@@ -42,7 +42,7 @@ const INTRO_RADIUS = 0.4;
 // 카드 한 면 공통. 효과 클래스(card-*)는 src/app/card-effects.css
 // 모션 줄이기 설정이면 뒤집기는 회전 대신 페이드
 const FACE_CLASS =
-  "card-face absolute inset-0 block overflow-hidden rounded-[20px] ring-1 ring-common-0/10 backface-hidden motion-reduce:transition-opacity motion-reduce:duration-200";
+  "card-face absolute inset-0 block overflow-hidden rounded-(--card-radius) ring-1 ring-common-0/10 backface-hidden motion-reduce:transition-opacity motion-reduce:duration-200";
 
 // 효과 레이어 공통 (카드 위를 덮고 클릭은 통과)
 const LAYER_CLASS = "pointer-events-none absolute inset-0";
@@ -64,6 +64,8 @@ interface TicketCardProps {
   flippable?: boolean;
   /** true면 화면에 나올 때 카드가 한 바퀴 기울며 홀로그램이 반짝임, 한 번만 (발급 완료 화면) */
   intro?: boolean;
+  /** 모바일에서 280×392 (카드 상세). 기본은 300×420, md부터는 둘 다 360 */
+  compact?: boolean;
 }
 
 const TicketCard = ({
@@ -73,6 +75,7 @@ const TicketCard = ({
   active = true,
   flippable = true,
   intro = false,
+  compact = false,
 }: TicketCardProps) => {
   const sceneRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef(0);
@@ -174,7 +177,10 @@ const TicketCard = ({
   return (
     <div
       ref={sceneRef}
-      className="card-scene relative aspect-5/7 w-75 touch-pan-x touch-pan-y perspective-[1000px] md:w-90"
+      className={cn(
+        "card-scene relative aspect-5/7 w-75 touch-pan-x touch-pan-y perspective-[1000px] [--card-radius:1.25rem] md:w-90",
+        compact && "w-70 max-md:[--card-radius:1rem]",
+      )}
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
@@ -193,7 +199,7 @@ const TicketCard = ({
           }
           onClick={flippable ? toggleFlipped : undefined}
           className={cn(
-            "card-tilt block size-full rounded-[20px] text-left outline-none transform-3d",
+            "card-tilt block size-full rounded-(--card-radius) text-left outline-none transform-3d",
             flippable ? "cursor-pointer" : "cursor-default",
           )}
         >
@@ -204,7 +210,7 @@ const TicketCard = ({
             )}
           >
             <CardFront ticket={ticket} flipped={flipped} animated={active} />
-            <CardBack ticket={ticket} flipped={flipped} />
+            <CardBack ticket={ticket} flipped={flipped} compact={compact} />
           </span>
         </button>
       </div>
@@ -215,6 +221,10 @@ const TicketCard = ({
 interface CardFaceProps {
   ticket: Ticket;
   flipped: boolean;
+}
+
+interface CardBackProps extends CardFaceProps {
+  compact: boolean;
 }
 
 interface CardFrontProps extends CardFaceProps {
@@ -298,7 +308,7 @@ const backTierVariants = cva("", {
 const hasMetalBack = (tier: CardTier | undefined) =>
   tier === "bronze" || tier === "silver" || tier === "gold" || tier === "red";
 
-const CardBack = ({ ticket, flipped }: CardFaceProps) => {
+const CardBack = ({ ticket, flipped, compact }: CardBackProps) => {
   const metal = hasMetalBack(ticket.tier);
 
   const rows = [
@@ -342,14 +352,38 @@ const CardBack = ({ ticket, flipped }: CardFaceProps) => {
           </span>
         </span>
 
-        <span className="mt-4 flex items-baseline gap-2">
-          <span className="foil-text text-display2">{ticket.title}</span>
-          <span className="text-label2 font-medium tracking-widest text-neutral-20">
+        <span
+          className={cn(
+            "mt-4 flex items-baseline gap-2 md:flex-wrap md:gap-y-0",
+            // md부터 · 작은 카드: 원제가 길면 다음 줄로 내려서 제목이 쪼개지지 않게
+            compact && "max-md:mt-3 max-md:flex-wrap max-md:gap-y-0",
+          )}
+        >
+          <span
+            className={cn(
+              "foil-text text-display2 md:line-clamp-2 md:break-keep md:wrap-anywhere",
+              compact &&
+                "max-md:line-clamp-2 max-md:break-keep max-md:text-ticket-title max-md:wrap-anywhere",
+            )}
+          >
+            {ticket.title}
+          </span>
+          <span
+            className={cn(
+              "text-label2 font-medium tracking-widest text-neutral-20 md:truncate",
+              compact && "max-md:truncate",
+            )}
+          >
             {ticket.originalTitle}
           </span>
         </span>
 
-        <span className="mt-6 grid grid-cols-[auto_1fr] gap-x-5 gap-y-2.5">
+        <span
+          className={cn(
+            "mt-6 grid grid-cols-[auto_1fr] gap-x-5 gap-y-2.5",
+            compact && "max-md:mt-4 max-md:gap-y-2",
+          )}
+        >
           {rows.map(([label, value]) => (
             <span key={label} className="contents">
               <span className="text-caption1 text-neutral-30">{label}</span>

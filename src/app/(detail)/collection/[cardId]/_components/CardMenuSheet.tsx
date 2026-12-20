@@ -51,7 +51,7 @@ const SheetItem = ({ action, danger }: SheetItemProps) => (
       type="button"
       onClick={action.onSelect}
       className={cn(
-        "flex h-13 w-full cursor-pointer items-center gap-4 rounded-lg px-3 text-left text-body1 outline-none transition-colors hover:bg-common-0/8 focus-visible:outline-2 focus-visible:outline-primary-40 active:bg-common-0/8",
+        "flex h-13 w-full cursor-pointer items-center gap-4 rounded-lg px-3 text-left text-label1 font-medium outline-none transition-colors hover:bg-common-0/8 focus-visible:outline-2 focus-visible:outline-primary-40 active:bg-common-0/8",
         danger ? "text-status-danger" : "text-neutral-15",
       )}
     >

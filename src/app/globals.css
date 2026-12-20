@@ -181,6 +181,12 @@
   --text-display2--letter-spacing: -0.01em;
   --text-display2--font-weight: 700;
 
+  /* 카드 상세(280 카드) 뒷면 제목 전용 */
+  --text-ticket-title: 1.375rem;
+  --text-ticket-title--line-height: 1.75rem;
+  --text-ticket-title--letter-spacing: -0.01em;
+  --text-ticket-title--font-weight: 700;
+
   --text-heading1: 1.5rem;
   --text-heading1--line-height: 2rem;
   --text-heading1--letter-spacing: -0.01em;

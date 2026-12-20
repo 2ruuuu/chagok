@@ -55,11 +55,11 @@ const LogoutButton = () => {
         labelledBy={TITLE_ID}
         describedBy={DESC_ID}
       >
-        <div className="flex flex-col gap-1 pt-1 text-center">
-          <h2 id={TITLE_ID} className="text-body2 font-medium">
+        <div className="flex flex-col gap-0.5 text-center">
+          <h2 id={TITLE_ID} className="text-body2">
             로그아웃할까요?
           </h2>
-          <p id={DESC_ID} className="text-body3 text-neutral-30">
+          <p id={DESC_ID} className="text-body2 text-neutral-30">
             다시 로그인하면 모은 카드와 기록을
             <br />
             그대로 볼 수 있어요.
@@ -70,7 +70,7 @@ const LogoutButton = () => {
             </p>
           )}
         </div>
-        <div className="mt-4 flex gap-2.5">
+        <div className="mt-4 flex gap-2">
           <Button
             type="button"
             variant="neutral"

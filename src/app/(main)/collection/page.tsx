@@ -72,7 +72,7 @@ const CollectionPage = async ({ searchParams }: PageProps<"/collection">) => {
 
   return (
     <>
-      <header className="relative flex h-14 items-center justify-center xl:h-auto xl:justify-start xl:pt-10">
+      <header className="relative flex h-12 items-center justify-center xl:h-auto xl:justify-start xl:pt-10">
         <BackButton className="absolute left-0 size-6 xl:hidden" />
         <h1 className="text-heading3 font-semibold text-static-white xl:text-heading1">
           컬렉션
@@ -86,7 +86,7 @@ const CollectionPage = async ({ searchParams }: PageProps<"/collection">) => {
         </Link>
       </header>
 
-      <nav aria-label="관람 연도" className="mt-2 xl:mt-6">
+      <nav aria-label="관람 연도" className="mt-2.5 xl:mt-6">
         <HorizontalScroll className="snap-none gap-2">
           {tabs.map((tab) => {
             const isActive = tab.value === year;
@@ -98,10 +98,10 @@ const CollectionPage = async ({ searchParams }: PageProps<"/collection">) => {
                   scroll={false}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "flex h-9 items-center rounded-full border px-4 text-label1 font-semibold",
+                    "flex h-8.5 min-w-17.5 items-center justify-center rounded-full border px-4 text-label2 md:h-9 md:text-label1",
                     isActive
                       ? "border-static-white bg-static-white text-static-black"
-                      : "border-neutral-75 bg-neutral-80 text-neutral-30",
+                      : "border-fill-normal bg-cool-neutral-80/80 text-neutral-30",
                   )}
                 >
                   {tab.label}
@@ -114,15 +114,15 @@ const CollectionPage = async ({ searchParams }: PageProps<"/collection">) => {
 
       <section
         aria-labelledby="collection-list-title"
-        className="mt-7 xl:mt-10"
+        className="mt-8 xl:mt-10"
       >
         <div className="flex items-center justify-between">
           <h2
             id="collection-list-title"
-            className="flex items-baseline gap-1.5 text-heading2 font-bold text-static-white"
+            className="flex items-end gap-2 text-heading3 text-static-white md:text-heading2"
           >
             {year ?? "전체"}
-            <span className="text-label3 font-medium text-neutral-40">
+            <span className="pb-0.5 text-label3 text-neutral-50">
               {visibleCards.length}장
             </span>
           </h2>
@@ -136,7 +136,7 @@ const CollectionPage = async ({ searchParams }: PageProps<"/collection">) => {
         ) : (
           // 시안(375): 카드 약 160×224, 좌우 간격 15.5px · 상하 24px.
           // 간격 · 좌우 여백은 고정, 남는 폭은 카드가 나눠 가짐 (비율 5:7 유지). 태블릿 4열 · 데스크톱 6열
-          <ul className="mt-4 grid grid-cols-2 gap-x-[0.96875rem] gap-y-6 md:grid-cols-4 md:gap-x-5 md:gap-y-8 xl:mt-6 xl:grid-cols-6 xl:gap-x-6 xl:gap-y-10">
+          <ul className="mt-5 grid grid-cols-2 gap-x-[0.96875rem] gap-y-6 md:grid-cols-4 md:gap-x-5 md:gap-y-8 xl:mt-6 xl:grid-cols-6 xl:gap-x-6 xl:gap-y-10">
             {visibleCards.map((card) => (
               <li key={card.id}>
                 {/* 카드 + 아래 정보 전체가 링크. 포스터는 꾸밈용이고 아래 글자가 링크 이름이 됨 */}
