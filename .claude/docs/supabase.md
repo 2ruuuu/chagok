@@ -87,7 +87,7 @@ reviews (20261122110000)
 
 - 관람평 = rating(1~5) + body(1~500자) + has_spoiler, 티켓 1장당 1개 (ticket_id unique)
 - 카드를 지워도 남음, 탈퇴하면 같이 삭제 (user_id cascade)
-- 지금은 본인 것만 조회. 사이트 공개는 user_id 숨긴 뷰로, 수정은 컬럼 단위 grant로 (화면 만들 때)
+- 본인 것만 조회. 사이트 공개는 get_movie_reviews(user_id 숨김), 수정은 update_card_review로만 (컬럼 update 권한 안 줌)
 
 review_likes (20261212100000)
 
@@ -110,7 +110,7 @@ withdrawal_reasons (20261215090000)
 cards (20261122110000)
 
 - 티켓 1장당 1장 (ticket_id unique), memo(선택, 500자), serial(card_serial_seq 전체 발급 순번), certificate_id (CHG-관람일YYMMDD-순번 4자리, 넘으면 그대로)
-- 본인 것만 조회, 쓰기는 issue_card로만. 메모 수정은 카드 상세 작업 때
+- 본인 것만 조회, 쓰기는 issue_card로만, 메모 수정은 update_card_memo로만
 - 휴지통 (20261212120000): deleted_at (null = 컬렉션). 앱 조회는 전부 .is("deleted_at", null) (lib/cards/my-cards.ts · 랭킹 · 카드 이미지), 휴지통은 lib/cards/trash.ts
   - trash_card(p_card_id) · restore_cards(p_card_ids) · purge_cards(p_card_ids): authenticated, 본인 카드만, 시각은 서버가 정함 (deleted_at update 권한 안 줌). 30일 지난 카드는 복구 안 됨
   - purge_expired_cards(): 30일 지난 휴지통 카드 완전 삭제, service_role만 (/api/cron/rankings가 집계 전에 부름)
@@ -150,6 +150,9 @@ rankings · ranking_runs (20261123090000)
 - get_movie_reviews(p_tmdb_id, p_sort, p_limit, p_offset) (20261212100000): 실관람평 목록, anon · authenticated 호출 가능
   - id · nickname · avatar_path · rating · body · created_at · like_count · liked(내가 공감했는지, 비로그인 false), user_id는 안 내보냄
   - p_sort: latest · likes · rating_desc · rating_asc (같으면 최신순), limit 최대 50
+- update_card_review(p_card_id, p_rating, p_body) · update_card_memo(p_card_id, p_memo) (20261220090000): 관람평 · 카드 메모 수정, authenticated만
+  - 본인 카드 · 휴지통 아닌 카드만, 고쳤으면 true. 별점 1~5 · 500자는 테이블 check 제약이 막음, 빈 메모는 null
+  - 관람평은 카드의 ticket_id로 찾음 -> 카드를 영구 삭제하면 관람평은 남지만 앱에서 못 고침
 - record_signup_agreements(p_marketing): 약관 동의 기록, authenticated만
   - 필수 약관 시각은 처음 한 번만, 마케팅은 바뀔 때마다 시각 갱신
   - 나중에 마케팅 수신 설정 화면에서도 재사용 가능

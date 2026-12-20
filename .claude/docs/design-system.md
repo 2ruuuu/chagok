@@ -9,6 +9,14 @@
 - 디자인 시스템 페이지 Foundation 섹션 (node 1:3)
 - 토큰은 전부 src/app/globals.css의 @theme
 
+## 시안 수치 뽑기 (tools/figma-spec)
+
+- 캡처로 크기를 재지 말고 이 플러그인으로 뽑은 수치를 기준으로 (캡처는 모양 확인용)
+- 설치: Figma 데스크톱 앱에서 Plugins > Development > Import plugin from manifest... -> tools/figma-spec/manifest.json
+- 실행: 편집할 수 있는 파일에서만 됨, 보기 권한이면 내 드래프트로 복제하고 실행
+- 뽑은 파일은 tools/figma-spec/specs/에 (깃에 안 올라감)
+- 대조: 화면을 375 폭으로 띄우고 요소 위치 · 크기 · 글자 · 색을 재서 수치와 비교
+
 ## Figma 변수 -> Tailwind 클래스
 
 - 변수명의 / 를 - 로, 소문자로
@@ -121,6 +129,7 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - Button variant: primary, disable, outline, secondary(어두운 보조, 이미지로 저장), neutral(확인 창 취소), light(밝은 버튼, 인증번호 재전송), google, kakao / size: xl
 - CircleButton: 동그란 소셜 로그인 버튼 (provider: google, kakao), type="button"
 - BackButton: onClick 없으면 router.back()
+- AuthHeader (app/(auth)/_components): 로그인 · 가입 · 비밀번호 재설정 · 약관 상세의 뒤로가기 줄, 높이 48. 동작은 onBack으로 넘김
 - TextInput: labelText, error, helperText(에러 있으면 에러로 바뀜), suffix
 - TextInput suffix는 기본 pointer-events-none -> 버튼 넣으면 pointer-events-auto
 - TextInput 나머지 props는 input으로 넘어감 -> {...register()} 바로 사용
@@ -205,10 +214,25 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - 헤더: X(닫기) · ⋮(카드 메뉴)
 - 카드 탭하면 뒤집힘, 위 안내 문구도 같이 바뀜 (탭하면 뒷면으로 / 다시 탭하면 앞면으로)
 - X · [확인]: 컬렉션으로 (히스토리 있으면 router.back, 링크로 바로 들어왔으면 replace("/collection"))
-- [이미지로 저장]: TODO
-- ⋮ 메뉴 시트: 관람평 수정 · 이미지로 저장 · 공유하기 (TODO, 지금은 시트만 닫힘), 카드 삭제 (빨간 글자, 위와 간격 띄움). 데스크톱은 ⋮ 아래 드롭다운 (2026-12-05)
+- [이미지로 저장] · 공유하기: hooks/useCardImage (발급 완료와 같음)
+- ⋮ 메뉴 시트 (시안 2026-12-20): 관람평 수정 · 메모 수정(memo.svg) · 이미지로 저장 · 공유하기(되는 브라우저만) / 구분선 / 카드 삭제 (빨간 글자). 줄 높이 52, 누르거나 올리면 common-0/8 배경. 데스크톱은 ⋮ 아래 드롭다운 (2026-12-05)
 - 카드 삭제 -> 시트 닫고 화면 가운데 Dialog "카드를 삭제할까요? / 삭제한 카드는 30일 동안 휴지통에 보관돼요." [취소] [삭제하기] -> 휴지통으로(trash_card) + 컬렉션으로 replace, 실패하면 창 안에 빨간 안내 (2026-12-12)
 - 없는 cardId면 notFound()
+
+## 관람평 · 나의 감상 수정 (/collection/[cardId]/review · /memo, 디자이너 시안 2026-12-20)
+
+- 들어오는 곳: 카드 상세 ⋮ 메뉴 [관람평 수정] · [메모 수정]. 마이의 나의 감상 · 관람 리뷰 목록이 생기면 거기서도 같은 화면으로
+- (sub) 테마 화면 (카드 상세는 (detail)이지만 글 쓰는 화면이라 프로필 편집 · 문의하기 쪽), 없는 카드 · 남의 카드 · 휴지통 카드 · 비로그인은 404
+- 공통 틀 _components/EditScreen: 작은 카드 60×84(등급 테두리 그대로) · 제목 body2 · 관람일 caption1, 글 상자 EditTextField(높이 200, 쓰는 중 흰 테두리), [저장하기]
+- 관람평 수정: 별점(components/star-rating/StarRating 32, 인증 별점 화면과 같이 씀) + 관람 리뷰 (필수)
+- 나의 감상 수정: 카드 메모 (선택), 비우고 저장하면 메모가 지워지고 마이 "나의 감상" 개수에서 빠짐. 화면 제목은 "나의 감상 수정", 메뉴 · 토스트는 "메모"
+- [저장하기]는 바꾼 내용이 있고 규칙에 맞을 때만 켜짐 (앞뒤 공백만 바꾼 건 안 바꾼 것으로 봄)
+- 저장: updateReview · updateMemo -> 카드 상세로 router.back + 토스트 "관람평을 수정했어요." · "메모를 수정했어요." (lib/cards/edit-toast.ts로 넘김)
+  - ?edited= 주소로 안 넘기는 이유: 카드 상세가 방문 기록에 두 번 쌓여 X를 눌러도 같은 카드가 또 나옴
+  - back은 저장 응답이 화면에 반영된 뒤에 (useSaveEdit의 saved): revalidatePath 하는 액션 바로 뒤에 router.back을 부르면 Next가 수정 화면 주소를 다시 쌓아서 같은 문제가 남
+- 저장 안 하고 헤더 뒤로가기: 확인 창 "수정을 그만할까요? / 바꾼 내용은 저장되지 않아요." [나가기] [계속 수정] (시안 없음, 카드 삭제 창과 같은 모양). 브라우저 뒤로가기 · 스와이프는 안 물어봄
+- 영화 상세 실관람평에 "수정됨" 표시는 안 함 (2026-12-20 결정), reviews.updated_at은 남음
+- 반응형 (시안 없이 만든 것): md부터 카드 80×112 · 별 40 · 글 상자 240 · 글자 한 단계 크게, 데스크톱은 [저장하기]를 글 상자 바로 아래에
 
 ## 랭킹 (/ranking)
 
