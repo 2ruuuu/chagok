@@ -2,10 +2,10 @@
 
 import { RedirectType, redirect } from "next/navigation";
 import { z } from "zod";
+import { MAX_RATING, TEXT_MAX_LENGTH } from "@/constants/review";
 import { notifyPendingTicket } from "@/lib/discord";
 import { createAdminClient } from "@/lib/supabase/admin-client";
 import { createClient } from "@/lib/supabase/server";
-import { MAX_RATING, TEXT_MAX_LENGTH } from "./_constants";
 
 const requestSchema = z.object({
   ticketId: z.uuid(),

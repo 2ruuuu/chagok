@@ -1,0 +1,74 @@
+import type { UseFormRegisterReturn } from "react-hook-form";
+import { TEXT_MAX_LENGTH } from "@/constants/review";
+import { cn } from "@/lib/cn";
+
+interface EditTextFieldProps {
+  /** textarea id (label 연결) */
+  id: string;
+  label: string;
+  /** label 옆 회색 글자: (필수) · (선택) */
+  note: string;
+  placeholder: string;
+  /** 지금 글자 수 */
+  length: number;
+  error?: string;
+  /** react-hook-form register 결과 */
+  field: UseFormRegisterReturn;
+}
+
+/** 관람 리뷰 · 카드 메모 글 상자 (글자 수, 쓰는 중엔 흰 테두리) */
+const EditTextField = ({
+  id,
+  label,
+  note,
+  placeholder,
+  length,
+  error,
+  field,
+}: EditTextFieldProps) => {
+  const errorId = `${id}-error`;
+
+  return (
+    <div className="mt-10 flex flex-col">
+      <label htmlFor={id} className="text-body3 md:text-body1">
+        {label} <span className="text-neutral-50">{note}</span>
+      </label>
+      <div
+        className={cn(
+          "relative mt-1 h-50 rounded-lg border bg-common-0/10 md:mt-2 md:h-60",
+          error
+            ? "border-status-danger"
+            : "border-line-alternative focus-within:border-label-normal",
+        )}
+      >
+        {/* maxLength: 최대 글자 수를 넘으면 입력이 막힘 */}
+        <textarea
+          id={id}
+          maxLength={TEXT_MAX_LENGTH}
+          placeholder={placeholder}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          {...field}
+          className="size-full resize-none rounded-lg bg-transparent px-4 pt-4 pb-10 text-body2 text-label-normal outline-none placeholder:text-label-assistive md:text-body1"
+        />
+        <p
+          aria-hidden
+          className="pointer-events-none absolute right-4 bottom-4 text-caption2 text-label-alternative"
+        >
+          {length}/{TEXT_MAX_LENGTH}
+        </p>
+      </div>
+      {error && (
+        <p
+          id={errorId}
+          role="alert"
+          className="mt-1 px-1 text-label3 text-status-danger"
+        >
+          {error}
+        </p>
+      )}
+    </div>
+  );
+};
+
+export default EditTextField;

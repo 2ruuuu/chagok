@@ -4,11 +4,6 @@ export const VERIFY_BOTTOM_SPACE = 44;
 /** 인식한 티켓을 붙잡아 두는 시간. 지나면 처음부터 다시 */
 export const DRAFT_LIFETIME_MS = 30 * 60 * 1000;
 
-/** 관람 리뷰 · 카드 메모 최대 글자 수 */
-export const TEXT_MAX_LENGTH = 500;
-
-export const MAX_RATING = 5;
-
 /** 확인 요청 · 카드 발급 중 연결이 끊겼을 때 토스트 */
 export const NETWORK_ERROR = "연결이 불안정해요. 잠시 후 다시 시도해 주세요.";
 

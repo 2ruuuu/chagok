@@ -16,8 +16,9 @@ interface PageHeaderProps {
    * 뒤로가기 동작.
    * - href: 그 경로로 이동 (마이 → 홈처럼 탭 화면)
    * - fallback: 이전 화면으로, 링크로 바로 들어와 이전 화면이 없으면 이 경로로 replace
+   * - onBack: 직접 처리 (저장 안 한 내용이 있으면 먼저 묻는 수정 화면)
    */
-  back: { href: string } | { fallback: string };
+  back: { href: string } | { fallback: string } | { onBack: () => void };
   /** 오른쪽 영역 (알림 · 설정 아이콘, 저장 버튼 등) */
   right?: ReactNode;
   /**
@@ -80,7 +81,9 @@ const PageHeader = ({
           <button
             type="button"
             aria-label="뒤로가기"
-            onClick={() => goBack(back.fallback)}
+            onClick={() =>
+              "onBack" in back ? back.onBack() : goBack(back.fallback)
+            }
             className={backClass}
           >
             {icon}

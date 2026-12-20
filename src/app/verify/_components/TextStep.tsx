@@ -3,7 +3,8 @@
 import type { FormEvent } from "react";
 import BottomCta from "@/components/bottom-cta/BottomCta";
 import Button from "@/components/button/Button";
-import { TEXT_MAX_LENGTH, VERIFY_BOTTOM_SPACE } from "../_constants";
+import { TEXT_MAX_LENGTH } from "@/constants/review";
+import { VERIFY_BOTTOM_SPACE } from "../_constants";
 import VerifyHeader from "./VerifyHeader";
 
 interface TextStepProps {

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ThreeDotIcon from "@/assets/icons/three-dot.svg";
 import CloseIcon from "@/assets/icons/X.svg";
 import Button from "@/components/button/Button";
@@ -12,9 +12,12 @@ import TicketInfo from "@/components/ticket-info/TicketInfo";
 import Toast from "@/components/toast/Toast";
 import { useCardImage } from "@/hooks/useCardImage";
 import { useMediaQuery, XL_QUERY } from "@/hooks/useMediaQuery";
+import { takeEditToast } from "@/lib/cards/edit-toast";
 import type { CollectionCard } from "@/lib/cards/my-cards";
 import CardMenuSheet, { CARD_MENU_ID } from "./CardMenuSheet";
 import DeleteCardDialog from "./DeleteCardDialog";
+
+const TOAST_DURATION_MS = 2000;
 
 interface CardDetailProps {
   card: CollectionCard;
@@ -43,6 +46,18 @@ const CardDetail = ({ card }: CardDetailProps) => {
   // 이미지로 저장 · 공유하기 (발급 완료 화면과 같음)
   const cardImage = useCardImage(card.id, card.certificateId);
 
+  // 관람평 · 메모를 저장하고 돌아왔으면 안내
+  const [editMessage, setEditMessage] = useState<string | null>(null);
+  useEffect(() => {
+    const message = takeEditToast(card.id);
+    if (message) setEditMessage(message);
+  }, [card.id]);
+  useEffect(() => {
+    if (!editMessage) return;
+    const timer = setTimeout(() => setEditMessage(null), TOAST_DURATION_MS);
+    return () => clearTimeout(timer);
+  }, [editMessage]);
+
   return (
     <>
       <header className="flex h-14 items-center justify-between">
@@ -70,6 +85,14 @@ const CardDetail = ({ card }: CardDetailProps) => {
           <CardMenuSheet
             open={menuOpen}
             onClose={() => setMenuOpen(false)}
+            onEditReview={() => {
+              setMenuOpen(false);
+              router.push(`/collection/${card.id}/review`);
+            }}
+            onEditMemo={() => {
+              setMenuOpen(false);
+              router.push(`/collection/${card.id}/memo`);
+            }}
             onSaveImage={() => {
               setMenuOpen(false);
               cardImage.save();
@@ -129,7 +152,7 @@ const CardDetail = ({ card }: CardDetailProps) => {
       />
       <ShareCardSheet {...cardImage.sheet} />
       <Toast
-        message={cardImage.toastMessage}
+        message={cardImage.toastMessage ?? editMessage}
         className="fixed inset-x-0 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-5"
       />
     </>

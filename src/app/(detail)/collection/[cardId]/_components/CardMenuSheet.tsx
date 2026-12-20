@@ -3,6 +3,7 @@
 import Image, { type StaticImageData } from "next/image";
 import type { RefObject } from "react";
 import ImageSaveIcon from "@/assets/icons/image-save.svg";
+import MemoIcon from "@/assets/icons/memo.svg";
 import PencilIcon from "@/assets/icons/pencil.svg";
 import ShareIcon from "@/assets/icons/share.svg";
 import TrashIcon from "@/assets/icons/trash-red.svg";
@@ -25,6 +26,8 @@ type MenuAction = {
 interface CardMenuSheetProps {
   open: boolean;
   onClose: () => void;
+  onEditReview: () => void;
+  onEditMemo: () => void;
   onSaveImage: () => void;
   /** 이미지 공유가 안 되는 브라우저면 안 넘김 -> 메뉴에서 숨김 */
   onShare?: () => void;
@@ -48,7 +51,7 @@ const SheetItem = ({ action, danger }: SheetItemProps) => (
       type="button"
       onClick={action.onSelect}
       className={cn(
-        "flex h-12 w-full cursor-pointer items-center gap-3 rounded-lg px-2 text-left text-body1 outline-none focus-visible:outline-2 focus-visible:outline-primary-40",
+        "flex h-13 w-full cursor-pointer items-center gap-4 rounded-lg px-3 text-left text-body1 outline-none transition-colors hover:bg-common-0/8 focus-visible:outline-2 focus-visible:outline-primary-40 active:bg-common-0/8",
         danger ? "text-status-danger" : "text-neutral-15",
       )}
     >
@@ -65,6 +68,8 @@ const SheetItem = ({ action, danger }: SheetItemProps) => (
 const CardMenuSheet = ({
   open,
   onClose,
+  onEditReview,
+  onEditMemo,
   onSaveImage,
   onShare,
   onDelete,
@@ -72,9 +77,9 @@ const CardMenuSheet = ({
   containerRef,
   triggerRef,
 }: CardMenuSheetProps) => {
-  // TODO: 관람평 수정 동작 (지금은 메뉴만 닫힘)
   const actions: MenuAction[] = [
-    { icon: PencilIcon, label: "관람평 수정", onSelect: onClose },
+    { icon: PencilIcon, label: "관람평 수정", onSelect: onEditReview },
+    { icon: MemoIcon, label: "메모 수정", onSelect: onEditMemo },
     { icon: ImageSaveIcon, label: "이미지로 저장", onSelect: onSaveImage },
     ...(onShare
       ? [{ icon: ShareIcon, label: "공유하기", onSelect: onShare }]
@@ -126,12 +131,13 @@ const CardMenuSheet = ({
       <h2 id={TITLE_ID} className="sr-only">
         카드 메뉴
       </h2>
-      <ul className="mt-4 flex flex-col">
+      <ul className="mt-2.5 flex flex-col">
         {actions.map((action) => (
           <SheetItem key={action.label} action={action} />
         ))}
       </ul>
-      <ul className="mt-3">
+      <hr className="h-px border-0 bg-neutral-75" />
+      <ul>
         <SheetItem action={deleteAction} danger />
       </ul>
     </BottomSheet>
