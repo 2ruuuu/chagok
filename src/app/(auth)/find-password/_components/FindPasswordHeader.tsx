@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import BackButton from "@/components/back-button/BackButton";
+import AuthHeader from "@/app/(auth)/_components/AuthHeader";
 
 /** 비밀번호 재설정 상단 뒤로가기 */
 const FindPasswordHeader = () => {
@@ -17,11 +17,7 @@ const FindPasswordHeader = () => {
     router.back();
   };
 
-  return (
-    <div className="flex w-full justify-start py-2">
-      <BackButton onClick={handleBack} />
-    </div>
-  );
+  return <AuthHeader onBack={handleBack} />;
 };
 
 export default FindPasswordHeader;
