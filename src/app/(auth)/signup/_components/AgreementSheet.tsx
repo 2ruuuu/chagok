@@ -97,7 +97,7 @@ const CheckRow = ({
         className={cn(
           size === "lg"
             ? "text-label1 text-label-normal"
-            : "text-body2 font-medium text-label-neutral",
+            : "text-label2 font-medium text-neutral-80",
         )}
       >
         {label}
@@ -115,7 +115,7 @@ interface AgreementSheetProps {
   submitLabel?: string;
   /** true면 버튼·체크박스 비활성 + 배경 탭/ESC로 닫히지 않음 (요청 중, 발송 완료 후 등) */
   disabled?: boolean;
-  /** 시트 위에 띄울 토스트 메시지 (예: "인증 번호를 보냈어요."). null이면 숨김 */
+  /** 시트 위에 띄울 토스트 메시지 (예: "인증번호를 보냈어요."). null이면 숨김 */
   toastMessage?: string | null;
 }
 
@@ -124,7 +124,7 @@ const AgreementSheet = ({
   open,
   onClose,
   onSubmit,
-  submitLabel = "동의하고 인증 번호 받기",
+  submitLabel = "동의하고 인증번호 받기",
   disabled = false,
   toastMessage = null,
 }: AgreementSheetProps) => {
@@ -157,13 +157,13 @@ const AgreementSheet = ({
       >
         <h2
           id="agreement-sheet-title"
-          className="px-2 pt-8 pb-5 text-heading2 font-semibold"
+          className="px-2 pt-7.5 pb-5 text-heading2 text-neutral-80"
         >
           서비스 이용에
           <br />꼭 필요한 동의만 추렸어요
         </h2>
 
-        <div className="border-b border-line-alternative px-2 py-3">
+        <div className="flex h-11 border-b border-line-alternative px-1 pt-2 pb-3">
           <CheckRow
             id="agree-all-required"
             size="lg"
@@ -174,9 +174,9 @@ const AgreementSheet = ({
           />
         </div>
 
-        <ul className="flex flex-col py-1">
+        <ul className="mt-1 flex flex-col gap-1">
           {ITEMS.map((item) => (
-            <li key={item.key} className="flex h-9 items-center px-2">
+            <li key={item.key} className="flex h-8 items-center px-1">
               <CheckRow
                 id={`agree-${item.key}`}
                 size="sm"
@@ -189,14 +189,14 @@ const AgreementSheet = ({
                 <button
                   type="button"
                   aria-label={`${TERMS[item.doc].title} 보기`}
-                  className="-mr-1 flex size-8 cursor-pointer items-center justify-center rounded-xs text-label-alternative outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
+                  className="-mr-2 flex size-8 cursor-pointer items-center justify-center rounded-xs text-label-alternative outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
                   onClick={() => setDetail(item.doc)}
                 >
                   <Image
                     src={ChevronRight}
                     alt=""
                     aria-hidden
-                    className="size-5"
+                    className="size-4"
                   />
                 </button>
               )}

@@ -38,10 +38,6 @@ const ResetVerifyForm = ({ email }: ResetVerifyFormProps) => {
         </p>
       }
       submitLabel="확인"
-      resendLabel="인증번호 재전송"
-      resendVariant="light"
-      // 남은 초 ↔ 글자로 바뀔 때 입력칸 폭이 흔들리지 않게 폭 고정
-      resendClassName="w-25 rounded-md px-0 text-label3"
       reenterPath="/find-password"
       verify={(code) => verifyPasswordResetCode({ email, code })}
       resend={() => sendPasswordResetCode({ email })}

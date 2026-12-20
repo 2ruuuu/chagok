@@ -2,7 +2,6 @@
 
 import {
   type ChangeEvent,
-  type ComponentProps,
   type FormEvent,
   type ReactNode,
   useRef,
@@ -15,7 +14,6 @@ import Button from "@/components/button/Button";
 import TextInput from "@/components/text-input/TextInput";
 import Toast from "@/components/toast/Toast";
 import { formatMinutesSeconds, useCountdown } from "@/hooks/useCountdown";
-import { cn } from "@/lib/cn";
 import CodeHelpSheet from "./CodeHelpSheet";
 
 const CODE_INPUT_ID = "code";
@@ -23,6 +21,7 @@ const CODE_INPUT_ID = "code";
 /** 재전송 최소 간격(초). Supabase 이메일 발송 최소 간격(기본 60초)에 맞춤 */
 const RESEND_COOLDOWN = 60;
 const TOAST_DURATION_MS = 2000;
+const RESEND_LABEL = "인증번호 재전송";
 
 interface CodeFormProps {
   /** 인증번호를 보낸 이메일 */
@@ -31,10 +30,6 @@ interface CodeFormProps {
   /** 제목 아래 안내 */
   description?: ReactNode;
   submitLabel: string;
-  resendLabel: string;
-  /** 재전송할 수 있을 때의 버튼 모양 (기다리는 동안은 회색 + 남은 초) */
-  resendVariant?: ComponentProps<typeof Button>["variant"];
-  resendClassName?: string;
   /** 도움말 시트의 [이메일 다시 입력하기]로 돌아갈 화면 */
   reenterPath: string;
   verify: (code: string) => Promise<AuthActionResult>;
@@ -49,9 +44,6 @@ const CodeForm = ({
   title,
   description,
   submitLabel,
-  resendLabel,
-  resendVariant = "primary",
-  resendClassName,
   reenterPath,
   verify,
   resend,
@@ -127,13 +119,13 @@ const CodeForm = ({
     cooldown.restart();
     setCode("");
     setError(null);
-    showToast("인증 번호를 다시 보냈어요.");
+    showToast("인증번호를 다시 보냈어요.");
   };
 
   const inputError =
     error ??
     (expiry.isExpired
-      ? `인증번호가 만료됐어요. [${resendLabel}]을 눌러 주세요.`
+      ? `인증번호가 만료됐어요. [${RESEND_LABEL}]을 눌러 주세요.`
       : undefined);
 
   return (
@@ -148,7 +140,7 @@ const CodeForm = ({
             <h1 className="text-heading1">{title}</h1>
             {description}
           </div>
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-1">
               <label
                 htmlFor={CODE_INPUT_ID}
@@ -172,7 +164,7 @@ const CodeForm = ({
                     error={inputError}
                     autoFocus
                     suffix={
-                      <span className="text-label2 tabular-nums text-common-0">
+                      <span className="text-body3 tabular-nums text-common-0">
                         {formatMinutesSeconds(expiry.remaining)}
                       </span>
                     }
@@ -180,27 +172,27 @@ const CodeForm = ({
                 </div>
                 <Button
                   type="button"
-                  variant={canResend ? resendVariant : "disable"}
+                  variant={canResend ? "light" : "disable"}
                   disabled={!canResend}
                   onClick={handleResend}
                   aria-label={
                     cooldown.isExpired
-                      ? "인증번호 재전송"
-                      : `인증번호 재전송, ${cooldown.remaining}초 후 가능`
+                      ? RESEND_LABEL
+                      : `${RESEND_LABEL}, ${cooldown.remaining}초 후 가능`
                   }
-                  className={cn(
-                    "w-auto px-4 text-label2 font-semibold tabular-nums",
-                    resendClassName,
-                  )}
+                  // 남은 초 ↔ 글자로 바뀔 때 입력칸 폭이 흔들리지 않게 폭 고정
+                  className="w-24.25 rounded-md px-0 text-label3 tabular-nums"
                 >
-                  {cooldown.isExpired ? resendLabel : `${cooldown.remaining}초`}
+                  {cooldown.isExpired
+                    ? RESEND_LABEL
+                    : `${cooldown.remaining}초`}
                 </Button>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setHelpOpen(true)}
-              className="cursor-pointer self-start px-1 text-caption1 font-medium text-common-0 underline underline-offset-2"
+              className="cursor-pointer self-start px-0.5 text-label3 text-common-0 underline underline-offset-2"
             >
               인증번호가 오지 않나요?
             </button>
@@ -228,7 +220,7 @@ const CodeForm = ({
         onClose={() => setHelpOpen(false)}
         email={email}
         reenterPath={reenterPath}
-        resendLabel={resendLabel}
+        resendLabel={RESEND_LABEL}
       />
     </>
   );

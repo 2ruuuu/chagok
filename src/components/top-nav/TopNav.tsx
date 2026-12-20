@@ -89,7 +89,7 @@ const TopNav = ({ hasUnreadNotifications }: TopNavProps) => {
               isActivePath(pathname, VERIFY_HREF) ? "page" : undefined
             }
             className={cn(
-              "flex h-10 items-center gap-1.5 rounded-2xl bg-primary-40 pr-3 pl-3 text-label1 font-semibold text-static-white transition-colors hover:bg-primary-50 active:bg-primary-60",
+              "flex h-10 items-center gap-1.5 rounded-2xl bg-primary-50 pr-3 pl-3 text-label1 font-semibold text-static-white transition-colors hover:bg-primary-60 active:bg-primary-70",
               FOCUS_CLASS,
             )}
           >

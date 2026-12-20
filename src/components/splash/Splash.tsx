@@ -78,9 +78,9 @@ const Splash = () => {
         data-playing={playing ? "" : undefined}
         src={SPLASH_LOGO_DATA_URL}
         alt=""
-        width={172}
-        height={65}
-        className="w-43 motion-safe:opacity-0 motion-safe:data-[playing]:animate-splash-logo-in"
+        width={130}
+        height={49}
+        className="w-32.5 motion-safe:opacity-0 motion-safe:data-[playing]:animate-splash-logo-in"
       />
     </div>
   );

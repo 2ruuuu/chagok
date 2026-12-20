@@ -47,9 +47,9 @@ const CodeHelpSheet = ({
     >
       <h2
         id="code-help-sheet-title"
-        className="px-2 pt-8 pb-5 text-heading2 font-semibold"
+        className="px-2 pt-7.5 pb-5 text-heading2 text-neutral-80"
       >
-        인증번호가 오지 않나요?
+        인증번호를 못 받으셨나요?
       </h2>
 
       {email && (

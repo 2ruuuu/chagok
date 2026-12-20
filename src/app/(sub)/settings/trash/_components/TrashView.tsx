@@ -181,7 +181,7 @@ const TrashView = ({ initialCards }: TrashViewProps) => {
                 className={cn(
                   "h-12 flex-1 cursor-pointer rounded-lg text-body1 font-semibold outline-none transition-colors focus-visible:outline-2 focus-visible:outline-primary-40 disabled:cursor-default",
                   hasSelection
-                    ? "bg-primary-40 text-common-0 hover:bg-primary-50"
+                    ? "bg-primary-50 text-common-0 hover:bg-primary-60"
                     : "bg-neutral-80 text-label-assistive",
                 )}
               >

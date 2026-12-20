@@ -149,7 +149,7 @@ const BottomSheet = ({
         )}
       >
         {above && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-full flex justify-center pb-4">
+          <div className="pointer-events-none absolute inset-x-0 bottom-full flex justify-center pb-3.5">
             {above}
           </div>
         )}
@@ -161,9 +161,9 @@ const BottomSheet = ({
           tabIndex={-1}
           onKeyDown={handlePanelKeyDown}
           className={cn(
-            "rounded-t-3xl bg-background-elevated-normal pb-[max(2rem,env(safe-area-inset-bottom))] text-label-normal outline-none",
+            "rounded-t-[20px] bg-background-elevated-normal pb-[max(2rem,env(safe-area-inset-bottom))] text-label-normal outline-none",
             // 데스크톱 팝업: 네 모서리 둥글게, 화면보다 길면 안에서 스크롤
-            "xl:max-h-[calc(100dvh-4rem)] xl:overflow-y-auto xl:rounded-3xl xl:pb-6",
+            "xl:max-h-[calc(100dvh-4rem)] xl:overflow-y-auto xl:rounded-[20px] xl:pb-6",
             className,
           )}
         >

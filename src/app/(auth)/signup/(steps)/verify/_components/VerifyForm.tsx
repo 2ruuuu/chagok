@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import CodeForm from "@/app/(auth)/_components/CodeForm";
 import { sendSignupCode, verifySignupCode } from "@/app/(auth)/actions";
-import { EMAIL_CODE_LENGTH } from "@/app/(auth)/schemas";
 import AuthSuccess from "../../../_components/AuthSuccess";
 
 /** 인증 성공 애니메이션을 보여준 뒤 비밀번호 화면으로 넘어가기까지 기다리는 시간 */
@@ -34,13 +33,12 @@ const VerifyForm = ({ email, marketing }: VerifyFormProps) => {
         email={email}
         title={
           <>
-            이메일로 받은
+            <span className="break-all">{email}</span>
             <br />
-            인증번호 {EMAIL_CODE_LENGTH}자리를 입력해주세요.
+            주소로 인증번호를 보냈어요
           </>
         }
         submitLabel="다음"
-        resendLabel="재전송"
         reenterPath="/signup"
         verify={(code) => verifySignupCode({ email, code, marketing })}
         // 이 화면은 약관 시트에서 필수 약관에 동의해야 들어올 수 있으므로 true로 보냄

@@ -15,7 +15,7 @@ const FindPasswordPasswordPage = async () => {
         <>
           새 비밀번호를
           <br />
-          입력해 주세요.
+          입력해 주세요
         </>
       }
       submitLabel="비밀번호 바꾸기"

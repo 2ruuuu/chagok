@@ -33,7 +33,7 @@ const QuitSignupSheet = ({ open, onClose }: QuitSignupSheetProps) => {
     >
       <h2
         id="quit-signup-sheet-title"
-        className="px-2 pt-8 pb-2 text-heading2 font-semibold"
+        className="px-2 pt-7.5 pb-2 text-heading2 text-neutral-80"
       >
         회원가입을 그만두시겠어요?
       </h2>

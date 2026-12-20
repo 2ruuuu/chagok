@@ -9,7 +9,8 @@ const LoginPage = async ({ searchParams }: PageProps<"/login">) => {
   return (
     <>
       <Header />
-      <div className="flex w-full flex-col">
+      {/* 시안: 화면 아래에서 104 (레이아웃 44 + 60) */}
+      <div className="flex w-full flex-col pb-15">
         {error === "auth" && (
           <p
             role="alert"

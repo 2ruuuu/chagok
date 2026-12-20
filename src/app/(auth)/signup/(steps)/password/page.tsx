@@ -8,7 +8,7 @@ const PasswordPage = () => {
         <>
           로그인에 사용할
           <br />
-          비밀번호를 입력해 주세요.
+          비밀번호를 입력해 주세요
         </>
       }
       submitLabel="회원가입 완료"

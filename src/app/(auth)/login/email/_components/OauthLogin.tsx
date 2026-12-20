@@ -9,12 +9,10 @@ const OauthLogin = () => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="mt-5 flex items-center gap-3">
-        <div className="h-px flex-1 bg-neutral-80" />
-        <span className="text-label2 font-semibold text-neutral-70">
-          SNS 계정으로 로그인
-        </span>
-        <div className="h-px flex-1 bg-neutral-80" />
+      <div className="flex items-center gap-2.5">
+        <div className="h-px flex-1 bg-line-normal" />
+        <span className="text-label3 text-neutral-70">SNS 계정으로 로그인</span>
+        <div className="h-px flex-1 bg-line-normal" />
       </div>
       <div className="flex justify-center gap-4">
         <CircleButton

@@ -15,7 +15,7 @@ export const EMAIL_CODE_LENGTH = 6;
 export const EMAIL_CODE_EXPIRES_IN = 300;
 
 /**
- * 비밀번호 규칙. 화면의 ✓ 표시(8-20자 이내 / 숫자,특수문자 포함)에서도
+ * 비밀번호 규칙. 화면의 ✓ 표시(8~20자 / 숫자,특수문자 포함)에서도
  * 같은 함수를 써서 스키마와 표시가 어긋나지 않게 함.
  */
 export const passwordRules = {
@@ -51,7 +51,7 @@ const agreements = z.object({
   marketing: z.boolean(),
 });
 
-/** /signup 약관 시트 [동의하고 인증 번호 받기], /signup/verify 재전송 */
+/** /signup 약관 시트 [동의하고 인증번호 받기], /signup/verify 재전송 */
 export const sendSignupCodeSchema = z.object({ email, agreements });
 
 /** /signup/nickname 약관 시트 (소셜 가입자 등 약관 기록이 없는 계정) */
@@ -71,7 +71,7 @@ export const setPasswordSchema = z
     password: z
       .string()
       .refine(passwordRules.length, {
-        error: `비밀번호는 ${MIN_PASSWORD_LENGTH}-${MAX_PASSWORD_LENGTH}자로 입력해 주세요.`,
+        error: `비밀번호는 ${MIN_PASSWORD_LENGTH}~${MAX_PASSWORD_LENGTH}자로 입력해 주세요.`,
       })
       .refine(passwordRules.numberAndSpecial, {
         error: "숫자와 특수문자를 포함해 주세요.",
@@ -106,7 +106,7 @@ export const signInSchema = z.object({
   password: z.string().min(1, { error: "비밀번호를 입력해 주세요." }),
 });
 
-/** /find-password [인증 번호 전송] · /find-password/verify 재전송 */
+/** /find-password [인증번호 전송] · /find-password/verify 재전송 */
 export const sendPasswordResetCodeSchema = z.object({ email });
 
 /** /find-password/verify [확인] */

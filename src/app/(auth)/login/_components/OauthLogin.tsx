@@ -16,6 +16,7 @@ const OauthLogin = () => {
         type="button"
         variant="google"
         size="xl"
+        className="text-label2"
         disabled={isPending}
         onClick={() => signInWithOauth("google")}
       >
@@ -26,6 +27,7 @@ const OauthLogin = () => {
         type="button"
         variant="kakao"
         size="xl"
+        className="text-label2"
         disabled={isPending}
         onClick={() => signInWithOauth("kakao")}
       >

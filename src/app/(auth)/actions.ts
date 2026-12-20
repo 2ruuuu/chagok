@@ -84,7 +84,7 @@ export async function checkSignupEmail(
 }
 
 /**
- * 회원가입 2단계 약관 시트 [동의하고 인증 번호 받기] / 인증 화면의 재전송:
+ * 회원가입 2단계 약관 시트 [동의하고 인증번호 받기] / 인증 화면의 재전송:
  * 필수 약관 동의를 확인한 뒤 인증번호 메일 발송.
  * 성공 시 { error: null } → 토스트 + /signup/verify 로 이동
  */
@@ -314,7 +314,7 @@ const SOCIAL_PROVIDER_NAMES: Record<string, string> = {
 };
 
 /**
- * 비밀번호 재설정 1단계 /find-password [인증 번호 전송] / 인증 화면의 재전송:
+ * 비밀번호 재설정 1단계 /find-password [인증번호 전송] / 인증 화면의 재전송:
  * 비밀번호로 로그인하는 계정이면 인증번호 메일 발송.
  * 성공 시 { error: null } → 토스트 + /find-password/verify 로 이동
  */

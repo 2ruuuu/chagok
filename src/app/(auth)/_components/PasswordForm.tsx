@@ -26,7 +26,7 @@ type SetPasswordOutput = z.output<typeof setPasswordSchema>;
 const RULES = [
   {
     key: "length",
-    label: `${MIN_PASSWORD_LENGTH}-${MAX_PASSWORD_LENGTH}자 이내`,
+    label: `${MIN_PASSWORD_LENGTH}~${MAX_PASSWORD_LENGTH}자`,
     test: passwordRules.length,
   },
   {
@@ -45,7 +45,7 @@ interface RuleItemProps {
 const RuleItem = ({ passed, label }: RuleItemProps) => (
   <li
     className={cn(
-      "flex items-center gap-1 text-label3 transition-colors",
+      "flex items-center gap-1 text-label3 font-medium transition-colors",
       passed ? "text-blue-50" : "text-neutral-40",
     )}
   >
@@ -117,41 +117,46 @@ const PasswordForm = ({ title, submitLabel, action }: PasswordFormProps) => {
     >
       <div className="flex flex-col gap-6">
         <h1 className="text-heading1">{title}</h1>
-        <div className="flex flex-col gap-2">
-          <PasswordInput
-            id="password"
-            autoComplete="new-password"
-            maxLength={MAX_PASSWORD_LENGTH}
-            placeholder="8자 이상의 비밀번호"
-            labelText="비밀번호"
-            {...register("password", {
-              // 비밀번호를 고치면 확인 칸의 일치 여부도 다시 검사
-              deps: "passwordCheck",
-            })}
-          />
-          <ul className="flex gap-3 px-1">
-            {RULES.map((rule) => (
-              <RuleItem
-                key={rule.key}
-                passed={rule.test(password)}
-                label={rule.label}
-              />
-            ))}
-          </ul>
-        </div>
-        <div className="flex flex-col gap-2">
-          <PasswordInput
-            id="passwordCheck"
-            autoComplete="new-password"
-            maxLength={MAX_PASSWORD_LENGTH}
-            placeholder="8자 이상의 비밀번호"
-            labelText="비밀번호 확인"
-            {...register("passwordCheck")}
-            error={passwordCheckError}
-          />
-          <ul className="flex px-1">
-            <RuleItem passed={isMatched} label="비밀번호 일치" />
-          </ul>
+        <div className="flex flex-col gap-3.5">
+          <div className="flex flex-col gap-2">
+            <PasswordInput
+              id="password"
+              autoComplete="new-password"
+              maxLength={MAX_PASSWORD_LENGTH}
+              placeholder="8자 이상의 비밀번호"
+              labelText="비밀번호"
+              {...register("password", {
+                // 비밀번호를 고치면 확인 칸의 일치 여부도 다시 검사
+                deps: "passwordCheck",
+              })}
+            />
+            <ul className="flex gap-2 px-1">
+              {RULES.map((rule) => (
+                <RuleItem
+                  key={rule.key}
+                  passed={rule.test(password)}
+                  label={rule.label}
+                />
+              ))}
+            </ul>
+          </div>
+          <div className="flex flex-col gap-2">
+            <PasswordInput
+              id="passwordCheck"
+              autoComplete="new-password"
+              maxLength={MAX_PASSWORD_LENGTH}
+              placeholder="8자 이상의 비밀번호"
+              labelText="비밀번호 확인"
+              {...register("passwordCheck")}
+              error={passwordCheckError}
+            />
+            {/* 불일치 에러가 뜨면 같은 뜻이라 규칙 줄은 숨김 */}
+            {!passwordCheckError && (
+              <ul className="flex px-1">
+                <RuleItem passed={isMatched} label="비밀번호 일치" />
+              </ul>
+            )}
+          </div>
         </div>
       </div>
       <BottomCta>

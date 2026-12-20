@@ -58,7 +58,7 @@ const FindPasswordForm = ({ defaultEmail }: FindPasswordFormProps) => {
     setFocus("email");
   };
 
-  // [인증 번호 전송]: 발송 → 토스트 → /find-password/verify
+  // [인증번호 전송]: 발송 → 토스트 → /find-password/verify
   const onSubmit = async (values: SendPasswordResetCodeOutput) => {
     setServerError(null);
     const result = await sendPasswordResetCode(values);
@@ -114,7 +114,7 @@ const FindPasswordForm = ({ defaultEmail }: FindPasswordFormProps) => {
       <BottomCta>
         <div className="relative">
           <Toast
-            message={sent ? "인증 번호를 보냈어요." : null}
+            message={sent ? "인증번호를 보냈어요." : null}
             className="pointer-events-none absolute inset-x-0 bottom-full mb-3 flex justify-center"
           />
           <Button
@@ -122,7 +122,7 @@ const FindPasswordForm = ({ defaultEmail }: FindPasswordFormProps) => {
             variant={canSubmit ? "primary" : "disable"}
             disabled={!canSubmit}
           >
-            인증 번호 전송
+            인증번호 전송
           </Button>
         </div>
       </BottomCta>

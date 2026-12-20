@@ -117,17 +117,17 @@ const NicknameForm = ({ needsAgreement }: NicknameFormProps) => {
           <h1 className="text-heading1">
             어떻게 불러드릴까요?
             <br />
-            나중에 언제든 바꿀 수 있어요.
+            나중에 언제든 바꿀 수 있어요
           </h1>
           <TextInput
             type="text"
             id="nickname"
             autoComplete="nickname"
             maxLength={MAX_NICKNAME_LENGTH}
-            placeholder="촉촉한 초코칩"
+            placeholder="촉촉한초코칩"
             labelText="닉네임 입력"
             suffix={
-              <span className="text-label2 tabular-nums text-neutral-50">
+              <span className="text-body3 tabular-nums text-neutral-50">
                 {nickname.length}/{MAX_NICKNAME_LENGTH}
               </span>
             }

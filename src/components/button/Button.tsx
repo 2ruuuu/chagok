@@ -8,7 +8,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-primary-40 text-common-0 hover:bg-primary-50 active:bg-primary-60 cursor-pointer",
+          "bg-primary-50 text-common-0 hover:bg-primary-60 active:bg-primary-70 cursor-pointer",
         disable: "bg-neutral-20 text-common-0",
         // 어두운 배경 위 보조 버튼 (카드 상세의 이미지로 저장)
         secondary:

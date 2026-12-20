@@ -31,7 +31,7 @@ interface TextInputProps extends Omit<ComponentProps<"input">, "size"> {
 const tones = {
   dark: {
     label: "text-neutral-5",
-    input: "bg-[#ffffff]/10 text-common-0",
+    input: "bg-[#ffffff]/10 font-medium text-common-0",
     border: "border-line-alternative focus:border-neutral-5",
   },
   // 흰 입력창 (프로필 편집). 라벨은 화면 테마를 따르고, 입력창은 테마와 상관없이 흰 바탕 · 어두운 글자
@@ -120,14 +120,14 @@ const TextInput = ({
             <p
               id={errorId}
               role="alert"
-              className="px-1 text-label3 text-status-danger"
+              className="px-0.5 text-label3 font-medium text-status-danger"
             >
               {error}
             </p>
           ) : (
             <p
               id={helperId}
-              className="px-1 text-label3 break-keep whitespace-pre-line text-neutral-40"
+              className="px-0.5 text-label3 font-medium break-keep whitespace-pre-line text-neutral-40"
             >
               {helperText}
             </p>

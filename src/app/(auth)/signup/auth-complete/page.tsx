@@ -6,7 +6,7 @@ import AuthSuccess from "../_components/AuthSuccess";
  */
 const AuthCompletePage = () => {
   return (
-    <div className="-mb-14 flex flex-1 flex-col items-center justify-center">
+    <div className="-mb-11 flex flex-1 flex-col items-center justify-center">
       <AuthSuccess />
     </div>
   );
