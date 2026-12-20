@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        height: 100vh;
+        margin: 0;
+        padding: 16px;
+        font: 13px/1.5 system-ui, sans-serif;
+        color: var(--figma-color-text, #222);
+        background: var(--figma-color-bg, #fff);
+      }
+      .row { display: flex; gap: 8px; }
+      button {
+        flex: 1;
+        height: 36px;
+        border: 1px solid var(--figma-color-border, #ccc);
+        border-radius: 6px;
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        cursor: pointer;
+      }
+      button:disabled { opacity: 0.4; cursor: default; }
+      textarea {
+        flex: 1;
+        padding: 8px;
+        border: 1px solid var(--figma-color-border, #ccc);
+        border-radius: 6px;
+        font: 11px/1.5 ui-monospace, monospace;
+        color: inherit;
+        background: transparent;
+        resize: none;
+        white-space: pre;
+      }
+      p { margin: 0; }
+    </style>
+  </head>
+  <body>
+    <div class="row">
+      <button type="button" id="selection">선택한 프레임 뽑기</button>
+      <button type="button" id="page">이 페이지 전체 뽑기</button>
+    </div>
+    <p id="status" role="status">프레임을 고르고 눌러 주세요.</p>
+    <textarea id="output" readonly aria-label="뽑은 수치"></textarea>
+    <div class="row">
+      <button type="button" id="copy" disabled>복사</button>
+      <button type="button" id="save" disabled>파일로 저장</button>
+    </div>
+    <script>
+      const get = (id) => document.getElementById(id);
+      const status = get("status");
+      const output = get("output");
+      const extractButtons = [get("selection"), get("page")];
+      const resultButtons = [get("copy"), get("save")];
+      let pageName = "";
+
+      const setDisabled = (buttons, value) => {
+        for (const button of buttons) button.disabled = value;
+      };
+
+      const start = (scope) => {
+        setDisabled(extractButtons, true);
+        setDisabled(resultButtons, true);
+        output.value = "";
+        status.textContent = "뽑는 중이에요.";
+        parent.postMessage({ pluginMessage: { type: "extract", scope } }, "*");
+      };
+      get("selection").onclick = () => start("selection");
+      get("page").onclick = () => start("page");
+
+      window.onmessage = (event) => {
+        const message = event.data.pluginMessage;
+        if (!message) return;
+        if (message.type === "progress") {
+          status.textContent = `뽑는 중이에요. ${message.text}`;
+          return;
+        }
+        setDisabled(extractButtons, false);
+        if (message.type === "error") {
+          status.textContent = `뽑지 못했어요. ${message.text}`;
+          return;
+        }
+        if (message.count === 0) {
+          status.textContent = "뽑을 프레임이 없어요. 프레임을 먼저 골라 주세요.";
+          return;
+        }
+        pageName = message.page;
+        output.value = message.text;
+        status.textContent = `${message.count}개를 뽑았어요.`;
+        setDisabled(resultButtons, false);
+      };
+
+      // Figma 플러그인 창은 navigator.clipboard가 막혀 있어서 execCommand로
+      get("copy").onclick = () => {
+        output.select();
+        status.textContent = document.execCommand("copy")
+          ? "복사했어요."
+          : "복사하지 못했어요. 글을 직접 골라 복사해 주세요.";
+      };
+
+      get("save").onclick = () => {
+        const url = URL.createObjectURL(
+          new Blob([output.value], { type: "text/plain;charset=utf-8" }),
+        );
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${pageName.replace(/[\\/:*?"<>|]/g, "-")}.txt`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = "저장 창이 안 뜨면 복사를 써 주세요.";
+      };
+    </script>
+  </body>
+</html>
