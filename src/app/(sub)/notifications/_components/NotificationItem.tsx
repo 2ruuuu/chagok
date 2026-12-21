@@ -1,9 +1,9 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
+import UnreadRow from "@/components/unread-row/UnreadRow";
 import { cn } from "@/lib/cn";
 import type { NotificationTarget } from "@/lib/notifications";
 import { formatRelativeTime } from "@/lib/relative-time";
-import NotificationRow from "./NotificationRow";
 import ResumeTicketButton from "./ResumeTicketButton";
 
 // 호버하면 배경을 살짝 밝게 (터치 기기는 Tailwind hover가 안 걸림)
@@ -55,7 +55,7 @@ const NotificationItem = ({
   );
 
   return (
-    <NotificationRow unread={unread}>
+    <UnreadRow unread={unread}>
       {target?.type === "link" && (
         <Link href={target.href} className={cn(ROW_CLASS, PRESSABLE_CLASS)}>
           {content}
@@ -70,7 +70,7 @@ const NotificationItem = ({
         </ResumeTicketButton>
       )}
       {!target && <div className={ROW_CLASS}>{content}</div>}
-    </NotificationRow>
+    </UnreadRow>
   );
 };
 

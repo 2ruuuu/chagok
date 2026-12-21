@@ -423,14 +423,14 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - 헤더: < (홈으로) · 마이 · 종(/notifications, 안 읽은 알림 있으면 빨간 점) · 톱니(/settings)
 - 프로필: 사진 · 닉네임 · 회색 연필(/my/edit)
 - 보유 카드 · 나의 감상 개수는 cards 테이블 (getMyCardCounts, 나의 감상 = 카드 메모가 있는 카드)
-- 메뉴는 "나의 기록 (감상과 관람 리뷰)" 한 줄 -> /my/records (아래 나의 기록)
+- 메뉴: "나의 기록 (감상과 관람 리뷰)" -> /my/records, "기타" 제목 아래 "공지사항" -> /notices (2026-12-21 시안). 상자는 따로, 제목은 설정 섹션과 같은 모양(왼쪽 10 · 위아래 20)
 - 사진 60 (md 72) · 닉네임까지 20 · 상자 사이 24, 상자는 설정과 같은 모양 (둥글기 8 · common-0/10 · line-normal, 줄 48 · md 56)
 - 시안은 메뉴 상자 아래 테두리가 빠져 있어서 네 면 다 그림
 - 버전: constants/app.ts APP_VERSION
 
 ## 나의 기록 (/my/records, 디자이너 시안 2026-12-21)
 
-- 탭: 나의 감상(기본, 카드 메모) · 관람 리뷰(?tab=review). 알림과 같은 components/page-tabs/PageTabs (안 고른 탭은 시안 neutral-70이 안 보여서 neutral-50)
+- 탭: 나의 감상(기본, 카드 메모) · 관람 리뷰(?tab=review). my/records/_components/PageTabs (안 고른 탭은 시안 neutral-70이 안 보여서 neutral-50)
 - 나의 감상 안에 "감상을 남기지 않은 카드 N장" 줄 -> ?view=unwritten 목록, 거기선 "< 남긴 감상 N개 보기"로 돌아옴. 다 남겼으면 줄 숨김
 - 탭 · 보기 이동은 전부 replace라 헤더 뒤로가기는 한 번에 마이로
 - 줄을 누르면 관람 리뷰 수정 · 나의 감상 수정, 저장하면 보던 목록으로 돌아와 토스트 (RecordToast)
@@ -452,17 +452,26 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 
 ## 알림 (/notifications, 2026-12-21 시안 수치로 맞춤)
 
-- 탭: 알림 / 공지사항, ?tab=notice 주소로 (탭 이동은 replace), 탭 줄은 높이 48 (md 56, 아래 선 포함), 안 고른 탭은 neutral-50 (시안 neutral-70은 안 보여서 밝게), 헤더 아래 sticky(top-12, 데스크톱은 TopNav 아래 top-18)
-- 알림 탭: 검수 대상 티켓 확인 완료 · 확인 실패만 (카드 발급 알림은 안 보냄), 아이콘 bell-red.svg
-- 공지 탭: info(점검 · 업데이트 · 장애, 모두) · promotion(이벤트 · 혜택, profiles.marketing_agreed인 사람만), 아이콘 megaphone.svg
+- 탭 없음 (2026-12-21 시안 변경): 알림 + 공지사항을 한 목록에 최근 것부터, 합쳐서 최근 50개
+- 알림: 검수 대상 티켓 확인 완료 · 확인 실패만 (카드 발급 알림은 안 보냄), 빨간 종 bell-red.svg
+- 공지사항: 점검 · 업데이트 · 장애 안내(info), 회색 확성기 megaphone.svg. 이벤트 · 혜택(promotion, 마케팅 동의한 사람만)은 실제로 할 때
+  - 가입한 뒤에 올라온 공지만 보임 (lib/notifications.ts에서 거름), 누르면 /notices/[id]
+  - 올리는 법: supabase.md notices (관리자 페이지가 생기면 바꾸기)
 - 한 줄: 아이콘 16(자리 24) · 종류(caption1 neutral-15) · 내용(label1 medium) · 시각(caption2 semibold, lib/relative-time: 방금 전 · N분 · N시간 · N일 전, 30일 넘으면 날짜), 호버하면 bg-fill-normal (화면 끝까지)
-- 둘 다 없으면 탭 없이 "도착한 알림이 없어요", 한 탭만 비면 "도착한 알림이 없어요" / "등록된 공지사항이 없어요"
-- 알림 탭은 notifications 테이블 실데이터 (2026-12-15, lib/notifications.ts): 최근 50개, 문구는 DB에 저장된 body 그대로
+- 하나도 없으면 "도착한 알림이 없어요"
+- 알림은 notifications, 공지는 notices 테이블 (lib/notifications.ts getMyNotifications가 합침), 알림 문구는 DB에 저장된 body 그대로
   - 누르면: 확인 완료 -> 별점부터 이어 쓰기 (홈 "확인 중인 티켓"과 같음), 이미 카드를 받았으면 카드 상세, 확인 실패 -> /verify. 받은 카드를 지웠거나 티켓 정보가 파기됐으면 안 눌림
-  - 알림 탭을 열면 화면에 보인 것까지 읽음 처리 + router.refresh()로 종 빨간 점 끔 (_components/MarkNotificationsRead). 안 읽은 줄은 바탕 neutral-10/6, 읽음 처리 뒤에도 목록을 보는 동안은 남김 (_components/NotificationRow). 좌우 여백은 시안 24 대신 앱 공통 20
-  - 비로그인(proxy 임시 공개 중)은 목데이터 2개 (proxy.ts 임시 공개 정리할 때 같이 삭제)
-- 공지 탭은 아직 빈 목록: 저장할 테이블을 정하면 연결 (마케팅 동의 필터는 lib/notifications.ts getVisibleNotices)
+  - 화면을 열면 알림 · 공지 모두 화면에 보인 것까지 읽음 처리 + router.refresh()로 종 빨간 점 끔 (components/mark-as-read/MarkAsRead, 공지 목록과 같이 씀). 안 읽은 줄은 바탕 neutral-10/6, 읽음 처리 뒤에도 목록을 보는 동안은 남김 (components/unread-row/UnreadRow). 좌우 여백은 시안 24 대신 앱 공통 20
+  - 비로그인(proxy 임시 공개 중)은 목데이터 3개 (proxy.ts 임시 공개 정리할 때 같이 삭제)
 - 종 빨간 점(getHasUnreadNotifications)을 레이아웃 TopNav에서 조회해서 (main) · (sub) 화면은 전부 요청 때마다 그림 (정적 페이지 아님)
+
+## 공지사항 (/notices · /notices/[noticeId], 2026-12-21)
+
+- 들어오는 곳: 알림 목록의 공지 -> 바로 그 공지, 마이 [공지사항] -> 목록 -> 공지. 뒤로가기는 들어온 곳으로
+- 목록 (시안 없이 만든 것): 제목(label1 medium) · 날짜(caption1 neutral-30, 2026.08.21), 확성기 · 종류 글자는 뺌. 가입하기 전 공지도 보임
+  - 열면 공지만 읽음 처리 (notices/actions.ts markNoticesRead), 티켓 알림의 읽음은 그대로
+- 읽는 화면 (시안 수치): 헤더 아래 20 확성기 줄(caption1 neutral-15) · 16 · 제목 label1 semibold(왼쪽 8) · 4 · 날짜 caption1 cool-neutral-7 · 16 · 선 line-normal · 16 · 본문 body2 cool-neutral-8(좌우 10). md부터 글자 한 단계 크게
+- 본문은 줄바꿈만 되는 글 (사진 · 링크는 나중에)
 
 ## 설정 (/settings)
 

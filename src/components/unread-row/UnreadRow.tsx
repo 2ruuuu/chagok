@@ -3,17 +3,17 @@
 import { type ReactNode, useState } from "react";
 import { cn } from "@/lib/cn";
 
-interface NotificationRowProps {
+interface UnreadRowProps {
   unread: boolean;
   children: ReactNode;
 }
 
 /**
- * 목록 한 줄의 바탕. 안 읽은 알림은 살짝 밝게.
- * 화면을 열면 바로 읽음 처리되고 새로 그려져서(MarkNotificationsRead),
+ * 알림 · 공지 목록 한 줄의 바탕. 안 읽었으면 살짝 밝게.
+ * 화면을 열면 바로 읽음 처리되고 새로 그려져서(MarkAsRead),
  * 처음 상태를 기억해 목록을 보는 동안은 표시를 남김
  */
-const NotificationRow = ({ unread, children }: NotificationRowProps) => {
+const UnreadRow = ({ unread, children }: UnreadRowProps) => {
   const [wasUnread] = useState(unread);
 
   return (
@@ -24,4 +24,4 @@ const NotificationRow = ({ unread, children }: NotificationRowProps) => {
   );
 };
 
-export default NotificationRow;
+export default UnreadRow;

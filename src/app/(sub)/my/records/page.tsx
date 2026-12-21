@@ -4,9 +4,9 @@ import ChevronLeftIcon from "@/assets/icons/chevron-left-white.svg";
 import ChevronRightIcon from "@/assets/icons/chevron-right-gray.svg";
 import EmptyState from "@/components/empty-state/EmptyState";
 import PageHeader from "@/components/page-header/PageHeader";
-import PageTabs from "@/components/page-tabs/PageTabs";
 import { type CollectionCard, getMyCards } from "@/lib/cards/my-cards";
 import { createClient } from "@/lib/supabase/server";
+import PageTabs from "./_components/PageTabs";
 import RecordItem from "./_components/RecordItem";
 import RecordToast from "./_components/RecordToast";
 

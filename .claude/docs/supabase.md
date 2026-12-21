@@ -120,7 +120,17 @@ cards (20261122110000)
 notifications (20261122120000)
 
 - 앱 안 알림: type ticket_approved · ticket_rejected · notice, body, ticket_id, read_at
-- 본인 것만 조회, 직접 수정은 read_at만 (읽음 표시). 만드는 건 approve_ticket · reject_ticket (공지는 나중). 조회 · 읽음 처리는 lib/notifications.ts · (sub)/notifications/actions.ts
+- 본인 것만 조회, 직접 수정은 read_at만 (읽음 표시). 만드는 건 approve_ticket · reject_ticket (공지는 notices 테이블, type notice는 안 씀). 조회 · 읽음 처리는 lib/notifications.ts · (sub)/notifications/actions.ts
+
+notices (20261221090000 · 20261221100000)
+
+- 공지사항, 1건 = 1행 (사람마다 안 만듦): category(info · promotion) · title(1~100자, 목록에 보이는 글) · body(읽는 화면 본문, 필수, 줄바꿈 그대로 보임)
+- 조회: 로그인한 사람, info만 (RLS). 가입한 뒤 것만 보이는 건 알림 화면 · 종에서 거름 (lib/notices.ts beforeSignup). 쓰기는 service_role · 대시보드만
+- 읽음: profiles.notices_read_at (어디까지 봤는지 시각 하나), 직접 수정 가능
+- 관리자 페이지 전까지 SQL Editor에서 (데이터 입력만)
+  - 올리기: insert into public.notices (title, body) values ('제목', '본문');
+  - 고치기: update public.notices set title = '새 제목' where id = '<id>';
+  - 내리기: delete from public.notices where id = '<id>';
 
 rankings · ranking_runs (20261123090000)
 

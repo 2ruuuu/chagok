@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 
 interface PageTabsProps<T extends string> {
-  /** 탭 · 패널 id 앞부분: `${idPrefix}-tab-알림`, `${idPrefix}-panel-알림` (패널은 쓰는 쪽에서 맞춰 붙임) */
+  /** 탭 · 패널 id 앞부분: `${idPrefix}-tab-memo`, `${idPrefix}-panel-memo` (패널은 쓰는 쪽에서 맞춰 붙임) */
   idPrefix: string;
   label: string;
   tabs: { id: T; label: string; href: string }[];
@@ -10,7 +10,7 @@ interface PageTabsProps<T extends string> {
 }
 
 /**
- * PageHeader 바로 아래 밑줄 탭 (알림 · 나의 기록). 탭은 주소로 (새로고침 · 공유해도 같은 탭)
+ * PageHeader 바로 아래 밑줄 탭 (나의 기록). 탭은 주소로 (새로고침 · 공유해도 같은 탭)
  * 탭 사이 이동은 기록에 안 쌓이게 replace → 뒤로가기는 이 화면 이전으로
  */
 const PageTabs = <T extends string>({
