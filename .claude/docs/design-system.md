@@ -143,10 +143,10 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - BottomSheet는 포커스 가두기 · 스크롤 잠금 · 닫히면 포커스 복귀까지 처리함
 - Toast: message가 null이면 숨김, 위치 · 시간은 쓰는 쪽에서 정함. 모서리 4 · cool-neutral-80 90% · label2 · shadow-xl (시안, 2026-12-20)
 - TermsContent: constants/terms.ts의 약관 데이터를 그려줌
-- TicketCard compact: 모바일에서 280×392 · 모서리 16 · 뒷면 제목 text-ticket-title(22), 카드 상세만 (홈 · 발급 완료는 300×420 그대로)
+- TicketCard compact: 모바일에서 280×392 · 모서리 16 · 뒷면 제목 text-ticket-title(22), 카드 상세 · 홈 캐러셀 (발급 완료는 300×420 그대로)
 - TicketCard 뒷면 원제: 길면 제목 아래 한 줄로 내리고 넘치면 …, 제목은 낱말 단위로 줄바꿈 · 최대 두 줄 (md부터 전부 + 모바일 compact, 2026-12-21). 모바일 300 카드는 아직 제목 옆
 - TicketCard: flipped, onFlippedChange 넘기면 밖에서 앞뒷면 제어, 안 넘기면 알아서 관리
-- TicketCarousel: 가운데 카드에 포커스, scroll-snap + 스크롤 위치로 크기 · 흐림 직접 바꿈 (리렌더 없음), 뒤집힌 카드는 하나만
+- TicketCarousel: 가운데 카드에 포커스, scroll-snap + 스크롤 위치로 크기 · 어둡기 직접 바꿈 (리렌더 없음, 크기는 안쪽 상자에만: snap 칸에 걸면 중앙에서 비켜 멈춤), 뒤집힌 카드는 하나만
 - TicketCarousel 데스크톱(xl): 캐러셀 영역 양 끝(16 안쪽)에 좌우 화살표(chevron-right.svg, 왼쪽은 rotate-180), 첫 · 마지막 카드면 그쪽 화살표 숨김
 - CardStack: 최신순 카드 중 앞 5장만 겹쳐서 보여줌 (13장 넘겨도 5장), 클릭 없음, 카드는 MiniCard
 - CardStack은 상자 좌우 폭에 꽉 참: 묶음 <ul>은 폭 100% + 비율 296:112, 카드는 그 안에 absolute로 % 배치 (시안 카드 80, 한 장씩 54씩 오른쪽, 296 기준)
@@ -194,15 +194,19 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
   - 이메일 화면 버튼은 늘 "다음" (시안은 빈 화면만 "인증 번호 전송"), "이미 계정이 있으신가요?"는 버튼 위 20 (시안은 화면마다 20 · 40), 키보드가 올라오면 숨김 (시안과 같음)
   - 닉네임 예시는 "촉촉한초코칩" (띄어쓰기를 막는 규칙이라)
 
-## 홈 (/)
+## 홈 (/, 2026-12-21 시안 수치로 맞춤)
 
+- 맨 위 줄(모바일 · 태블릿): 왼쪽 chagok 로고 32 높이(시안은 점선 임시 칸) · 오른쪽 검색 · 알림, 그 아래 인사. 데스크톱은 TopNav에 있어서 없음
+- 내 카드: TicketCard compact(모바일 280×392), 옆 카드는 260/280 크기 + 배경색 막 60% (흐림 없음). 시안의 VERIFIED 배지 · 포스터 위 10% 막은 안 넣음
+- 배경 main-bg.png는 모바일에서 375:460 비율 그대로, 상태 바 56만큼 위에서 시작
 - 섹션: MyCardList(캐러셀) -> CollectedCardInMonth -> PopularMovies(요즘 인기 있는 🔥) -> UpcomingMovies(곧 개봉해요 🎬), 1 · 2번 섹션 사이 40 (캐러셀 아래 여백 30 + mt-2.5), 2번부터 섹션 사이 60 (mt-15)
-- 태블릿(md): 한 줄 그대로, 가로 스크롤 유지, 이번 달 카드만 왼쪽 글자 · 버튼 / 오른쪽 카드 묶음(296)
-- 데스크톱(xl): 히어로 둥근 상자 = 왼쪽 360 인사(display1) · 카드 수 · [내 컬렉션 보기] / 오른쪽 캐러셀(양 끝 흐려짐, 스크롤 영역에만 mask), 히어로 알림 아이콘은 숨김(헤더에 있음)
+- 태블릿(md): 한 줄 그대로, 가로 스크롤 유지(인기 영화 항목은 300), 이번 달 카드만 왼쪽 글자 · 버튼 / 오른쪽 카드 묶음(296), 히어로 배경은 아래를 흐려서 경계선 없앰
+- [박스오피스 순위 더보기]: 모바일은 꽉 차게, 태블릿부터 320 가운데
+- 데스크톱(xl): 히어로 둥근 상자 = 왼쪽 360 인사(display1) · 카드 수 · [내 컬렉션 보기] / 오른쪽 캐러셀(양 끝 흐려짐, 스크롤 영역에만 mask, 카드 아래 글자는 가운데 카드만), 히어로 알림 아이콘은 숨김(헤더에 있음)
 - 데스크톱(xl) 아래 2단 = 왼쪽 360 "내 수집 현황" 패널 · 오른쪽 인기(5줄 2열, 포스터 100×150) + 곧 개봉(5열 그리드)
-- 내 수집 현황(CollectedCardInMonth의 xl): 제목 · 카드 묶음 · 올해 누적/지난 달보다 큰 숫자 · 월별 막대(MonthlyCountChart, 최근 6개월, 이번 달만 primary-40) · 많이 본 포맷(TopFormats) · 버튼. 약 730 높이, 화면 높이 848 이상일 때만 sticky
+- 내 수집 현황(CollectedCardInMonth의 xl): 제목 · 카드 묶음 · 올해 누적/지난달보다 큰 숫자 · 월별 막대(MonthlyCountChart, 최근 6개월, 이번 달만 primary-40) · 많이 본 포맷(TopFormats) · 버튼. 약 730 높이, 화면 높이 848 이상일 때만 sticky
 - 내 카드 · 수집 현황은 cards 실데이터 (2026-11-23): page.tsx에서 getMyCards 한 번 → (main)/_data/home-cards.ts buildHomeCards로 계산
-  - 수집 현황(이번 달 · 올해 누적 · 지난 달보다 · 카드 묶음 · 월별 막대 · 많이 본 포맷)은 카드 받은 날(cards.created_at, KST) 기준 ("모은" 기록이라서, 컬렉션 연도 탭은 관람일 기준이라 다름), 이번 달 · 올해는 KST 오늘 기준
+  - 수집 현황(이번 달 · 올해 누적 · 지난달보다 · 카드 묶음 · 월별 막대 · 많이 본 포맷)은 카드 받은 날(cards.created_at, KST) 기준 ("모은" 기록이라서, 컬렉션 연도 탭은 관람일 기준이라 다름), 이번 달 · 올해는 KST 오늘 기준
   - 캐러셀: 최근 관람순 10장, 카드 누르면 뒤집기만 (상세 이동 없음)
   - 많이 본 포맷: 올해 받은 카드의 format(2D 포함) 상위 3개, 같은 수면 이름순
   - 카드 묶음은 이번 달에 받은 카드 최근 받은순
@@ -210,13 +214,13 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
   - [다른 티켓 인증하기] → /verify
 - 데스크톱(xl) 글자 한 단계 크게: 섹션 제목 heading3 semibold, 영화 제목 body1 semibold, 부가 정보 caption1 -> label2
 - 인사: 닉네임 없으면 "안녕하세요!", 카드 수는 cards 전체 장수
-- 섹션 제목 + 화살표는 (main)/_components/SectionHeader, 전체 보기 페이지 생기면 href 넘기기 (인기 영화는 /movies/popular 연결, [랭킹 더보기]도 같은 곳 · 곧 개봉은 /movies/upcoming)
+- 섹션 제목 + 화살표는 (main)/_components/SectionHeader, 전체 보기 페이지 생기면 href 넘기기 (인기 영화는 /movies/popular 연결, [박스오피스 순위 더보기]도 같은 곳 ("랭킹"은 카드 랭킹 탭과 헷갈려서) · 곧 개봉은 /movies/upcoming)
 - (main)/_mocks/home.ts에는 홈에서 뺀 "요즘 내가 본" 목데이터만 남음
 - 인기 영화 · 곧 개봉은 실제 데이터: src/lib/movies/home.ts (getPopularMovies, getUpcomingMovies), 타입은 lib/movies/types.ts, 기준은 product.md 영화 데이터
 - 영화 포스터는 (main)/_components/MoviePosterImage (못 찾으면 회색 빈 칸)
 - 불러오기 실패 · 0편이면 섹션 안에 안내 문구
 - 요즘 내가 본(RecentReviews): 홈에서 뺌 (컴포넌트 · 목데이터는 남아 있음). 상자 276×132 · 안쪽 여백 16, MiniCard 100×140이 위로 24 튀어나옴, 글자는 왼쪽 140부터 (제목 label2 · 빨간 별 star-red.svg + 별점 label2 · 공유 리뷰 body2 최대 2줄), 누르는 동작 없음
-- 곧 개봉 뱃지: 개봉까지 남은 날, 당일은 D-Day, D-10 미만 primary-40, 이상 neutral-70
+- 곧 개봉 뱃지: 개봉까지 남은 날, 당일은 D-Day, D-7 이하 primary-40, 그 위는 neutral-70 (전체 보기와 같은 기준)
 - 아직 없는 아이콘 (자리만 비워둠): 별(관람평 별점, 컬렉션 카드 아래 별점)
 
 ## 컬렉션 (/collection, 2026-12-21 시안 수치로 맞춤)
@@ -267,40 +271,40 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - 영화 상세 실관람평에 "수정됨" 표시는 안 함 (2026-12-20 결정), reviews.updated_at은 남음
 - 반응형 (시안 없이 만든 것): md부터 카드 80×112 · 별 40 · 글 상자 240 · 글자 한 단계 크게, 데스크톱은 [저장하기]를 글 상자 바로 아래에
 
-## 랭킹 (/ranking)
+## 랭킹 (/ranking, 2026-12-21 시안 수치로 맞춤)
 
 - (main) 안이라 하단 바 있음, 헤더는 BackButton + 가운데 "랭킹" (컬렉션과 같은 모양)
-- 반응형 (시안 없이 만든 것, 2026-11-23)
-  - 태블릿(md): 한 줄 그대로, 내 순위 띠는 화면 끝까지(-mx-8), 시상대는 가운데 최대 480, 목록은 폭 그대로
+- 반응형 (시안 없이 만든 것, 2026-12-21 다시 정리)
+  - 태블릿(md, 768~1439): 기준 시각 · 내 순위 · 시상대 · 목록 · 안내를 가운데 한 열 640으로 (화면 끝까지 늘리면 닉네임과 장수가 너무 멀어짐), 내 순위는 띠 대신 둥근 상자 144
   - 데스크톱(xl): 컬렉션처럼 뒤로가기 숨기고 제목 왼쪽 heading1, 아래 2단 = 왼쪽 360 내 순위 패널 · 오른쪽 시상대(가운데 최대 560) + 목록 (홈 아래 2단과 같은 비율)
-  - 내 순위 패널(xl): 둥근 상자, 트로피 128을 위 가운데에 선명하게, 글자 label2 -> body1 · heading2 -> display2 · caption1 -> label2, sticky top-26 (홈 수집 현황과 같은 위치)
-  - 시상대(xl): 왕관 64 · 사진 80 · 이름 body1 · 장수 label2 · 받침 56 높이 heading3, 빛 360
-  - 목록(xl): 줄 80 · px-6, 사진 48, 순위 · 이름 body1, 장수 label2
+  - 내 순위 글자(md부터): body1 · display2 · label2. 데스크톱 패널은 트로피 128을 위 가운데에 선명하게, sticky top-26 (홈 수집 현황과 같은 위치)
+  - 시상대(md부터): 최대 560, 왕관 64 · 사진 80 · 이름 body1 · 장수 label2 · 받침 56 높이 heading3
+  - 목록(md부터): 줄 80 · px-6, 사진 48
 - 순서: "YYYY.MM.DD 00:00 기준" (caption1 neutral-50) -> 내 순위 띠 -> 1~3위 시상대 -> 4~100위 목록
 - 기준: 받은 카드 전체 누적 장수, 매일 00:00(KST) 집계, 0장은 빠짐, 공동 순위(4 · 4 · 4 · 7), 같은 순위 안에서는 그 장수에 먼저 도달한 사람이 위. 월별 · 분기별은 사용자 생긴 뒤
 - 데이터: src/lib/ranking/get-ranking.ts (rankings · ranking_runs, supabase.md)
-- 내 순위(MyRankBox): 화면 끝까지 닿는 띠 120 높이, bg-common-0/8, 왼쪽 trophy.png 160 · 투명도 20%(시안 값, 띠 아래로 잘림) + 뒤 trophy-glow.png는 투명도 그대로 (같이 20%로 하면 안 보임), 글자 가운데
-  - "{닉네임} 님 현재 랭킹" label2 / "N위" heading2 bold / "상위 N% · {위 순위}위까지 N장 남았어요" caption1 (강조는 medal-gold)
+- 내 순위(MyRankBox): 화면 끝까지 닿는 띠 122 높이, bg-common-0/10, 왼쪽 trophy.png 160 · 투명도 20%(시안 값, 띠 아래로 잘림) + 뒤 trophy-glow.png는 투명도 그대로 (같이 20%로 하면 안 보임), 글자 가운데
+  - "{닉네임}님 현재 랭킹" label2 medium / "N위" heading2 bold (시안은 16이지만 가장 중요한 정보라 20 유지) / "상위 N% · {위 순위}위까지 N장 남았어요" body3 (강조는 yellow-50)
   - 시안 없이 만든 것: 1위면 상위 % 없이 "지금 1위예요!", 카드는 있는데 집계 전이면 "집계 전 / 매일 00:00 집계에 들어가요", 0장이면 "순위 없음" + /verify 링크
   - 상위 N% = 올림(내 순위 / 순위에 든 사람 수 × 100), 최소 1
-- 시상대(Podium): 3칸 grid gap-4, DOM은 1 · 2 · 3위 순서 그대로 두고 칸만 2 · 1 · 3으로 (col-start). 가운데 칸만 20 위로(mb-5) + shadow-medal-gold(0 -8 32 #e3a948 22%) + 뒤에 podium-glow.png(250, opacity 40)
-  - 왕관 crown-{gold|silver|bronze}.png 56 (숫자 그려져 있음), 칸 위로 32 튀어나옴
-  - 위 칸: 사진 60 · 이름 label1 semibold · 장수 caption1 (1위만 금색), 배경 색 16% -> 흰 4% 세로 그라디언트 + 테두리 색 45%
-  - 받침: 높이 46, neutral-85(시안 1D1C1B) 위에 색 34% -> 12% + 테두리 45%(위 없음), 숫자 body1 semibold (금 · 흰 · 동)
+- 시상대(Podium): 3칸 grid 간격 14.5 (md부터 16), DOM은 1 · 2 · 3위 순서 그대로 두고 칸만 2 · 1 · 3으로 (col-start). 가운데 칸만 20 위로(mb-5) + shadow-medal-gold(0 -8 32 #e3a948 22%) + 뒤에 podium-glow.png(모바일 화면 폭 · md부터 시상대 폭, 투명도 그대로)
+  - 왕관 crown-{gold|silver|bronze}.png 56 (숫자 그려져 있음), 칸 위로 37 튀어나옴
+  - 위 칸: 사진 60 · 이름 label1 semibold (시안은 폭 60이지만 안 잘리게 칸 폭까지) · 장수 label2 medium neutral-20 (1위만 semibold yellow-50), 배경 색 16% -> 흰 4% 세로 그라디언트 + 테두리 색 45%
+  - 받침: 높이 46, 투명도 90%, neutral-85(시안 1D1C1B) 위에 색 34% -> 12% + 테두리 45%(위 없음), 숫자 body1 semibold (금 · 흰 · 동)
   - 메달 색은 순위로 정함 (공동 1위면 금 · 금 · 동)
-  - 색 토큰: medal-gold #e3a948, medal-silver #c3c8d0, medal-bronze #c98b5a (globals.css, 시맨틱 없음)
-- 목록(RankingList): bg-common-0/4 둥근 상자, 줄 72 · px-5, 순위(w-5 가운데) · 사진 40 · 이름 label1 semibold · 오른쪽 장수 caption1, 줄 사이 line-alternative
+  - 색 토큰: medal-gold #e3a948, medal-silver #c3c8d0, medal-bronze #c98b5a (globals.css, 시맨틱 없음). medal-gold는 테두리 · 빛만, 금색 글자는 전부 yellow-50 (시안은 세 가지 금색이 섞여 있어 통일)
+- 목록(RankingList): bg-common-0/4 둥근 상자(12), 줄 72 + 구분선 1, 순위 label1 neutral-10 (w-8, 100까지 들어가게) · 사진 40 · 이름 label1 semibold · 오른쪽 장수 label2 medium neutral-20, 줄 사이 line-alternative
 - 아무도 없으면(집계 전 · 0명) "아직 랭킹에 오른 사람이 없어요"
 - 추가 (시안 없이 만든 것, 2026-11-23)
-  - 순위 변화 RankChangeBadge: ▲N(red-40) · ▼N(blue-40) · -(neutral-50) · NEW(medal-gold), 첫 집계면 안 보임. 내 순위 숫자 옆 · 시상대 장수 옆 · 목록 순위 아래
+  - 순위 변화 RankChangeBadge: ▲N(red-40) · ▼N(blue-40) · NEW(yellow-50), 그대로면 안 보임(sr-only만), 첫 집계면 안 보임. 내 순위 숫자 옆 · 시상대 장수 옆 · 목록 순위 아래
   - 내 줄: 목록에서 bg-common-0/8 + 이름 옆 "나"(primary-40 작은 뱃지), id="my-rank" (scroll-mt 모바일 16 · xl 112)
   - [내 순위로 이동]: 내 줄이 목록(4~100위)에 있을 때만. 모바일 · 태블릿은 기준 시각 줄 오른쪽 글자 링크, 데스크톱은 내 순위 패널 안 outline 버튼. 시상대 · 100위 밖 · 집계 전이면 없음
   - 랭킹 기준 안내 RankingGuide: 모바일 · 태블릿은 목록 아래, 데스크톱은 내 순위 패널 아래 (패널과 같이 sticky)
-- 시안 캡처만 보고 값을 잰 것: 간격 · 크기 · 트로피 · 빛 투명도 -> 시안과 대조 필요
+- 페이지 배경은 시안(아래로 밝아지는 그라디언트)과 달리 다른 탭과 같은 단색 유지
 
 ## 요즘 인기 있는 영화 (/movies/popular)
 
-- 홈 "요즘 인기 있는 🔥" 전체 보기: 섹션 화살표 · [랭킹 더보기] 둘 다 여기로 (constants/nav.ts POPULAR_MOVIES_HREF)
+- 홈 "요즘 인기 있는 🔥" 전체 보기: 섹션 화살표 · [박스오피스 순위 더보기] 둘 다 여기로 (constants/nav.ts POPULAR_MOVIES_HREF)
 - (main) 안이라 하단 바 있음, 하단 바 · TopNav에서 홈이 현재 탭 (nav.ts HOME_SUB_PATHS에 /movies)
 - 헤더: BackButton + 가운데 "요즘 인기 있는 영화" (시안 "있는영화"는 띄어 씀)
 - "YYYY.MM.DD 기준"(박스오피스 집계 날짜, 보통 어제) · 오른쪽 "영화진흥위원회 통합전산망", caption1 neutral-50
@@ -341,7 +345,6 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
   - "장르(첫 번째만) · N분", "감독 · 출연 3명" 한 줄씩 caption1 neutral-40 -> md label2
   - 줄거리 2줄 caption1 neutral-20 -> md label2
 - 시안에서 뺀 것: 알림 버튼, "예매 중" 배지 (예매 데이터 없음)
-- 홈 곧 개봉 배지는 D-10 미만이 빨강이라 이 페이지(D-7 이내)와 기준이 다름 -> 디자이너 확인 후 맞추기
 - 데이터: lib/movies/home.ts getUpcomingMovieDetails, 기준은 product.md 영화 데이터
 
 ## 카드 테두리 가이드 (/collection/tiers, 디자이너 시안 2026-12-06)
