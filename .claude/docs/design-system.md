@@ -134,7 +134,7 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - TextInput: labelText, error, helperText(에러 있으면 에러로 바뀜), suffix
 - TextInput suffix는 기본 pointer-events-none -> 버튼 넣으면 pointer-events-auto
 - TextInput 나머지 props는 input으로 넘어감 -> {...register()} 바로 사용
-- TextInput tone: 기본 dark(반투명 어두운 입력창), tone="light"는 테마와 상관없이 흰 입력창 · 어두운 글자 (프로필 편집), 라벨은 화면 테마를 따름
+- TextInput은 반투명 어두운 입력창 하나 (흰 입력창은 프로필 편집까지 어둡게 통일해서 없앰), 라벨과 입력창 간격을 바꿀 땐 labelClassName
 - TextInput onClear: 넘기면 포커스 없을 때 × 지우기 버튼 (입력 중엔 숨김), 값 있을 때만 넘기기 (`onClear={email ? clearEmail : undefined}`)
 - 지우기 핸들러는 setValue("") + clearErrors + setFocus
 - PasswordInput: 눈 아이콘(보기/숨기기, 버튼 32 · 오른쪽 끝에서 8) 붙은 비밀번호 칸, TextInput props 그대로 받음 (type · suffix 빼고)
@@ -258,7 +258,7 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 
 ## 관람평 · 나의 감상 수정 (/collection/[cardId]/review · /memo, 디자이너 시안 2026-12-20)
 
-- 들어오는 곳: 카드 상세 ⋮ 메뉴 [관람평 수정] · [메모 수정]. 마이의 나의 감상 · 관람 리뷰 목록이 생기면 거기서도 같은 화면으로
+- 들어오는 곳: 카드 상세 ⋮ 메뉴 [관람평 수정] · [메모 수정]. 마이의 나의 기록 목록이 생기면 거기서도 같은 화면으로
 - (sub) 테마 화면 (카드 상세는 (detail)이지만 글 쓰는 화면이라 프로필 편집 · 문의하기 쪽), 없는 카드 · 남의 카드 · 휴지통 카드 · 비로그인은 404
 - 공통 틀 _components/EditScreen: 작은 카드 60×84(등급 테두리 그대로) · 제목 body2 medium · 관람일 caption1, 헤더 아래 32, 글 상자 EditTextField(높이 200, 글자 body2 medium, 쓰는 중 흰 테두리), [저장하기]
 - 관람평 수정: 별점(components/star-rating/StarRating 32, 인증 별점 화면과 같이 씀) + 관람 리뷰 (필수)
@@ -399,7 +399,7 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 ## 테마 화면 ((main)/(themed) · (sub))
 
 - 하단 바 있음 (main)/(themed): 마이 /my
-- 하단 바 없음 (sub): 검색 /search, 영화 상세 /movies/[TMDB id], 프로필 편집 /my/edit, 알림 /notifications, 나의 감상 /my/comments, 관람 리뷰 /my/reviews, 설정 /settings와 하위 페이지, 카드 등급 안내 /collection/tiers (컬렉션 하위라 데스크톱 TopNav는 컬렉션이 현재 탭)
+- 하단 바 없음 (sub): 검색 /search, 영화 상세 /movies/[TMDB id], 프로필 편집 /my/edit, 알림 /notifications, 나의 기록 /my/records, 설정 /settings와 하위 페이지, 카드 등급 안내 /collection/tiers (컬렉션 하위라 데스크톱 TopNav는 컬렉션이 현재 탭)
 - (main)/(themed) · (sub) layout 모두 components/themed-screen/ThemedScreen: data-theme(지금은 dark) + 글자색 text-label-normal
 - globals.css [data-theme="dark"]가 시맨틱 토큰(label · background · fill · line · interaction)을 어두운 값(hex 직접)으로 덮어씀 -> 이 화면들은 시맨틱 토큰만 쓰기 (bg-common-0 같은 아토믹 X)
   - 페이지 배경 background-alternative(#161514 = secondary-100), 카드 · 메뉴 상자 background-elevated-normal + border line-alternative, 목록 호버 fill-normal
@@ -408,23 +408,26 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
   - 화이트 모드 넣을 때: [data-theme="light"]는 @theme 기본값 그대로 쓰면 됨, 아이콘(흰색)은 테마별로 나눠야 함
 - 반응형 (시안 없이 만든 것, 2026-11-23): 가운데 한 열, 모바일 최대 430 / 태블릿(md) 560 / 데스크톱(xl) 640
   - (sub) layout은 데스크톱에 TopNav (하단 바 대신), 좌우 여백 20 · 아래 여백 40(xl 80)
-  - md부터 글자 · 간격만 키움: 마이 사진 72->88 · 닉네임 heading2 · 숫자 heading2, 메뉴 · 설정 줄 높이 56->64 · body1, 프로필 편집 사진 96->120, 알림 탭 높이 48->56
+  - md부터 글자 · 간격만 키움: 마이 사진 72->88 · 닉네임 heading2 · 숫자 heading2, 마이 메뉴 줄 높이 56->64 · 설정 줄 48->56 · body1, 프로필 편집 사진 96->120, 알림 탭 높이 48->56
   - 메뉴 · 설정 줄은 호버하면 bg-fill-alternative (상자 overflow-hidden)
 - 헤더는 components/page-header/PageHeader (데스크톱은 고정 안 함 · 제목 왼쪽 heading1, 뒤로가기는 하위 화면만 — 마이는 hideBackOnDesktop, 마이 종은 TopNav와 겹쳐서 xl:hidden): 페이지 배경색 sticky, back={{ href }}(그 경로로) 또는 back={{ fallback }}(이전 화면, 없으면 fallback으로 replace), right에 아이콘 · 버튼
 - 빈 화면 문구는 components/empty-state/EmptyState
 - 아이콘(흰색): 뒤로가기 back.svg, 종은 components/notification-bell/NotificationBell (bell.svg / 안 읽음 있으면 bell-ring-white.svg, 홈 · 마이 · TopNav 공통, 값은 lib/notifications getHasUnreadNotifications), 톱니 setting-white.svg, 메뉴 > chevron-right.svg
   - 어두운 버전(setting-black.svg · bell-dark.svg · chevron-left-black.svg)은 화이트 모드 · 흰 시트용으로 남겨둠
 
-## 마이 (/my)
+## 마이 (/my, 2026-12-21 시안 수치로 맞춤)
 
 - 헤더: < (홈으로) · 마이 · 종(/notifications, 안 읽은 알림 있으면 빨간 점) · 톱니(/settings)
 - 프로필: 사진 · 닉네임 · 회색 연필(/my/edit)
 - 보유 카드 · 나의 감상 개수는 cards 테이블 (getMyCardCounts, 나의 감상 = 카드 메모가 있는 카드)
-- 메뉴: 나의 감상(/my/comments), 관람 리뷰(/my/reviews) -> 지금은 "준비 중이에요"
+- 메뉴는 "나의 기록 (감상과 관람 리뷰)" 한 줄 -> /my/records, 지금은 "준비 중이에요" (안쪽 시안 대기).
+- 사진 60 (md 72) · 닉네임까지 20 · 상자 사이 24, 상자는 설정과 같은 모양 (둥글기 8 · common-0/10 · line-normal, 줄 48 · md 56)
+- 시안은 메뉴 상자 아래 테두리가 빠져 있어서 네 면 다 그림
 - 버전: constants/app.ts APP_VERSION
 
-## 프로필 편집 (/my/edit)
+## 프로필 편집 (/my/edit, 2026-12-21 시안 수치로 맞춤)
 
+- 사진 100 (md 120) · 닉네임까지 20 · 라벨과 입력창 사이 10. 시안의 흰 입력창 · 검은 라벨은 어두운 배경이랑 안 맞아서 다른 입력창처럼 어둡게
 - [저장]은 헤더 버튼 (form 속성으로 폼 제출), 바뀐 게 있고 닉네임 규칙에 맞을 때만 파란색(status-info), 아니면 interaction-inactive
 - 저장하면 updateProfile 액션 -> /my로 redirect(replace)
 - 닉네임: 가입과 같은 규칙(nicknameField, 한글 · 영문 · 숫자 2~20자, 띄어쓰기 X), onBlur 검사 + 입력하면 에러 지움, 중복이면 "이미 사용 중인 닉네임이에요."
@@ -432,22 +435,32 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - 고른 사진은 미리보기만, [저장] 때 업로드 (크롭 없음, 가운데 정사각형으로 자름)
 - 카카오 프로필 사진은 안 씀
 
-## 알림 (/notifications)
+## 알림 (/notifications, 2026-12-21 시안 수치로 맞춤)
 
-- 탭: 알림 / 공지사항, ?tab=notice 주소로 (탭 이동은 replace), 탭 줄은 헤더 아래 sticky(top-14, 데스크톱은 TopNav 아래 top-18)
+- 탭: 알림 / 공지사항, ?tab=notice 주소로 (탭 이동은 replace), 탭 줄은 높이 48 (md 56, 아래 선 포함), 안 고른 탭은 neutral-50 (시안 neutral-70은 안 보여서 밝게), 헤더 아래 sticky(top-12, 데스크톱은 TopNav 아래 top-18)
 - 알림 탭: 검수 대상 티켓 확인 완료 · 확인 실패만 (카드 발급 알림은 안 보냄), 아이콘 bell-red.svg
 - 공지 탭: info(점검 · 업데이트 · 장애, 모두) · promotion(이벤트 · 혜택, profiles.marketing_agreed인 사람만), 아이콘 megaphone.svg
-- 한 줄: 아이콘 16 · 종류(caption1 alternative) · 내용(body1) · 시각(caption1 semibold, lib/relative-time: 방금 전 · N분 · N시간 · N일 전, 30일 넘으면 날짜), 호버하면 bg-fill-normal (화면 끝까지)
+- 한 줄: 아이콘 16(자리 24) · 종류(caption1 neutral-15) · 내용(label1 medium) · 시각(caption2 semibold, lib/relative-time: 방금 전 · N분 · N시간 · N일 전, 30일 넘으면 날짜), 호버하면 bg-fill-normal (화면 끝까지)
 - 둘 다 없으면 탭 없이 "도착한 알림이 없어요", 한 탭만 비면 "도착한 알림이 없어요" / "등록된 공지사항이 없어요"
 - 알림 탭은 notifications 테이블 실데이터 (2026-12-15, lib/notifications.ts): 최근 50개, 문구는 DB에 저장된 body 그대로
   - 누르면: 확인 완료 -> 별점부터 이어 쓰기 (홈 "확인 중인 티켓"과 같음), 이미 카드를 받았으면 카드 상세, 확인 실패 -> /verify. 받은 카드를 지웠거나 티켓 정보가 파기됐으면 안 눌림
-  - 알림 탭을 열면 화면에 보인 것까지 읽음 처리 + router.refresh()로 종 빨간 점 끔 (_components/MarkNotificationsRead). 안 읽은 줄 표시는 시안이 없어서 없음
+  - 알림 탭을 열면 화면에 보인 것까지 읽음 처리 + router.refresh()로 종 빨간 점 끔 (_components/MarkNotificationsRead). 안 읽은 줄은 바탕 neutral-10/6, 읽음 처리 뒤에도 목록을 보는 동안은 남김 (_components/NotificationRow). 좌우 여백은 시안 24 대신 앱 공통 20
   - 비로그인(proxy 임시 공개 중)은 목데이터 2개 (proxy.ts 임시 공개 정리할 때 같이 삭제)
 - 공지 탭은 아직 빈 목록: 저장할 테이블을 정하면 연결 (마케팅 동의 필터는 lib/notifications.ts getVisibleNotices)
 - 종 빨간 점(getHasUnreadNotifications)을 레이아웃 TopNav에서 조회해서 (main) · (sub) 화면은 전부 요청 때마다 그림 (정적 페이지 아님)
 
 ## 설정 (/settings)
 
+- 설정 묶음 공통 (2026-12-21 시안 수치로 맞춤: 설정 · 연결된 계정 · 서비스 알림 · 문의하기 · 휴지통 · 탈퇴)
+  - 첫 섹션 제목은 헤더 아래 30(pt-7.5)으로 통일 (시안은 설정만 20), 제목 neutral-15 · 왼쪽 10 들여쓰기(px-2.5), 제목 위아래 20 (md 섹션 사이 32). 탈퇴 화면만 들여쓰기 없음 · 제목 아래 10
+  - 상자: 둥글기 8 · bg-common-0/10 · border line-normal. 설정 · 탈퇴의 줄은 테두리를 줄마다 그려서 48에 포함 (md 56)
+  - 상자 아래 안내 글: 간격 10 · caption1 neutral-40 · px-0.5 (시안 문의하기는 20이라 통일)
+  - 칩(문의 유형 · 탈퇴 이유)은 components/chip/chipVariants 하나로: 높이 36 · 좌우 10 (md 40 · 20), 시안은 두 화면이 달랐음
+  - 입력 글자는 14px(label2 medium, md 16). layout.tsx의 maximumScale: 1 덕분에 iOS가 확대하지 않음 (시뮬레이터에서 확인)
+  - 아래 고정 버튼: 화면 아래에서 44 (pb-[max(2.75rem,safe-area)], 카드 상세 · 티켓 인증과 같음)
+    - 문의하기 · 탈퇴는 components/fixed-cta/FixedCta: 키보드가 열린 채 끝까지 내리면 버튼이 키보드 위 10에 옴. 올리지는 않음 (입력칸을 덮어서)
+      - iOS 사파리는 키보드가 열리면 문서 끝보다 100쯤 더 내려가서 손을 떼면 문서 끝으로 되돌림. window.innerHeight는 키보드랑 같이 줄어서 clientHeight로 계산 (iOS 27 시뮬레이터에서 확인)
+  - 밑줄 글자(로그아웃 · 탈퇴하기)는 보통 굵기로 통일, 확인 창 설명은 body3
 - (sub) 안이라 하단 바 없음
 - 메뉴는 settings/_constants.ts SETTINGS_SECTIONS (계정 · 알림 · 기록 관리 · 도움말)
 - 프로필 편집 -> /my/edit, 개인정보 처리방침 -> 공개 페이지 /privacy, 나머지는 /settings/... (카드 내보내기만 "준비 중이에요")
@@ -496,7 +509,7 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 ## 연결된 계정 (/settings/connected-accounts)
 
 - 계정은 보기만 (다른 소셜 계정 연결 · 해제는 아직 없음, 하려면 Supabase 수동 계정 연결 설정 + 버튼 시안 필요)
-- supabase.auth.getUser()의 identities를 카드로: 카카오 · 구글 · 이메일 이름 + "로그인 계정" 배지, 아래 "로그인에 쓰는 계정은 해제할 수 없어요."
+- supabase.auth.getUser()의 identities를 카드로: 카카오 · 구글 · 이메일 이름 + "로그인 계정" 배지(neutral-70), 아래 "로그인에 쓰는 계정은 해제할 수 없어요."
 - 섹션 제목: 소셜 계정만이면 "소셜 로그인"(시안), 이메일 가입이면 "로그인 방식"
 - 둘째 줄: 이메일 앞 3글자 + ***(3글자 이하면 첫 글자만, 도메인 그대로, lib/mask-email.ts), 카카오 이메일 미동의면 카카오 닉네임, 둘 다 없으면 줄 숨김
 - 비로그인(proxy 임시 공개 중)은 카카오 목데이터 한 장 (proxy.ts 임시 공개 정리할 때 같이 삭제)
@@ -505,7 +518,7 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 
 ## 서비스 알림 (/settings/notifications)
 
-- 섹션 영화(개봉 알림 · 랭킹 소식) / 활동(리뷰 반응) / 혜택(이벤트·혜택 알림), 줄마다 제목 · 설명 + 스위치(_components/SettingSwitch, role="switch", 켜짐 primary-40 · 꺼짐 neutral-50)
+- 섹션 영화(개봉 알림 · 랭킹 소식) / 활동(리뷰 반응) / 혜택(이벤트·혜택 알림), 줄마다 제목 · 설명 + 스위치(_components/SettingSwitch, role="switch", 44×26, 켜짐 primary-40 · 꺼짐 neutral-40)
 - 개봉 · 랭킹 · 리뷰 반응: profiles notify_release · notify_ranking · notify_review_like (기본 켜짐). 아직 보내는 기능은 없어서 값만 저장, 보낼 때 이 값을 봄
 - 리뷰 반응 설명은 시안 "좋아요나 댓글" 대신 "공감" (댓글 기능 없음, 2026-12-12 결정)
 - 이벤트·혜택 = marketing_agreed (가입 때 받은 광고성 정보 수신 동의와 같은 값, record_signup_agreements로 바꿈). 바꾸면 "YYYY.MM.DD 광고성 정보 수신에 동의했어요 / 철회했어요" 토스트 (처리 결과 통지)
@@ -529,11 +542,11 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 
 - 카드 상세에서 삭제한 카드 (cards.deleted_at), 30일 보관 뒤 매일 랭킹 cron이 완전 삭제. 먼저 지운 것부터 (완전 삭제가 가까운 순)
 - 휴지통 카드는 컬렉션 · 홈 · 마이 장수 · 랭킹(다음 집계부터)에서 바로 빠짐, 이미지 저장 · 공유도 안 됨. 관람평은 그대로 공개 (product.md), 티켓 지문도 남아 재인증 불가
-- 줄: 포스터 52(md 60) · 제목 · "YYYY.MM.DD 삭제" · "N일 후 완전 삭제"(7일 이하 빨강 status-danger, 0이면 "오늘 완전 삭제"). 보통 모드는 오른쪽 [복구], 카드를 눌러도 동작 없음
-- 헤더 오른쪽 [선택] -> 선택 모드: [취소], 안내 줄 오른쪽 [전체 선택]/[선택 해제], 줄 전체가 체크박스(label + sr-only checkbox), 고르면 primary-40 테두리 · 어두운 빨강 배경 · 빨간 동그라미 체크
-- 선택 모드 아래 고정 [복구](어두운 회색) [영구 삭제](고르면 빨강), 아무것도 안 고르면 둘 다 잠김. 폭은 가운데 한 열 폭 (390 / md 560 / xl 640)
+- 줄: 높이 96 · 간격 16, 포스터 48×70 투명도 60%(md 60×84) · 제목 · "YYYY.MM.DD 삭제" · "N일 후 완전 삭제"(7일 이하 빨강 red-40, 0이면 "오늘 완전 삭제"). 보통 모드는 오른쪽 [복구], 카드를 눌러도 동작 없음
+- 헤더 오른쪽 [선택] -> 선택 모드: [취소], 안내 줄 오른쪽 [전체 선택]/[선택 해제], 줄 전체가 체크박스(label + sr-only checkbox), 고르면 primary-40 테두리 · bg-primary-40/12 · 빨간 동그라미 체크
+- 선택 모드 아래 고정 [복구](어두운 회색) [영구 삭제](고르면 빨강), 아무것도 안 고르면 둘 다 잠김 (시안은 골라도 [복구]가 회색이라, 고르면 글자를 밝게). 안내 줄 높이는 고정 (선택 모드에서 카드가 안 밀리게). 폭은 가운데 한 열 폭 (390 / md 560 / xl 640)
 - 영구 삭제는 Dialog "카드를 삭제할까요?(여러 장이면 카드 N장을…) / 삭제한 카드는 복구할 수 없어요." [취소] [영구 삭제]
-- 끝나면 "카드 N장을 복구했어요 / 영구 삭제했어요" 토스트 + 선택 모드 닫힘, 다 비면 빈 화면 "휴지통이 비어있어요. / 삭제한 카드는 30일 동안 여기에 보관돼요" (헤더 [선택] 숨김)
+- 끝나면 "카드 N장을 복구했어요 / 영구 삭제했어요" 토스트 + 선택 모드 닫힘, 다 비면 빈 화면 "휴지통이 비어있어요. / 삭제한 카드는 30일 동안 여기에 보관돼요." (헤더 [선택] 숨김)
 - 시안 없이 정한 것: 선택된 동그라미의 흰 체크는 check.svg를 흰색으로 바꿔 씀 (흰 체크 아이콘 받으면 교체), 전부 고르면 [선택 해제]
 - 비로그인(proxy 임시 공개 중)은 목데이터 3장 (proxy.ts 임시 공개 정리할 때 같이 삭제)
 
