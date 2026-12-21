@@ -13,7 +13,7 @@ export type MonthlyCollection = {
   monthCount: number;
   /** 올해 누적 카드 수 */
   yearCount: number;
-  /** 지난 달에 받은 카드 수 (지난 달보다 +N 계산용) */
+  /** 지난달에 받은 카드 수 (지난달보다 +N 계산용) */
   lastMonthCount: number;
   /** 이번 달에 받은 카드, 최근 받은순 */
   cards: StackCard[];

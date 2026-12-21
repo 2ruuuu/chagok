@@ -8,15 +8,16 @@ import TicketInfo from "@/components/ticket-info/TicketInfo";
 import { cn } from "@/lib/cn";
 
 /** 양옆 카드가 가장 멀어졌을 때의 크기 · 어둡기 · 아래 글자 투명도 */
-const SIDE_SCALE = 0.88;
-/** 카드 위 검은 막의 최대 불투명도 (0.4 = 밝기 60%) */
-const SIDE_DIM = 0.4;
+const SIDE_SCALE = 260 / 280;
+/** 카드 위 어두운 막(배경색)의 최대 불투명도 (시안 60%) */
+const SIDE_DIM = 0.6;
 const SIDE_INFO_OPACITY = 0.5;
 
 /** 스크롤해도 바뀌지 않는 카드 위치 · 크기. 마운트할 때와 크기가 바뀔 때만 잰다 */
 type ItemLayout = {
-  item: HTMLElement;
-  /** 카드 위 검은 막 */
+  /** 크기가 줄어드는 안쪽 상자 (바깥 칸은 스크롤이 멈출 자리라 크기를 안 바꿈) */
+  scaled: HTMLElement;
+  /** 카드 위 어두운 막 */
   dim: HTMLElement | null;
   /** 카드 아래 제목 · 정보 */
   info: HTMLElement | null;
@@ -39,8 +40,7 @@ interface TicketCarouselProps {
  * 가운데에 가장 가까운 카드에 포커스, 멀어질수록 작고 어둡게.
  * 스크롤은 브라우저 기본(scroll-snap)에 맡기고, 스크롤 위치에 따라
  * 각 카드의 크기 · 어둡기를 손가락을 따라 실시간으로 바꾼다 (리렌더 없이 style 직접 변경).
- * 성능: 어둡게는 brightness 대신 검은 막의 opacity만 스크롤 따라 바꿈 (매 프레임 다시 그리지 않음).
- * 흐림은 스크롤 따라 바꾸지 않고, 가운데가 아닌 카드에 고정 blur를 걸어 가운데가 바뀔 때만 전환.
+ * 성능: 어둡게는 brightness 대신 어두운 막의 opacity만 스크롤 따라 바꿈 (매 프레임 다시 그리지 않음).
  * 카드 위치 · 크기는 미리 재두고, 스크롤 중에는 스크롤 위치만 읽은 뒤 스타일을 한꺼번에 씀 (강제 레이아웃 계산 방지)
  */
 const TicketCarousel = ({ tickets }: TicketCarouselProps) => {
@@ -60,14 +60,15 @@ const TicketCarousel = ({ tickets }: TicketCarouselProps) => {
 
     layoutsRef.current = Array.from(scroller.children, (child) => {
       const item = child as HTMLElement;
-      const card = item.firstElementChild as HTMLElement | null;
+      const scaled = item.firstElementChild as HTMLElement;
+      const card = scaled.firstElementChild as HTMLElement | null;
       return {
-        item,
+        scaled,
         dim: item.querySelector<HTMLElement>("[data-carousel-dim]"),
         info: item.querySelector<HTMLElement>("[data-carousel-info]"),
         center: item.offsetLeft + item.offsetWidth / 2,
         width: item.offsetWidth,
-        originY: (card ?? item).offsetHeight / 2,
+        originY: (card ?? scaled).offsetHeight / 2,
       };
     });
   };
@@ -95,10 +96,10 @@ const TicketCarousel = ({ tickets }: TicketCarouselProps) => {
     // 3) 쓰기: 한꺼번에 (사이에 레이아웃 값을 읽지 않음)
     for (const [index, layout] of layouts.entries()) {
       const d = distances[index];
-      layout.item.style.scale = String(1 - d * (1 - SIDE_SCALE));
+      layout.scaled.style.scale = String(1 - d * (1 - SIDE_SCALE));
       // 작아질 때 가운데 카드 쪽 모서리를 기준으로 줄어들게 → 보이는 간격이 gap 그대로 유지
       const originX = layout.center < center ? "right" : "left";
-      layout.item.style.transformOrigin = `${originX} ${layout.originY}px`;
+      layout.scaled.style.transformOrigin = `${originX} ${layout.originY}px`;
       if (layout.dim) layout.dim.style.opacity = String(d * SIDE_DIM);
       if (layout.info) {
         layout.info.style.opacity = String(1 - d * (1 - SIDE_INFO_OPACITY));
@@ -131,7 +132,8 @@ const TicketCarousel = ({ tickets }: TicketCarouselProps) => {
     remeasure();
 
     const observer = new ResizeObserver(remeasure);
-    observer.observe(scroller);
+    // border-box: 좌우 여백이 화면 폭에 맞춰 늘어나서 안쪽(content-box) 폭은 늘 카드 폭 그대로라 크기 변화를 못 알아챔
+    observer.observe(scroller, { box: "border-box" });
     for (const child of Array.from(scroller.children)) observer.observe(child);
     return () => observer.disconnect();
   }, []);
@@ -162,7 +164,7 @@ const TicketCarousel = ({ tickets }: TicketCarouselProps) => {
         className={cn(
           "relative flex snap-x snap-mandatory gap-4 overflow-x-auto py-7.5",
           // 첫·마지막 카드도 가운데에 올 수 있도록 좌우 여백 = (화면 - 카드 너비) / 2
-          "px-[calc(50%-9.375rem)] md:px-[calc(50%-11.25rem)]",
+          "px-[calc(50%-8.75rem)] md:px-[calc(50%-11.25rem)]",
           "scrollbar-none [&::-webkit-scrollbar]:hidden",
           // 데스크톱(xl): 양 끝을 흐리게 (상자 끝에서 카드가 툭 잘려 보이지 않게).
           // 스크롤 영역에만 걸어서 양 끝 화살표는 흐려지지 않음
@@ -175,44 +177,51 @@ const TicketCarousel = ({ tickets }: TicketCarouselProps) => {
             <div
               key={ticket.certificateId}
               aria-current={isActive || undefined}
-              className={cn(
-                "relative flex shrink-0 snap-center flex-col items-center gap-5 will-change-[scale]",
-                // 옆 카드 흐림: 가운데에는 filter를 아예 두지 않음 (3D 뒤집기가 평면으로 눌리는 것 방지)
-                "transition-[filter] duration-300 ease-out motion-reduce:transition-none",
-                !isActive && "blur-[3px]",
-              )}
+              // 줄어드는 효과를 이 칸에 걸면 브라우저가 줄어든 크기 기준으로 멈출 자리를 정해서 중앙에서 비켜남
+              className="shrink-0 snap-center"
             >
-              <div className="relative">
-                <TicketCard
-                  ticket={ticket}
-                  flipped={flippedIndex === index}
-                  active={isActive}
-                  onFlippedChange={(next) =>
-                    setFlippedIndex(next ? index : null)
-                  }
-                />
-                {/* 양옆 카드 어둡게 (opacity는 스크롤 위치에 따라 JS로) */}
-                <span
-                  data-carousel-dim
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 rounded-[20px] bg-common-100 opacity-0"
-                />
-              </div>
+              <div className="relative flex flex-col items-center gap-5 will-change-[scale]">
+                <div className="relative">
+                  <TicketCard
+                    ticket={ticket}
+                    flipped={flippedIndex === index}
+                    active={isActive}
+                    compact
+                    onFlippedChange={(next) =>
+                      setFlippedIndex(next ? index : null)
+                    }
+                  />
+                  {/* 양옆 카드 어둡게 (opacity는 스크롤 위치에 따라 JS로) */}
+                  <span
+                    data-carousel-dim
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 rounded-2xl bg-secondary-100 opacity-0 md:rounded-[20px]"
+                  />
+                </div>
 
-              <div data-carousel-info>
-                <TicketInfo ticket={ticket} />
-              </div>
+                <div data-carousel-info>
+                  {/* 데스크톱은 양 끝이 흐려져 옆 카드 글자가 잘려 보여서 가운데 것만 */}
+                  <div
+                    className={cn(
+                      "transition-opacity duration-300 motion-reduce:transition-none",
+                      !isActive && "xl:opacity-0",
+                    )}
+                  >
+                    <TicketInfo ticket={ticket} />
+                  </div>
+                </div>
 
-              {/* 옆 카드는 뒤집히지 않고, 누르면 가운데로 이동 */}
-              {!isActive && (
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  aria-label={`${ticket.title} 카드로 이동`}
-                  onClick={() => scrollToIndex(index)}
-                  className="absolute inset-0 cursor-pointer"
-                />
-              )}
+                {/* 옆 카드는 뒤집히지 않고, 누르면 가운데로 이동 */}
+                {!isActive && (
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    aria-label={`${ticket.title} 카드로 이동`}
+                    onClick={() => scrollToIndex(index)}
+                    className="absolute inset-0 cursor-pointer"
+                  />
+                )}
+              </div>
             </div>
           );
         })}

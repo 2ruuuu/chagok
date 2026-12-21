@@ -64,7 +64,7 @@ interface TicketCardProps {
   flippable?: boolean;
   /** true면 화면에 나올 때 카드가 한 바퀴 기울며 홀로그램이 반짝임, 한 번만 (발급 완료 화면) */
   intro?: boolean;
-  /** 모바일에서 280×392 (카드 상세). 기본은 300×420, md부터는 둘 다 360 */
+  /** 모바일에서 280×392 (카드 상세 · 홈 캐러셀). 기본은 300×420, md부터는 둘 다 360 */
   compact?: boolean;
 }
 

@@ -7,8 +7,8 @@ import SectionHeader from "./SectionHeader";
 
 const TITLE_ID = "upcoming-movies-title";
 
-/** 남은 날이 이보다 적으면 급한 뱃지(primary-40), 이상이면 기본 뱃지(neutral-70) */
-const URGENT_DAYS = 10;
+/** 남은 날이 이 안이면 급한 뱃지(primary-40), 넘으면 기본 뱃지(neutral-70). /movies/upcoming과 같은 기준 */
+const URGENT_DAYS = 7;
 
 interface UpcomingMoviesProps {
   movies: UpcomingMovie[];
@@ -45,8 +45,8 @@ const UpcomingMovies = ({ movies }: UpcomingMoviesProps) => {
               />
               <span
                 className={cn(
-                  "absolute top-1 left-1 rounded-xs px-1 py-0.5 text-caption2 font-semibold text-static-white xl:top-2 xl:left-2 xl:px-1.5 xl:text-caption1",
-                  movie.daysLeft < URGENT_DAYS
+                  "absolute top-1 left-1 rounded-xs px-1 py-0.5 text-caption2 text-static-white xl:top-2 xl:left-2 xl:px-1.5 xl:text-caption1 xl:font-semibold",
+                  movie.daysLeft <= URGENT_DAYS
                     ? "bg-primary-40"
                     : "bg-neutral-70",
                 )}
