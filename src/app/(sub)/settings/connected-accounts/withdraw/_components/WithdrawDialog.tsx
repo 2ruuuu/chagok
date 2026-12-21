@@ -62,7 +62,7 @@ const WithdrawDialog = ({
         <h2 id={TITLE_ID} className="text-body2">
           정말 탈퇴할까요?
         </h2>
-        <p id={DESC_ID} className="text-body2 text-neutral-30">
+        <p id={DESC_ID} className="text-body3 text-neutral-30">
           {cardCount > 0
             ? `모은 카드 ${cardCount}장과 모든 기록이 삭제되고,`
             : "모든 기록이 삭제되고,"}

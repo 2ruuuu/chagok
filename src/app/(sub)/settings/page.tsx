@@ -23,23 +23,27 @@ const SettingsPage = async ({ searchParams }: PageProps<"/settings">) => {
       <PageHeader title="설정" back={{ fallback: "/my" }} />
       <SettingsToast message={sentMessage} />
 
-      <div className="flex flex-col gap-6 pt-6 md:gap-8">
+      <div className="flex flex-col gap-5 pt-7.5 md:gap-8">
         {SETTINGS_SECTIONS.map((section) => {
           const titleId = `settings-${section.title}`;
           return (
             <section key={section.title} aria-labelledby={titleId}>
               <h2
                 id={titleId}
-                className="text-body1 font-semibold md:text-heading3"
+                className="px-2.5 text-body1 font-semibold text-neutral-15 md:text-heading3"
               >
                 {section.title}
               </h2>
-              <ul className="mt-3 divide-y divide-line-alternative overflow-hidden rounded-xl border border-line-alternative bg-background-elevated-normal">
+              <ul className="mt-5">
                 {section.items.map((item) => (
-                  <li key={item.href}>
+                  <li
+                    key={item.href}
+                    // 테두리를 줄마다 그려서 줄 높이(48)에 포함 (시안)
+                    className="h-12 overflow-hidden border-x border-t border-line-normal bg-common-0/10 first:rounded-t-lg last:rounded-b-lg last:border-b md:h-14"
+                  >
                     <Link
                       href={item.href}
-                      className="flex h-14 items-center justify-between px-4 text-body2 font-medium outline-none transition-colors hover:bg-fill-alternative focus-visible:outline-2 focus-visible:outline-primary-40 md:h-16 md:px-5 md:text-body1"
+                      className="flex h-full items-center justify-between px-3.75 text-body2 font-medium outline-none transition-colors hover:bg-fill-alternative focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-40 md:px-5 md:text-body1"
                     >
                       {item.label}
                       <Image

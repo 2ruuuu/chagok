@@ -27,15 +27,15 @@ const SettingSwitch = ({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        "relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition-colors duration-200 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-40 disabled:cursor-default motion-reduce:transition-none",
-        checked ? "bg-primary-40" : "bg-neutral-50",
+        "relative h-6.5 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-40 disabled:cursor-default motion-reduce:transition-none",
+        checked ? "bg-primary-40" : "bg-neutral-40",
       )}
     >
       <span
         aria-hidden
         className={cn(
-          "absolute top-1 left-1 size-5 rounded-full bg-common-0 transition-transform duration-200 motion-reduce:transition-none",
-          checked && "translate-x-5",
+          "absolute top-0.75 left-0.75 size-5 rounded-full bg-common-0 transition-transform duration-200 motion-reduce:transition-none",
+          checked && "translate-x-4.5",
         )}
       />
     </button>

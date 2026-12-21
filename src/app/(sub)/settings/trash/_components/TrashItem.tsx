@@ -34,30 +34,26 @@ const TrashItem = ({
       {/* 옆 제목 글자가 영화 이름을 알려줘서 포스터는 꾸밈용 */}
       <MoviePosterImage
         poster={card.poster}
-        sizes="(min-width: 768px) 60px, 52px"
-        className="aspect-5/7 w-13 shrink-0 rounded-md md:w-15"
+        sizes="(min-width: 768px) 60px, 48px"
+        className="h-17.5 w-12 shrink-0 rounded-sm opacity-60 md:h-21 md:w-15"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1 text-left">
-        <p className="truncate text-body1 font-semibold text-label-normal">
+        <p className="truncate text-label2 md:text-label1 text-label-normal">
           {card.title}
         </p>
-        <div className="flex flex-col">
-          <p className="text-body2 text-label-alternative">
-            {card.deletedOn} 삭제
-          </p>
-          <p
-            className={cn(
-              "text-label2 font-medium",
-              card.daysLeft <= URGENT_DAYS
-                ? "text-status-danger"
-                : "text-label-normal",
-            )}
-          >
-            {card.daysLeft === 0
-              ? "오늘 완전 삭제"
-              : `${card.daysLeft}일 후 완전 삭제`}
-          </p>
-        </div>
+        <p className="text-body3 text-neutral-30 md:text-body2">
+          {card.deletedOn} 삭제
+        </p>
+        <p
+          className={cn(
+            "text-label3 font-medium md:text-label2",
+            card.daysLeft <= URGENT_DAYS ? "text-red-40" : "text-neutral-20",
+          )}
+        >
+          {card.daysLeft === 0
+            ? "오늘 완전 삭제"
+            : `${card.daysLeft}일 후 완전 삭제`}
+        </p>
       </div>
     </>
   );
@@ -67,10 +63,10 @@ const TrashItem = ({
       // 줄 전체가 체크박스 라벨 (진짜 checkbox는 화면에서만 숨김)
       <label
         className={cn(
-          "relative flex w-full cursor-pointer items-center gap-4 rounded-xl border p-3.5 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-40 md:p-4",
+          "relative flex w-full cursor-pointer items-center gap-3.5 rounded-lg border p-3 pr-4 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-40 md:p-4",
           selected
-            ? "border-primary-40 bg-primary-100/40"
-            : "border-line-alternative bg-background-elevated-normal",
+            ? "border-primary-40 bg-primary-40/12"
+            : "border-line-neutral bg-common-0/10",
         )}
       >
         <input
@@ -83,7 +79,7 @@ const TrashItem = ({
           aria-hidden
           className={cn(
             "flex size-6 shrink-0 items-center justify-center rounded-full border-[1.5px]",
-            selected ? "border-primary-40 bg-primary-40" : "border-neutral-50",
+            selected ? "border-primary-50 bg-primary-50" : "border-neutral-50",
           )}
         >
           {/* TODO: 흰 체크 아이콘 받으면 교체 (지금은 회색 check.svg를 흰색으로 바꿔 씀) */}
@@ -101,14 +97,14 @@ const TrashItem = ({
   }
 
   return (
-    <div className="flex items-center gap-4 rounded-xl border border-line-alternative bg-background-elevated-normal p-3.5 md:p-4">
+    <div className="flex items-center gap-3.5 rounded-lg border border-line-neutral bg-common-0/10 p-3 pr-4 md:p-4">
       {info}
       <button
         type="button"
         onClick={onRestore}
         disabled={restoring}
         aria-label={`${card.title} 복구`}
-        className="h-9 shrink-0 cursor-pointer rounded-lg border border-line-normal bg-fill-strong px-3.5 text-label2 font-semibold text-label-normal outline-none transition-colors hover:bg-fill-normal focus-visible:outline-2 focus-visible:outline-primary-40 disabled:cursor-default disabled:opacity-50"
+        className="h-8 shrink-0 cursor-pointer rounded-md border border-line-normal bg-common-0/8 px-3 text-label2 font-semibold text-label-normal outline-none transition-colors hover:bg-common-0/16 focus-visible:outline-2 focus-visible:outline-primary-40 disabled:cursor-default disabled:opacity-50"
       >
         복구
       </button>

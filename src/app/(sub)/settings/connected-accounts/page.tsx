@@ -75,40 +75,43 @@ const ConnectedAccountsPage = async () => {
     <>
       <PageHeader title="연결된 계정" back={{ fallback: "/settings" }} />
 
-      <section aria-labelledby={TITLE_ID} className="pt-6">
-        <h2 id={TITLE_ID} className="text-body1 font-semibold md:text-heading3">
+      <section aria-labelledby={TITLE_ID} className="pt-7.5">
+        <h2
+          id={TITLE_ID}
+          className="px-2.5 text-body1 font-semibold text-neutral-15 md:text-heading3"
+        >
           {onlySocial ? "소셜 로그인" : "로그인 방식"}
         </h2>
-        <ul className="mt-3 flex flex-col gap-3">
+        <ul className="mt-5 flex flex-col gap-3">
           {accounts.map((account) => (
             <li
               key={account.provider}
-              className="flex flex-col gap-1 rounded-xl border border-line-alternative bg-background-elevated-normal px-4 py-3.5 md:gap-1.5 md:px-5 md:py-4"
+              className="flex flex-col gap-2 rounded-lg border border-line-normal bg-common-0/10 px-3.75 py-2.75 md:px-5 md:py-4"
             >
               <div className="flex items-center justify-between gap-3">
                 <p className="text-body2 font-medium text-label-normal md:text-body1">
                   {account.label}
                 </p>
-                <span className="shrink-0 rounded-xs bg-fill-strong px-1.5 py-0.5 text-caption2 text-label-neutral md:text-caption1">
+                <span className="shrink-0 rounded-sm bg-neutral-70 px-1 py-0.75 text-caption2 text-static-white md:text-caption1">
                   로그인 계정
                 </span>
               </div>
               {account.detail && (
-                <p className="truncate text-body1 text-label-alternative">
+                <p className="truncate text-body1 font-medium text-neutral-30">
                   {account.detail}
                 </p>
               )}
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-caption1 text-label-alternative md:text-label2">
+        <p className="mt-2.5 px-0.5 text-caption1 text-neutral-40 md:text-label2">
           로그인에 쓰는 계정은 해제할 수 없어요.
         </p>
       </section>
 
       <Link
         href="/settings/connected-accounts/withdraw"
-        className="mt-6 self-center rounded-xs px-3 py-2 text-body2 text-neutral-40 underline outline-none focus-visible:outline-2 focus-visible:outline-primary-40 md:text-body1"
+        className="mt-5.5 self-center rounded-xs px-3 py-2 text-body2 text-neutral-40 underline outline-none focus-visible:outline-2 focus-visible:outline-primary-40 md:text-body1"
       >
         탈퇴하기
       </Link>

@@ -4,6 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import Button from "@/components/button/Button";
+import { chipVariants } from "@/components/chip/chipVariants";
+import FixedCta from "@/components/fixed-cta/FixedCta";
 import Toast from "@/components/toast/Toast";
 import { cn } from "@/lib/cn";
 import { sendInquiry } from "../actions";
@@ -83,19 +85,19 @@ const ContactForm = ({ defaultEmail }: ContactFormProps) => {
     <form
       noValidate
       onSubmit={handleSubmit(onSubmit)}
-      className="flex flex-1 flex-col pt-6"
+      className="flex flex-1 flex-col pt-7.5"
     >
       <fieldset>
         <legend
           id={CATEGORY_LABEL_ID}
-          className="text-body1 font-semibold md:text-heading3"
+          className="px-2.5 text-body1 font-semibold text-neutral-15 md:text-heading3"
         >
           문의 유형
         </legend>
         <div
           role="radiogroup"
           aria-labelledby={CATEGORY_LABEL_ID}
-          className="mt-3 flex flex-wrap gap-1.5 md:gap-2"
+          className="mt-5 flex flex-wrap gap-2"
         >
           {INQUIRY_CATEGORIES.map((item) => {
             const selected = item.value === category;
@@ -103,10 +105,8 @@ const ContactForm = ({ defaultEmail }: ContactFormProps) => {
               <label
                 key={item.value}
                 className={cn(
-                  "relative flex h-9 cursor-pointer items-center rounded-full border px-3 text-label2 font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-40 md:h-10 md:px-5 md:text-label1",
-                  selected
-                    ? "border-transparent bg-common-0 text-cool-neutral-90"
-                    : "border-line-neutral bg-background-elevated-normal text-label-neutral hover:bg-fill-strong",
+                  chipVariants({ selected }),
+                  "relative has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-40",
                 )}
               >
                 <input
@@ -126,19 +126,19 @@ const ContactForm = ({ defaultEmail }: ContactFormProps) => {
         </div>
       </fieldset>
 
-      <div className="mt-8 flex flex-col">
+      <div className="mt-5 flex flex-col md:mt-8">
         <label
           htmlFor={BODY_ID}
-          className="text-body1 font-semibold md:text-heading3"
+          className="px-2.5 text-body1 font-semibold text-neutral-15 md:text-heading3"
         >
           문의 내용
         </label>
         <div
           className={cn(
-            "relative mt-3 h-40 rounded-lg border bg-background-elevated-normal md:h-52",
+            "relative mt-5 h-50 rounded-lg border bg-common-0/10 md:h-60",
             errors.body
               ? "border-status-danger"
-              : "border-line-alternative focus-within:border-line-normal",
+              : "border-line-normal focus-within:border-neutral-30",
           )}
         >
           {/* maxLength: 최대 글자 수를 넘으면 입력이 막힘 */}
@@ -149,11 +149,11 @@ const ContactForm = ({ defaultEmail }: ContactFormProps) => {
             aria-invalid={errors.body ? true : undefined}
             aria-describedby={errors.body ? `${BODY_ID}-error` : undefined}
             {...bodyField}
-            className="size-full resize-none rounded-lg bg-transparent px-4 pt-4 pb-9 text-body2 text-label-normal outline-none placeholder:text-label-assistive md:text-body1"
+            className="size-full resize-none rounded-lg bg-transparent px-3.75 pt-3.75 pb-9 text-label2 font-medium text-label-normal outline-none placeholder:text-neutral-50 md:text-body1 md:font-medium"
           />
           <p
             aria-hidden
-            className="pointer-events-none absolute right-4 bottom-3 text-caption2 text-label-alternative"
+            className="pointer-events-none absolute right-3.75 bottom-3.75 text-caption2 text-neutral-20"
           >
             {body.length}/{INQUIRY_MAX_LENGTH}
           </p>
@@ -169,10 +169,10 @@ const ContactForm = ({ defaultEmail }: ContactFormProps) => {
         )}
       </div>
 
-      <div className="mt-8 flex flex-col">
+      <div className="mt-5 flex flex-col md:mt-8">
         <label
           htmlFor={EMAIL_ID}
-          className="text-body1 font-semibold md:text-heading3"
+          className="px-2.5 text-body1 font-semibold text-neutral-15 md:text-heading3"
         >
           답변 받을 이메일
         </label>
@@ -187,12 +187,11 @@ const ContactForm = ({ defaultEmail }: ContactFormProps) => {
             errors.replyEmail ? `${EMAIL_ID}-error` : EMAIL_HELP_ID
           }
           {...emailField}
-          // text-body1(16px): iOS는 16px보다 작은 입력창에 포커스하면 화면을 확대함
           className={cn(
-            "mt-3 h-12 w-full rounded-lg border bg-background-elevated-normal px-4 text-body1 text-label-normal outline-none placeholder:text-label-assistive",
+            "mt-5 h-12 w-full rounded-lg border bg-common-0/10 px-3.75 text-label2 font-medium text-label-normal outline-none md:text-body1 md:font-medium placeholder:text-neutral-50",
             errors.replyEmail
               ? "border-status-danger"
-              : "border-line-alternative focus:border-line-normal",
+              : "border-line-normal focus:border-neutral-30",
           )}
         />
         {errors.replyEmail ? (
@@ -206,7 +205,7 @@ const ContactForm = ({ defaultEmail }: ContactFormProps) => {
         ) : (
           <p
             id={EMAIL_HELP_ID}
-            className="mt-2 text-caption1 text-label-alternative md:text-label2"
+            className="mt-2.5 px-0.5 text-caption1 text-neutral-40 md:text-label2"
           >
             답변은 영업일 기준 2~3일 안에 이메일로 보내드려요.
           </p>
@@ -215,17 +214,14 @@ const ContactForm = ({ defaultEmail }: ContactFormProps) => {
 
       {/* 아래 고정 버튼에 마지막 칸이 가리지 않게 버튼 높이만큼 비움 */}
       <div aria-hidden className="h-24 shrink-0" />
-      <div className="fixed inset-x-0 bottom-0 z-40 bg-linear-to-t from-background-alternative via-background-alternative/90 to-background-alternative/0 px-5 pt-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-        {/* 폭은 (sub) 가운데 한 열 내용 폭과 같게: 모바일 390 · 태블릿 560 · 데스크톱 640 */}
-        <div className="mx-auto max-w-97.5 md:max-w-140 xl:max-w-160">
-          <Button
-            variant={canSubmit ? "primary" : "disable"}
-            disabled={!canSubmit}
-          >
-            보내기
-          </Button>
-        </div>
-      </div>
+      <FixedCta>
+        <Button
+          variant={canSubmit ? "primary" : "disable"}
+          disabled={!canSubmit}
+        >
+          보내기
+        </Button>
+      </FixedCta>
 
       <Toast
         message={toastMessage}

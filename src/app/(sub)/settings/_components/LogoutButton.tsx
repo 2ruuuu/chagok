@@ -59,7 +59,7 @@ const LogoutButton = () => {
           <h2 id={TITLE_ID} className="text-body2">
             로그아웃할까요?
           </h2>
-          <p id={DESC_ID} className="text-body2 text-neutral-30">
+          <p id={DESC_ID} className="text-body3 text-neutral-30">
             다시 로그인하면 모은 카드와 기록을
             <br />
             그대로 볼 수 있어요.

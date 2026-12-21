@@ -17,11 +17,11 @@ export const metadata: Metadata = {
 const WithdrawnPage = () => {
   return (
     <ThemedScreen>
-      <main className="mx-auto flex w-full max-w-107.5 flex-1 flex-col items-center justify-center px-5 text-center">
-        <h1 className="text-body2 font-medium text-label-normal md:text-body1">
+      <main className="mx-auto flex w-full max-w-107.5 flex-1 flex-col items-center justify-center px-5 pb-6.5 text-center">
+        <h1 className="text-body2 text-static-white md:text-body1">
           탈퇴가 완료됐어요.
         </h1>
-        <p className="mt-1 text-body3 text-label-alternative md:text-body2">
+        <p className="mt-0.5 text-body3 text-neutral-30 md:text-body2">
           그동안 차곡을 이용해 주셔서 고마워요.
         </p>
         <Link

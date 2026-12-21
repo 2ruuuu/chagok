@@ -122,27 +122,27 @@ const NotificationSettings = ({ initialValues }: NotificationSettingsProps) => {
 
   return (
     <>
-      <div className="flex flex-col gap-6 pt-6 md:gap-8">
+      <div className="flex flex-col gap-5 pt-7.5 md:gap-8">
         {SECTIONS.map((section) => {
           const sectionId = `notification-section-${section.title}`;
           return (
             <section key={section.title} aria-labelledby={sectionId}>
               <h2
                 id={sectionId}
-                className="text-body1 font-semibold md:text-heading3"
+                className="px-2.5 text-body1 font-semibold text-neutral-15 md:text-heading3"
               >
                 {section.title}
               </h2>
-              <ul className="mt-3 divide-y divide-line-alternative overflow-hidden rounded-xl border border-line-alternative bg-background-elevated-normal">
+              <ul className="mt-5 divide-y divide-line-neutral overflow-hidden rounded-lg border border-line-normal bg-common-0/10">
                 {section.items.map((item) => {
                   const titleId = `notification-${item.key}`;
                   const descriptionId = `${titleId}-description`;
                   return (
                     <li
                       key={item.key}
-                      className="flex items-center justify-between gap-4 px-4 py-3.5 md:px-5 md:py-4"
+                      className="flex items-center justify-between gap-3 px-4 py-3.5 md:px-5 md:py-4"
                     >
-                      <div className="flex min-w-0 flex-col gap-0.5 md:gap-1">
+                      <div className="flex min-w-0 flex-col gap-1">
                         <p
                           id={titleId}
                           className="text-body2 font-medium text-label-normal md:text-body1"
@@ -151,7 +151,7 @@ const NotificationSettings = ({ initialValues }: NotificationSettingsProps) => {
                         </p>
                         <p
                           id={descriptionId}
-                          className="text-caption1 text-label-alternative md:text-label2"
+                          className="text-caption1 text-neutral-40 md:text-label2"
                         >
                           {item.description}
                         </p>
@@ -172,7 +172,7 @@ const NotificationSettings = ({ initialValues }: NotificationSettingsProps) => {
         })}
       </div>
 
-      <p className="mt-3 text-caption1 text-label-alternative md:text-label2">
+      <p className="mt-2.5 px-0.5 text-caption1 text-neutral-40 md:text-label2">
         기기 설정에서 차곡 알림이 꺼져 있으면 알림을 받을 수 없어요.
       </p>
 

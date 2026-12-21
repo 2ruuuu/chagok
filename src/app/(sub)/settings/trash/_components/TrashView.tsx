@@ -108,7 +108,7 @@ const TrashView = ({ initialCards }: TrashViewProps) => {
             <button
               type="button"
               onClick={() => (selecting ? exitSelecting() : setSelecting(true))}
-              className="cursor-pointer rounded-xs text-body1 text-label-normal outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
+              className="cursor-pointer rounded-xs text-label1 text-neutral-10 outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
             >
               {selecting ? "취소" : "선택"}
             </button>
@@ -118,31 +118,32 @@ const TrashView = ({ initialCards }: TrashViewProps) => {
 
       {cards.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
-          <p className="text-body2 font-medium text-label-normal md:text-body1">
+          <p className="text-body2 text-static-white md:text-body1">
             휴지통이 비어있어요.
           </p>
-          <p className="text-body3 text-label-alternative md:text-body2">
-            삭제한 카드는 30일 동안 여기에 보관돼요
+          <p className="text-body3 text-neutral-30 md:text-body2">
+            삭제한 카드는 30일 동안 여기에 보관돼요.
           </p>
         </div>
       ) : (
         <>
-          <div className="flex min-h-6 items-center justify-between gap-3 pt-4">
-            <p className="text-caption1 text-label-neutral md:text-label2">
+          {/* 높이 고정: [전체 선택]이 나타나도 카드가 안 밀리게 */}
+          <div className="mt-7.5 flex h-5 items-center justify-between gap-3">
+            <p className="text-caption1 text-neutral-15 md:text-label2">
               삭제한 카드는 30일 후 완전히 삭제돼요.
             </p>
             {selecting && (
               <button
                 type="button"
                 onClick={toggleAll}
-                className="shrink-0 cursor-pointer rounded-xs text-label1 font-semibold text-label-normal outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
+                className="shrink-0 cursor-pointer rounded-xs text-label2 text-static-white outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
               >
                 {allSelected ? "선택 해제" : "전체 선택"}
               </button>
             )}
           </div>
 
-          <ul className="mt-4 flex flex-col gap-3 md:gap-4">
+          <ul className="mt-5 flex flex-col gap-4">
             {cards.map((card) => (
               <li key={card.id}>
                 <TrashItem
@@ -163,14 +164,14 @@ const TrashView = ({ initialCards }: TrashViewProps) => {
         <>
           {/* 아래 고정 버튼에 마지막 카드가 가리지 않게 버튼 높이만큼 비움 */}
           <div aria-hidden className="h-24 shrink-0" />
-          <div className="fixed inset-x-0 bottom-0 z-40 bg-linear-to-t from-background-alternative via-background-alternative/90 to-background-alternative/0 px-5 pt-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+          <div className="fixed inset-x-0 bottom-0 z-40 bg-linear-to-t from-background-alternative via-background-alternative/90 to-background-alternative/0 px-5 pt-6 pb-[max(2.75rem,env(safe-area-inset-bottom))]">
             {/* 폭은 (sub) 가운데 한 열 내용 폭과 같게: 모바일 390 · 태블릿 560 · 데스크톱 640 */}
             <div className="mx-auto flex max-w-97.5 gap-2.5 md:max-w-140 xl:max-w-160">
               <button
                 type="button"
                 disabled={!hasSelection || isPending}
                 onClick={() => restore([...selected])}
-                className="h-12 flex-1 cursor-pointer rounded-lg bg-neutral-80 text-body1 font-semibold text-label-normal outline-none transition-colors hover:bg-neutral-75 focus-visible:outline-2 focus-visible:outline-primary-40 disabled:cursor-default disabled:text-label-assistive disabled:hover:bg-neutral-80"
+                className="h-12 flex-1 cursor-pointer rounded-lg bg-cool-neutral-80/80 text-body1 font-semibold text-label-normal outline-none transition-colors hover:bg-cool-neutral-70 focus-visible:outline-2 focus-visible:outline-primary-40 disabled:cursor-default disabled:text-neutral-30 disabled:hover:bg-cool-neutral-80/80"
               >
                 복구
               </button>
@@ -182,7 +183,7 @@ const TrashView = ({ initialCards }: TrashViewProps) => {
                   "h-12 flex-1 cursor-pointer rounded-lg text-body1 font-semibold outline-none transition-colors focus-visible:outline-2 focus-visible:outline-primary-40 disabled:cursor-default",
                   hasSelection
                     ? "bg-primary-50 text-common-0 hover:bg-primary-60"
-                    : "bg-neutral-80 text-label-assistive",
+                    : "bg-cool-neutral-80/80 text-neutral-30",
                 )}
               >
                 영구 삭제
