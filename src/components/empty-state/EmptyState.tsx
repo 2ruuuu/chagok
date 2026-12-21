@@ -6,7 +6,7 @@ interface EmptyStateProps {
 const EmptyState = ({ message }: EmptyStateProps) => {
   return (
     <div className="flex flex-1 items-center justify-center">
-      <p className="text-body2 text-label-alternative">{message}</p>
+      <p className="text-body2 text-neutral-15">{message}</p>
     </div>
   );
 };

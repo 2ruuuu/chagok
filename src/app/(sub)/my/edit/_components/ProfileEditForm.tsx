@@ -179,12 +179,12 @@ const ProfileEditForm = ({ nickname, avatarUrl }: ProfileEditFormProps) => {
         noValidate
         className="flex flex-col"
       >
-        <div className="mt-6 flex flex-col items-center gap-3 md:mt-10 md:gap-4">
+        <div className="mt-7.5 flex flex-col items-center gap-5 md:mt-10">
           <div className="relative">
             <Avatar
               src={shownAvatarUrl}
               size={120}
-              className="size-24 md:size-30"
+              className="size-25 md:size-30"
             />
             <button
               type="button"
@@ -208,8 +208,8 @@ const ProfileEditForm = ({ nickname, avatarUrl }: ProfileEditFormProps) => {
         <div className="mt-6 md:mt-10">
           <TextInput
             id="nickname"
-            tone="light"
             labelText="닉네임"
+            labelClassName="mb-1.5"
             autoComplete="nickname"
             placeholder="닉네임을 입력해 주세요"
             {...register("nickname", {

@@ -17,19 +17,6 @@ import { mockProfile } from "@/mocks/profile";
 const ICON_LINK_CLASS =
   "flex size-6 items-center justify-center rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-primary-40";
 
-const MENU_ITEMS = [
-  {
-    href: "/my/comments",
-    label: "나의 감상",
-    description: "카드 뒷면에 간직한 감상",
-  },
-  {
-    href: "/my/reviews",
-    label: "관람 리뷰",
-    description: "다른 관객들과 나눈 영화 감상",
-  },
-];
-
 const MyPage = async () => {
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
@@ -82,12 +69,12 @@ const MyPage = async () => {
 
       <section
         aria-label="프로필"
-        className="mt-7 flex items-center gap-6 xl:mt-8"
+        className="mt-7.5 flex items-center gap-5 pl-0.5"
       >
         <Avatar
           src={getAvatarUrl(profile?.avatar_path)}
-          size={88}
-          className="size-18 md:size-22"
+          size={72}
+          className="size-15 md:size-18"
         />
         <p className="min-w-0 flex-1 truncate text-heading3 font-semibold md:text-heading2">
           {profile?.nickname}
@@ -95,59 +82,48 @@ const MyPage = async () => {
         <Link
           href="/my/edit"
           aria-label="프로필 편집"
-          className={ICON_LINK_CLASS}
+          // 아이콘(16)의 오른쪽 끝을 아래 상자와 맞춤
+          className={cn(ICON_LINK_CLASS, "-mr-1")}
         >
           <Image src={PencilFilledIcon} alt="" aria-hidden className="size-4" />
         </Link>
       </section>
 
-      <dl className="mt-7 flex rounded-xl border border-line-alternative bg-background-elevated-normal py-4 md:py-6">
+      <dl className="mt-6 flex rounded-lg border border-line-normal bg-common-0/10 py-3.75 md:py-6">
         {stats.map((stat, index) => (
           <div
             key={stat.label}
-            className={
-              index > 0
-                ? "flex flex-1 flex-col-reverse items-center gap-1 border-l border-line-alternative"
-                : "flex flex-1 flex-col-reverse items-center gap-1"
-            }
+            className={cn(
+              "relative flex flex-1 flex-col-reverse items-center gap-1",
+              // 가운데 선은 위아래 4씩 짧게 (시안 40)
+              index > 0 &&
+                "before:absolute before:inset-y-1 before:left-0 before:border-l before:border-line-normal",
+            )}
           >
-            <dt className="text-body2 text-label-normal md:text-body1">
+            <dt className="text-label2 font-medium text-label-normal md:text-body1">
               {stat.label}
             </dt>
-            <dd className="text-body1 font-semibold text-label-normal md:text-heading2">
+            <dd className="text-label1 text-label-normal md:text-heading2">
               {stat.value}
             </dd>
           </div>
         ))}
       </dl>
 
-      <nav aria-label="내 기록" className="mt-6">
-        <ul className="divide-y divide-line-alternative overflow-hidden rounded-xl border border-line-alternative bg-background-elevated-normal">
-          {MENU_ITEMS.map((item) => (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                className="flex h-14 items-center gap-2 px-4 outline-none transition-colors hover:bg-fill-alternative focus-visible:outline-2 focus-visible:outline-primary-40 md:h-16 md:px-5"
-              >
-                <span className="flex-1 text-body2 font-medium text-label-normal md:text-body1">
-                  {item.label}
-                </span>
-                <span className="text-caption1 text-label-alternative md:text-body2">
-                  {item.description}
-                </span>
-                <Image
-                  src={ChevronRightIcon}
-                  alt=""
-                  aria-hidden
-                  className="size-4"
-                />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <Link
+        href="/my/records"
+        className="mt-6 flex h-12 items-center gap-1 rounded-lg border border-line-normal bg-common-0/10 px-3.75 outline-none transition-colors hover:bg-common-0/15 focus-visible:outline-2 focus-visible:outline-primary-40 md:h-14 md:px-5"
+      >
+        <span className="flex-1 text-label2 font-medium text-label-normal md:text-body1">
+          나의 기록
+        </span>
+        <span className="text-label3 font-medium text-neutral-30 md:text-body2">
+          감상과 관람 리뷰
+        </span>
+        <Image src={ChevronRightIcon} alt="" aria-hidden className="size-4" />
+      </Link>
 
-      <p className="mt-6 text-center text-caption1 text-label-alternative md:mt-8">
+      <p className="mt-5 text-center text-caption1 text-neutral-40 md:mt-8">
         차곡 v{APP_VERSION}.
       </p>
     </>

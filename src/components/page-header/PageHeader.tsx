@@ -93,7 +93,7 @@ const PageHeader = ({
           {title}
         </h1>
         {right && (
-          <div className="absolute right-0 flex items-center gap-3">
+          <div className="absolute right-0 flex items-center gap-2">
             {right}
           </div>
         )}

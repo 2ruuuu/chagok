@@ -24,23 +24,9 @@ interface TextInputProps extends Omit<ComponentProps<"input">, "size"> {
    * 값이 있을 때만 넘길 것 → 빈 칸에는 버튼이 안 보임
    */
   onClear?: () => void;
-  /** 입력창 색. 기본 dark(반투명 어두운 입력창), light는 흰 입력창 (프로필 편집) */
-  tone?: "dark" | "light";
+  /** 라벨 모양 추가 (입력창과의 간격 등) */
+  labelClassName?: string;
 }
-
-const tones = {
-  dark: {
-    label: "text-neutral-5",
-    input: "bg-[#ffffff]/10 font-medium text-common-0",
-    border: "border-line-alternative focus:border-neutral-5",
-  },
-  // 흰 입력창 (프로필 편집). 라벨은 화면 테마를 따르고, 입력창은 테마와 상관없이 흰 바탕 · 어두운 글자
-  light: {
-    label: "text-label-normal",
-    input: "bg-common-0 text-cool-neutral-90",
-    border: "border-transparent focus:border-cool-neutral-50",
-  },
-};
 
 /**
  * 나머지 input 속성(type, placeholder, value, onChange, name, onBlur, ref 등)은
@@ -54,7 +40,7 @@ const TextInput = ({
   helperText,
   suffix,
   onClear,
-  tone = "dark",
+  labelClassName,
   className,
   onFocus,
   onBlur,
@@ -69,7 +55,10 @@ const TextInput = ({
   return (
     <div className="flex flex-col gap-1">
       {labelText && (
-        <label htmlFor={id} className={cn("text-body3", tones[tone].label)}>
+        <label
+          htmlFor={id}
+          className={cn("text-body3 text-neutral-5", labelClassName)}
+        >
           {labelText}
         </label>
       )}
@@ -89,11 +78,12 @@ const TextInput = ({
             onBlur?.(event);
           }}
           className={cn(
-            "overflow-hidden rounded-lg border px-4 py-1 text-label2 outline-none placeholder:text-neutral-50",
-            tones[tone].input,
+            "overflow-hidden rounded-lg border bg-[#ffffff]/10 px-4 py-1 text-label2 font-medium text-common-0 outline-none placeholder:text-neutral-50",
             sizes[size],
             (suffix || onClear) && "pr-16",
-            error ? "border-status-danger" : tones[tone].border,
+            error
+              ? "border-status-danger"
+              : "border-line-alternative focus:border-neutral-5",
             className,
           )}
         />

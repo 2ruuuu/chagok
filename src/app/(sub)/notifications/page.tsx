@@ -24,7 +24,7 @@ const MOCK_NOTIFICATIONS: AppNotification[] = [
     message:
       "호프 티켓 확인이 끝났어요. 별점과 리뷰를 남기고 카드를 받아보세요.",
     createdAt: "2026-12-15T00:30:00+09:00",
-    read: true,
+    read: false,
     target: { type: "resume", ticket: mockRecognizedTicket },
   },
   {
@@ -81,7 +81,7 @@ const NotificationsPage = async ({
     <>
       <PageHeader title="알림" back={{ fallback: "/" }} />
       <NotificationTabs current={tab} />
-      {tab === "alert" && hasUnread && (
+      {userId && tab === "alert" && hasUnread && (
         <MarkNotificationsRead until={notifications[0].createdAt} />
       )}
 
@@ -101,6 +101,7 @@ const NotificationsPage = async ({
                   label="알림"
                   text={item.message}
                   createdAt={item.createdAt}
+                  unread={!item.read}
                   target={item.target}
                 />
               ))}
@@ -117,6 +118,7 @@ const NotificationsPage = async ({
                 label="공지사항"
                 text={item.title}
                 createdAt={item.createdAt}
+                unread={!item.read}
               />
             ))}
           </ul>
