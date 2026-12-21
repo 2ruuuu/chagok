@@ -24,13 +24,13 @@ const MEDALS: Record<1 | 2 | 3, Medal> = {
     crown: CrownGoldImage,
     card: "border-medal-gold/45 from-medal-gold/16",
     pedestal: "border-medal-gold/45 from-medal-gold/34 to-medal-gold/12",
-    accent: "text-medal-gold",
+    accent: "text-yellow-50",
   },
   2: {
     crown: CrownSilverImage,
     card: "border-medal-silver/45 from-medal-silver/16",
     pedestal: "border-medal-silver/45 from-medal-silver/34 to-medal-silver/12",
-    accent: "text-static-white",
+    accent: "text-neutral-5",
   },
   3: {
     crown: CrownBronzeImage,
@@ -51,22 +51,22 @@ interface PodiumProps {
 /**
  * 랭킹 1~3위 시상대: 2 · 1 · 3 순서로 놓고 가운데(첫 번째)만 20 위로 + 금색 그림자 · 뒤 빛.
  * 읽는 순서는 1 · 2 · 3 그대로 (DOM은 순위순, 칸 위치만 grid로 바꿈)
- * 태블릿은 가운데 480, 데스크톱(xl)은 오른쪽 칸 위쪽 가운데 560 + 사진 · 글자 한 단계 크게 (시안 없이 만든 것)
+ * 태블릿(md)부터 가운데 560 + 사진 · 글자 한 단계 크게 (시안 없이 만든 것)
  */
 const Podium = ({ entries }: PodiumProps) => {
   return (
     <section
       aria-label="1~3위"
-      className="relative isolate mx-auto mt-17 w-full md:max-w-120 xl:mt-8 xl:max-w-140"
+      className="relative isolate mx-auto mt-14 w-full md:max-w-140 xl:mt-8"
     >
       <Image
         src={PodiumGlowImage}
         alt=""
         aria-hidden
-        sizes="(min-width: 1440px) 360px, 250px"
-        className="pointer-events-none absolute -top-12 left-1/2 -z-10 w-62.5 max-w-none -translate-x-1/2 opacity-40 xl:w-90"
+        sizes="(min-width: 768px) 560px, 100vw"
+        className="pointer-events-none absolute -top-9 left-1/2 -z-10 w-[calc(100%+2.5rem)] max-w-none -translate-x-1/2 md:w-full"
       />
-      <ol className="grid grid-cols-3 items-end gap-4">
+      <ol className="grid grid-cols-3 items-end gap-x-[0.90625rem] md:gap-x-4">
         {entries.slice(0, 3).map((entry, index) => {
           const medal = MEDALS[Math.min(entry.rank, 3) as 1 | 2 | 3];
           const isFirst = index === 0;
@@ -83,33 +83,42 @@ const Podium = ({ entries }: PodiumProps) => {
                 src={medal.crown}
                 alt=""
                 aria-hidden
-                sizes="(min-width: 1440px) 64px, 56px"
-                className="absolute -top-8 left-1/2 size-14 -translate-x-1/2 xl:-top-9 xl:size-16"
+                sizes="(min-width: 768px) 64px, 56px"
+                className="absolute -top-9.25 left-1/2 size-14 -translate-x-1/2 md:-top-9 md:size-16"
               />
               <div
                 className={cn(
-                  "flex flex-col items-center rounded-t-lg border bg-linear-to-b to-common-0/4 px-2 pt-6 pb-4 xl:pt-8 xl:pb-5",
+                  "flex flex-col items-center rounded-t-lg border border-b-0 bg-linear-to-b to-common-0/4 px-2 pt-5 pb-3.5 md:pt-8 md:pb-5",
                   medal.card,
                 )}
               >
                 <Avatar
                   src={entry.avatarUrl}
                   size={80}
-                  className="size-15 xl:size-20"
+                  className="size-15 md:size-20"
                 />
-                <p className="mt-2 max-w-full truncate text-label1 font-semibold text-static-white xl:mt-3 xl:text-body1">
+                <p className="mt-1 max-w-full truncate text-label1 font-semibold text-static-white md:mt-3 md:text-body1">
                   {entry.nickname}
                 </p>
-                <p className="flex items-center gap-1 text-caption1 xl:text-label2">
-                  <span className={isFirst ? medal.accent : "text-neutral-30"}>
+                <p className="mt-1 flex items-center gap-1 text-label2 font-medium md:mt-0">
+                  <span
+                    className={
+                      isFirst
+                        ? cn("font-semibold", medal.accent)
+                        : "text-neutral-20"
+                    }
+                  >
                     {entry.cardCount}장
                   </span>
-                  <RankChangeBadge change={entry.change} />
+                  <RankChangeBadge
+                    change={entry.change}
+                    className="text-caption1 font-semibold"
+                  />
                 </p>
               </div>
               <p
                 className={cn(
-                  "flex h-11.5 items-center justify-center rounded-b-lg border border-t-0 bg-neutral-85 bg-linear-to-b text-body1 font-semibold xl:h-14 xl:text-heading3",
+                  "flex h-11.5 items-center justify-center rounded-b-lg border border-t-0 bg-neutral-85 bg-linear-to-b text-label1 opacity-90 md:h-14 md:text-heading3",
                   medal.pedestal,
                   medal.accent,
                 )}

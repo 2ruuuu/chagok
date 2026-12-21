@@ -14,7 +14,8 @@ import RankingList from "./_components/RankingList";
  * 카드 랭킹: 받은 카드 전체 누적 장수, 매일 00:00(KST) 집계 (rankings, /api/cron/rankings).
  * 내 순위 -> 1~3위 시상대 -> 4~100위 목록. 사람을 눌러도 동작 없음
  * 반응형 (시안 없이 만든 것, 폭 · 좌우 여백은 (main)/layout.tsx)
- * - 태블릿(md): 한 줄 그대로, 내 순위 띠는 화면 끝까지 · 시상대는 가운데 480
+ * - 태블릿(md): 가운데 한 열 640 (1439까지라 화면 끝까지 늘리면 닉네임과 장수가 너무 멀어짐), 내 순위 띠는 둥근 상자,
+ *   사진 · 글자는 데스크톱과 같은 크기
  * - 데스크톱(xl): 제목 왼쪽, 아래 2단 = 왼쪽 360 내 순위 패널 · 오른쪽 시상대(가운데 560) + 목록
  */
 const RankingPage = async () => {
@@ -58,13 +59,13 @@ const RankingView = ({ ranking, nickname, hasCards }: RankingViewProps) => {
   return (
     <>
       {/* 데스크톱은 상단 헤더(TopNav)가 있어서 뒤로가기를 숨기고 제목을 왼쪽에 크게 (컬렉션과 같음) */}
-      <header className="relative flex h-14 items-center justify-center xl:h-auto xl:justify-start xl:pt-10">
+      <header className="relative flex h-12 items-center justify-center xl:h-auto xl:justify-start xl:pt-10">
         <BackButton className="absolute left-0 size-6 xl:hidden" />
         <h1 className="text-heading3 font-semibold text-static-white xl:text-heading1">
           랭킹
         </h1>
       </header>
-      <div className="mt-3 flex items-center justify-between gap-3 xl:mt-2">
+      <div className="mt-6 flex items-center justify-between gap-3 md:mx-auto md:w-full md:max-w-160 xl:mt-2 xl:max-w-none">
         {countedUntil && (
           <p className="text-caption1 text-neutral-50 xl:text-label2">
             {countedUntil} 기준
@@ -81,7 +82,7 @@ const RankingView = ({ ranking, nickname, hasCards }: RankingViewProps) => {
         )}
       </div>
       {/* 데스크톱(xl): 왼쪽 360 내 순위 패널(따라 내려옴) · 오른쪽 시상대 + 목록 (홈 아래 2단과 같은 비율) */}
-      <div className="mt-9 flex flex-1 flex-col xl:mt-8 xl:grid xl:grid-cols-[22.5rem_minmax(0,1fr)] xl:items-start xl:gap-10">
+      <div className="mt-9 flex flex-1 flex-col md:mx-auto md:mt-4 md:w-full md:max-w-160 xl:mt-8 xl:max-w-none xl:grid xl:grid-cols-[22.5rem_minmax(0,1fr)] xl:items-start xl:gap-10">
         {/* 데스크톱: 헤더 72 + 32 아래에 붙어서 따라 내려옴 (홈 수집 현황과 같은 위치) */}
         <div className="flex flex-col xl:sticky xl:top-26 xl:gap-8">
           <MyRankBox nickname={nickname} me={me} hasCards={hasCards} />
