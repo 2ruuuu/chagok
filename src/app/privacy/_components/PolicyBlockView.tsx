@@ -4,7 +4,7 @@ import PolicyRichText from "./PolicyRichText";
 
 /** 긴 글: \n 줄바꿈, 한글은 단어 단위로 줄바꿈, 긴 주소 · 메일은 넘치지 않게 */
 const TEXT_CLASS = "whitespace-pre-line break-keep wrap-anywhere";
-const BODY_CLASS = "text-body2 text-label-neutral md:text-body1";
+const BODY_CLASS = "text-body2 text-neutral-20 md:text-body1";
 
 interface FieldValueProps {
   field: PolicyField;
@@ -49,7 +49,7 @@ const PolicyBlockView = ({ block }: PolicyBlockViewProps) => {
       return (
         <p
           className={cn(
-            "rounded-xl bg-fill-alternative px-4 py-3 text-caption1 text-label-alternative md:px-5 md:py-4 md:text-label2",
+            "rounded-lg bg-fill-alternative px-4 py-3 text-caption1 text-neutral-30 md:px-5 md:py-4 md:text-label2",
             TEXT_CLASS,
           )}
         >
@@ -83,7 +83,7 @@ const PolicyBlockView = ({ block }: PolicyBlockViewProps) => {
           {block.cards.map((card) => (
             <li
               key={card.title}
-              className="rounded-xl border border-line-alternative bg-background-elevated-normal px-4 py-3.5 md:px-5 md:py-4"
+              className="rounded-lg border border-line-normal bg-common-0/10 px-4 py-3.5 md:px-5 md:py-4"
             >
               <h3 className="text-body2 font-semibold text-label-normal md:text-body1">
                 {card.title}
@@ -94,12 +94,12 @@ const PolicyBlockView = ({ block }: PolicyBlockViewProps) => {
                     key={field.label}
                     className="flex flex-col gap-0.5 md:flex-row md:gap-4"
                   >
-                    <dt className="shrink-0 text-caption1 font-medium text-label-alternative md:w-26 md:pt-0.5 md:text-label2">
+                    <dt className="shrink-0 text-caption1 font-medium text-neutral-30 md:w-26 md:pt-0.5 md:text-label2">
                       {field.label}
                     </dt>
                     <dd
                       className={cn(
-                        "min-w-0 flex-1 text-body3 text-label-neutral md:text-body2",
+                        "min-w-0 flex-1 text-body3 text-neutral-20 md:text-body2",
                         TEXT_CLASS,
                       )}
                     >
@@ -115,10 +115,10 @@ const PolicyBlockView = ({ block }: PolicyBlockViewProps) => {
     case "table":
       return (
         // caption(sr-only)이 absolute라 가로 스크롤 상자에 relative (없으면 페이지가 가로로 밀림)
-        <div className="relative overflow-x-auto rounded-xl border border-line-alternative">
+        <div className="relative overflow-x-auto rounded-lg border border-line-normal bg-common-0/10">
           <table className="w-full border-collapse text-left text-body3 md:text-body2">
             <caption className="sr-only">{block.caption}</caption>
-            <thead className="bg-fill-alternative">
+            <thead className="border-b border-line-normal">
               <tr>
                 {block.head.map((cell) => (
                   <th
@@ -131,7 +131,7 @@ const PolicyBlockView = ({ block }: PolicyBlockViewProps) => {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-line-alternative">
+            <tbody className="divide-y divide-line-normal">
               {block.rows.map((row, rowIndex) => (
                 // 행 순서는 바뀌지 않는 정적 데이터
                 // biome-ignore lint/suspicious/noArrayIndexKey: static content
@@ -141,7 +141,7 @@ const PolicyBlockView = ({ block }: PolicyBlockViewProps) => {
                       // biome-ignore lint/suspicious/noArrayIndexKey: static content
                       key={cellIndex}
                       className={cn(
-                        "px-3 py-2.5 align-top text-label-neutral md:px-4",
+                        "px-3 py-2.5 align-top text-neutral-20 md:px-4",
                         cellIndex === 0 && "font-medium text-label-normal",
                         TEXT_CLASS,
                       )}
