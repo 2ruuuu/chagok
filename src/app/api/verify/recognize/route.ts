@@ -143,7 +143,7 @@ export async function POST(request: Request) {
   const admin = createAdminClient();
   const now = new Date();
 
-  // 영화는 movies에 1행씩 (카드 · 관람평이 참조). 이미 있으면 최신 정보로 덮어씀
+  // 영화는 movies에 1행씩 (카드 · 관람 리뷰가 참조). 이미 있으면 최신 정보로 덮어씀
   let movieId: string | null = null;
   if (movie) {
     const { data, error } = await admin

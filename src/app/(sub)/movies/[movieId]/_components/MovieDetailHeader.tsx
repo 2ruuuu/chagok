@@ -19,7 +19,7 @@ const MovieDetailHeader = () => {
   return (
     // 레이아웃 px-5를 상쇄해서 배경이 화면 끝까지 (스크롤할 때 아래 내용을 가림)
     // 데스크톱(xl)은 상단 헤더(TopNav)가 고정이라 이 헤더는 고정 안 함 (PageHeader와 같은 규칙)
-    <header className="sticky top-0 z-30 -mx-5 flex h-14 items-center bg-background-alternative px-5 xl:static xl:h-auto xl:pt-10 xl:pb-2">
+    <header className="sticky top-0 z-30 -mx-5 flex h-12 items-center bg-background-alternative px-5 xl:static xl:h-auto xl:pt-10 xl:pb-2">
       <BackButton onClick={goBack} className="size-6 rounded-xs" />
     </header>
   );

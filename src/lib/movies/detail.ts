@@ -70,7 +70,7 @@ export const getMovieDetailPage = async (
   };
 };
 
-/** 관람객 평점: 차곡 관람평 별점 평균 (get_movie_rating). 실패하면 평균 없음으로 ("-") */
+/** 관람객 평점: 차곡 관람 리뷰 별점 평균 (get_movie_rating). 실패하면 평균 없음으로 ("-") */
 export const getMovieRating = async (tmdbId: number): Promise<MovieRating> => {
   const supabase = await createClient();
   const { data, error } = await supabase

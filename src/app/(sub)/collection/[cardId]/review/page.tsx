@@ -1,7 +1,7 @@
 import ReviewEditForm from "../_components/ReviewEditForm";
 import { getEditCard } from "../_data/edit-card";
 
-/** 카드 상세 ⋮ > 관람평 수정 */
+/** 카드 상세 ⋮ > 관람 리뷰 수정 */
 const ReviewEditPage = async ({
   params,
 }: PageProps<"/collection/[cardId]/review">) => {

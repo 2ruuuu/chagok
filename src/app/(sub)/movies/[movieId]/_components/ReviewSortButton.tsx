@@ -23,7 +23,7 @@ interface ReviewSortButtonProps {
 }
 
 /**
- * 실관람평 정렬 버튼 (영화 상세 · 실관람평 전체보기, 같은 주소에 ?sort=만 바꿈).
+ * 실관람 리뷰 정렬 버튼 (영화 상세 · 실관람 리뷰 전체보기, 같은 주소에 ?sort=만 바꿈).
  * 컬렉션 SortButton과 같은 방식:
  * - 모바일 · 태블릿: 누르면 정렬 바텀시트가 올라옴
  * - 데스크톱(xl): 버튼 바로 아래 드롭다운 (components/dropdown-menu)
@@ -57,7 +57,7 @@ const ReviewSortButton = ({ sort }: ReviewSortButtonProps) => {
         aria-expanded={open}
         aria-controls={menuOpen ? MENU_ID : undefined}
         onClick={() => setOpen((value) => !value)}
-        className="flex cursor-pointer items-center gap-1 text-label1 font-semibold text-static-white outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
+        className="flex cursor-pointer items-center gap-1 text-label2 text-static-white md:text-label1 outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
       >
         <span className="sr-only">정렬: </span>
         {currentLabel}

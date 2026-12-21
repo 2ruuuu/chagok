@@ -2,13 +2,13 @@ import type { ReviewSortValue } from "@/constants/review-sort";
 import type { MovieRating, MovieReview } from "@/lib/movies/types";
 
 /**
- * 실관람평 목데이터 60개 (화면 확인용).
+ * 실관람 리뷰 목데이터 60개 (화면 확인용).
  * 개발 서버(npm run dev)에서 get_movie_reviews · get_movie_rating 호출이 실패할 때만 대신 씀 (db push 전).
  * 배포(production)에서는 안 씀 -> 실패하면 "불러오지 못했어요". DB 반영 뒤 확인 끝나면 지워도 됨
  */
 export const MOCK_REVIEWS_ENABLED = process.env.NODE_ENV === "development";
 
-/** 목데이터 관람평 id 앞자리 (공감 저장을 건너뛸 때 구분) */
+/** 목데이터 관람 리뷰 id 앞자리 (공감 저장을 건너뛸 때 구분) */
 export const MOCK_REVIEW_ID_PREFIX = "00000000-0000-4000-8000-";
 
 const NICKNAMES = [

@@ -20,8 +20,8 @@ const RecentSearches = () => {
   if (keywords.length === 0) return null;
 
   return (
-    <section aria-labelledby={TITLE_ID} className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+    <section aria-labelledby={TITLE_ID} className="flex flex-col gap-5">
+      <div className="flex items-end justify-between">
         <h2
           id={TITLE_ID}
           className="text-body1 font-semibold text-label-normal"
@@ -31,7 +31,7 @@ const RecentSearches = () => {
         <button
           type="button"
           onClick={clearRecentSearches}
-          className="cursor-pointer rounded-xs text-label2 text-label-alternative outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
+          className="cursor-pointer rounded-xs text-body3 text-neutral-30 outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
         >
           전체 삭제
         </button>
@@ -44,12 +44,12 @@ const RecentSearches = () => {
         {keywords.map((keyword) => (
           <li
             key={keyword}
-            className="flex h-9 shrink-0 snap-start items-center gap-1.5 rounded-full border border-line-neutral bg-background-elevated-alternative pr-3 pl-4"
+            className="flex h-8.5 shrink-0 snap-start items-center rounded-full border border-line-neutral bg-common-0/4 pl-4"
           >
             <Link
               href={`/search?q=${encodeURIComponent(keyword)}`}
               onClick={() => addRecentSearch(keyword)}
-              className="max-w-40 truncate rounded-xs text-label2 font-semibold text-label-normal outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
+              className="max-w-40 truncate rounded-xs text-label2 text-neutral-10 outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
             >
               {keyword}
             </Link>
@@ -57,7 +57,7 @@ const RecentSearches = () => {
               type="button"
               onClick={() => removeRecentSearch(keyword)}
               aria-label={`${keyword} 삭제`}
-              className="flex size-4 cursor-pointer items-center justify-center rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
+              className="flex h-full cursor-pointer items-center rounded-full pr-2 pl-2.5 outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
             >
               {/* X.svg가 흰색이라 시안의 회색에 맞춰 흐리게 */}
               <Image

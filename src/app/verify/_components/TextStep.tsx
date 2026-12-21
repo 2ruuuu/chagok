@@ -50,9 +50,9 @@ const TextStep = ({
         </h1>
         <label
           htmlFor={id}
-          className="mt-5 text-center text-body3 text-static-white"
+          className="mt-5 text-center text-body3 text-neutral-5"
         >
-          {label} <span className="text-neutral-30">{note}</span>
+          {label} <span className="text-neutral-50">{note}</span>
         </label>
         <div className="relative mt-1 h-50 rounded-lg md:h-60 border border-line-normal bg-common-0/10 focus-within:border-neutral-30">
           {/* maxLength: 최대 글자 수를 넘으면 입력이 막힘 */}
@@ -62,11 +62,11 @@ const TextStep = ({
             maxLength={TEXT_MAX_LENGTH}
             placeholder={placeholder}
             onChange={(event) => onChange(event.target.value)}
-            className="size-full resize-none rounded-lg bg-transparent px-4 pt-4 pb-10 text-body2 text-static-white outline-none placeholder:text-neutral-50"
+            className="size-full resize-none rounded-lg bg-transparent px-3.75 pt-3.75 pb-10 text-body2 font-medium text-static-white outline-none placeholder:text-neutral-50"
           />
           <p
             aria-hidden
-            className="pointer-events-none absolute right-4 bottom-4 text-caption2 text-neutral-30"
+            className="pointer-events-none absolute right-3.75 bottom-3.75 text-caption2 text-neutral-20"
           >
             {value.length}/{TEXT_MAX_LENGTH}
           </p>

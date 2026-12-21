@@ -16,10 +16,8 @@ interface SearchNoticeProps {
 const SearchNotice = ({ title, description }: SearchNoticeProps) => {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
-      <p className="break-all text-body2 font-medium text-label-normal">
-        {title}
-      </p>
-      <p className="text-body3 text-label-alternative">{description}</p>
+      <p className="break-all text-body2 text-label-normal">{title}</p>
+      <p className="text-body3 text-neutral-30">{description}</p>
     </div>
   );
 };
@@ -47,7 +45,7 @@ const SearchResultItem = ({ movie }: SearchResultItemProps) => {
           sizes="(min-width: 768px) 100px, 88px"
           className="h-31.5 w-22 shrink-0 rounded-lg md:h-35 md:w-25"
         />
-        <div className="flex min-w-0 flex-col gap-1.5">
+        <div className="flex min-w-0 flex-col gap-1">
           <h3 className="flex min-w-0 items-center gap-1.5">
             {age && (
               <Image
@@ -60,7 +58,7 @@ const SearchResultItem = ({ movie }: SearchResultItemProps) => {
               {movie.title}
             </span>
           </h3>
-          <div className="flex flex-col text-body2 text-label-neutral">
+          <div className="flex flex-col gap-1 text-caption1 text-neutral-15 md:gap-0 md:text-body2">
             {info && <p className="truncate">{info}</p>}
             {movie.director && (
               <p className="flex gap-2">
@@ -108,13 +106,13 @@ const SearchResults = async ({ query }: SearchResultsProps) => {
   }
 
   return (
-    <section aria-labelledby={TITLE_ID} className="mt-6 flex flex-col gap-5">
+    <section aria-labelledby={TITLE_ID} className="mt-6 flex flex-col gap-7">
       <h2
         id={TITLE_ID}
         className="flex items-center gap-1 text-body1 font-semibold text-label-normal"
       >
         영화
-        <span className="text-body2 font-normal text-label-alternative">
+        <span className="text-body3 font-normal text-neutral-30">
           <span className="sr-only">, </span>
           {movies.length}
           <span className="sr-only">편</span>
@@ -132,7 +130,7 @@ const SearchResults = async ({ query }: SearchResultsProps) => {
 /** 검색하는 동안: 결과 자리에 회색 줄 3개 */
 export const SearchResultsSkeleton = () => {
   return (
-    <div aria-busy className="mt-6 flex flex-col gap-5">
+    <div aria-busy className="mt-6 flex flex-col gap-7">
       <p className="sr-only">검색하고 있어요</p>
       <div className="h-6 w-14 rounded-xs bg-fill-strong" />
       <ul className="flex flex-col gap-6">

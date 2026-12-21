@@ -50,7 +50,7 @@ export const getTicketCard = (row: ResumeTicketRow) => first(row.cards);
 
 /**
  * 이미 카드를 발급받은 티켓인지.
- * 카드를 영구 삭제해도 관람평은 남고 다시 발급할 수 없어서 관람평도 같이 봄
+ * 카드를 영구 삭제해도 관람 리뷰는 남고 다시 발급할 수 없어서 관람 리뷰도 같이 봄
  */
 export const isTicketIssued = (row: ResumeTicketRow) =>
   getTicketCard(row) !== null || first(row.reviews) !== null;

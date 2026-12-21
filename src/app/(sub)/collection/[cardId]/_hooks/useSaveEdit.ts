@@ -7,8 +7,8 @@ import { leaveEditToast } from "@/lib/cards/edit-toast";
 const TOAST_DURATION_MS = 2000;
 const NETWORK_ERROR = "연결이 불안정해요. 잠시 후 다시 시도해 주세요.";
 
-/** 카드 상세로. 링크로 바로 들어와 이전 화면이 없으면 replace */
-const goToCard = (router: ReturnType<typeof useRouter>, cardId: string) => {
+/** 들어온 화면(카드 상세 · 나의 기록)으로. 링크로 바로 들어와 이전 화면이 없으면 카드 상세로 replace */
+const goBack = (router: ReturnType<typeof useRouter>, cardId: string) => {
   if (window.history.length > 1) {
     router.back();
   } else {
@@ -17,7 +17,7 @@ const goToCard = (router: ReturnType<typeof useRouter>, cardId: string) => {
 };
 
 /**
- * 관람평 · 나의 감상 수정 공통: 저장하면 카드 상세로 돌아가고 안내(savedMessage)는 거기서 보여줌.
+ * 관람 리뷰 · 나의 감상 수정 공통: 저장하면 들어온 화면(카드 상세 · 나의 기록)으로 돌아가고 안내(savedMessage)는 거기서 보여줌.
  * 실패하면 쓴 내용을 둔 채 이 화면에 토스트
  */
 export const useSaveEdit = (cardId: string, savedMessage: string) => {
@@ -30,7 +30,7 @@ export const useSaveEdit = (cardId: string, savedMessage: string) => {
   // 저장 응답(revalidatePath)이 화면에 반영된 뒤에 돌아가기.
   // 응답을 받자마자 back하면 Next가 수정 화면 주소를 방문 기록에 다시 넣어서, 카드 상세 X를 눌러도 같은 카드가 또 나옴
   useEffect(() => {
-    if (saved) goToCard(router, cardId);
+    if (saved) goBack(router, cardId);
   }, [saved, router, cardId]);
 
   const showToast = (message: string) => {
@@ -62,7 +62,7 @@ export const useSaveEdit = (cardId: string, savedMessage: string) => {
 
   return {
     toastMessage,
-    leave: () => goToCard(router, cardId),
+    leave: () => goBack(router, cardId),
     save,
     isSaving: isPending || saved,
   };

@@ -3,7 +3,7 @@ import { MAX_RATING, TEXT_MAX_LENGTH } from "@/constants/review";
 
 const LENGTH_ERROR = `${TEXT_MAX_LENGTH}자까지 쓸 수 있어요.`;
 
-/** 관람평 수정 (클라이언트 · 서버 공통): 별점 + 관람 리뷰, 둘 다 필수 */
+/** 관람 리뷰 수정 (클라이언트 · 서버 공통): 별점 + 관람 리뷰, 둘 다 필수 */
 export const reviewEditSchema = z.object({
   rating: z
     .number()

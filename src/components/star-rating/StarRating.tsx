@@ -19,7 +19,7 @@ interface StarRatingProps {
   className?: string;
 }
 
-/** 별점 고르기: 1~5 정수, 누른 별까지 빨간 별 (티켓 인증 · 관람평 수정) */
+/** 별점 고르기: 1~5 정수, 누른 별까지 빨간 별 (티켓 인증 · 관람 리뷰 수정) */
 const StarRating = ({
   value,
   onChange,

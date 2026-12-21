@@ -17,12 +17,12 @@ interface MovieReviewsSectionProps {
   sort: ReviewSortValue;
   /** 정렬대로 앞에서 3개. 불러오기 실패면 null */
   reviews: MovieReview[] | null;
-  /** 실관람평 전체 개수 (get_movie_rating) */
+  /** 실관람 리뷰 전체 개수 (get_movie_rating) */
   totalCount: number;
 }
 
 /**
- * 영화 상세 실관람평: 제목 + 정렬, 카드 3개, 4개 이상이면 [실관람평 전체보기].
+ * 영화 상세 실관람 리뷰: 제목 + 정렬, 카드 3개, 4개 이상이면 [실관람 리뷰 전체보기].
  * 없으면 안내 한 줄 (정렬 · 전체보기 숨김)
  */
 const MovieReviewsSection = ({
@@ -40,22 +40,22 @@ const MovieReviewsSection = ({
           id={TITLE_ID}
           className="text-body1 font-semibold text-label-normal md:text-heading3"
         >
-          실관람평
+          실관람 리뷰
         </h2>
         {hasReviews && <ReviewSortButton sort={sort} />}
       </div>
 
       {reviews === null ? (
         <p className="text-body2 text-label-alternative">
-          실관람평을 불러오지 못했어요
+          실관람 리뷰를 불러오지 못했어요
         </p>
       ) : !hasReviews ? (
         <p className="text-body2 text-label-alternative">
-          아직 실관람평이 없어요
+          아직 실관람 리뷰가 없어요
         </p>
       ) : (
         <>
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-4">
             {reviews.map((review) => (
               <li key={review.id}>
                 <ReviewCard review={review} />
@@ -67,7 +67,7 @@ const MovieReviewsSection = ({
               href={withReviewSort(`/movies/${movieId}/reviews`, sort)}
               className={cn(buttonVariants({ variant: "outline" }))}
             >
-              실관람평 전체보기
+              실관람 리뷰 전체보기
             </Link>
           )}
         </>

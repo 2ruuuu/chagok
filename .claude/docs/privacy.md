@@ -41,7 +41,7 @@
 | 정보 | 기간 | 파기 |
 |---|---|---|
 | 티켓 사진 | 발급(verified_at) 후 90일 / 반려(reviewed_at) 후 30일 / released · holding은 올린 날부터 30일 / pending은 검수 끝날 때까지 | cron: Storage 삭제 -> image_path null |
-| 티켓 정보(지문) | 카드 · 관람평이 있는 동안, 둘 다 없으면 상영일(없으면 created_at)부터 1년. pending 제외, 사진 먼저 지워진 행만 | purge_expired_tickets (알림의 ticket_id는 null로) |
+| 티켓 정보(지문) | 카드 · 관람 리뷰가 있는 동안, 둘 다 없으면 상영일(없으면 created_at)부터 1년. pending 제외, 사진 먼저 지워진 행만 | purge_expired_tickets (알림의 ticket_id는 null로) |
 | 앱 문의 (inquiries) | 1년 (탈퇴하면 cascade) | purge_expired_inquiries |
 | 탈퇴 이유 (withdrawal_reasons) | 탈퇴한 날부터 1년. user id 없음 · 날짜만 (익명), '기타' 글에 개인정보가 섞일 수 있어서 행째 삭제 | purge_expired_withdrawal_reasons |
 | 로그인 기록 auth.audit_log_entries | 3개월 | purge_auth_audit_logs |
@@ -52,7 +52,7 @@
 - 매일 랭킹 cron(/api/cron/rankings, 00:00 KST)이 집계 전에 lib/retention/daily-cleanup.ts로 돌림. 단계마다 따로라 하나가 실패해도 나머지 · 집계는 진행, Vercel 로그 [cleanup]
 - 마이그레이션 20261213100000_retention_purge.sql · 20261215090000_withdrawal_reasons.sql (service_role만 실행)
 - 사진은 100장씩 최대 20번 (하루 2,000장, 남으면 다음 날 이어서). 100장인 이유: image_path를 비우는 .in()이 id를 URL에 넣어서 Supabase URL 한도 16KB(넘으면 520)에 걸림, 500장이면 약 19.5KB (Codex 리뷰 2026-12-13)
-- 카드를 지워도 관람평은 남음 (ticket-verify.md 6번) -> 처리방침에 적어 둠. 관람평 삭제는 지금 문의로
+- 카드를 지워도 관람 리뷰는 남음 (ticket-verify.md 6번) -> 처리방침에 적어 둠. 관람 리뷰 삭제는 지금 문의로
 
 메일로 온 탈퇴 요청 (로그인을 못 해서 앱에서 탈퇴할 수 없을 때, 수동)
 

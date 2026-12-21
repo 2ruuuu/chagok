@@ -94,7 +94,7 @@
 - 순서: avatars · ticket-images의 <user id>/ 파일 전부 -> tickets 정리 -> admin deleteUser
   - 사진이 먼저인 이유: 본인이 올린 파일이 Storage에 남아 있으면 Supabase가 계정 삭제를 막음
   - tickets: 행은 남기고(재가입 후 같은 티켓 재인증 방지) user_id null · image_path null, holding · pending은 released (주인 없는 티켓이 검수 목록에 안 남게)
-  - 나머지(프로필 · 카드 · 관람평 · 공감 · 알림 · 문의 · 랭킹)는 cascade
+  - 나머지(프로필 · 카드 · 관람 리뷰 · 공감 · 알림 · 문의 · 랭킹)는 cascade
 - 중간에 실패하면 계정은 남고 창 안에 안내, 다시 누르면 이어서 지움
 - 다른 기기의 access token은 만료(최대 1시간)까지 유효함 -> proxy가 프로필이 없어서 가입 단계로 보내고, 만료되면 /login
 - 카카오 · 구글 쪽 "연결된 서비스" 목록에는 차곡이 남음 (연결 끊기 API는 안 부름). 다시 로그인하면 새 계정으로 약관부터

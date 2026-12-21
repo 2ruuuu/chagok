@@ -54,15 +54,15 @@ const CompleteView = () => {
               alt=""
               fill
               sizes="100vw"
-              className="scale-125 object-cover opacity-40 blur-[40px]"
+              className="scale-125 object-cover blur-[20px]"
             />
-            <div className="absolute inset-0 bg-secondary-100/60" />
+            <div className="absolute inset-0 bg-neutral-90/50" />
           </div>
 
           <main className="flex flex-1 flex-col items-center pt-17">
             <div className="flex flex-col items-center gap-1 text-center">
               <div className="flex items-center gap-2.5">
-                <span className="holo-border relative rounded-full px-2 py-1 text-caption1 font-semibold text-static-white">
+                <span className="holo-border relative rounded-full bg-material-dimmer px-2 py-1 text-caption2 font-semibold backdrop-blur-[10px] before:p-0.5! text-static-white">
                   New
                 </span>
                 <h1 className="text-heading2 font-semibold text-static-white md:text-heading1">
@@ -82,15 +82,15 @@ const CompleteView = () => {
               />
             </div>
             {/* 카드 상세와 같은 안내 */}
-            <p aria-hidden className="mt-4 text-label3 text-neutral-60">
+            <p aria-hidden className="mt-2.5 text-label3 text-neutral-10">
               {flipped ? "다시 탭하면 앞면으로" : "탭하면 뒷면으로"}
             </p>
             {/* 등급 필드가 생기기 전에 저장된 진행 상태에는 tier가 없음 -> 기본 */}
             <Link
               href={cardTiersHref(ticket.tier ?? "standard")}
-              className="mt-3 flex items-center gap-1.5 rounded-xs text-label3 outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
+              className="mt-2 flex items-center gap-1.5 rounded-xs text-label3 outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
             >
-              <span className="text-neutral-30">
+              <span className="text-neutral-10">
                 {tierMessage(ticket.tier ?? "standard")}
               </span>
               <span className="font-semibold text-static-white underline">
@@ -99,7 +99,7 @@ const CompleteView = () => {
             </Link>
           </main>
 
-          <div className="mt-5 flex flex-col">
+          <div className="flex flex-col">
             {cardImage.canShare ? (
               <button
                 type="button"

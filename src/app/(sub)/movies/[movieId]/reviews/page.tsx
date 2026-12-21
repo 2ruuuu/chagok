@@ -13,7 +13,7 @@ import ReviewSortButton from "../_components/ReviewSortButton";
 import ReviewList from "./_components/ReviewList";
 
 /**
- * 실관람평 전체보기 (/movies/[TMDB id]/reviews): 헤더 영화 제목, "실관람평 N" + 정렬, 스크롤하면 20개씩 더, 하단 고정 버튼.
+ * 실관람 리뷰 전체보기 (/movies/[TMDB id]/reviews): 헤더 영화 제목, "실관람 리뷰 N" + 정렬, 스크롤하면 20개씩 더, 하단 고정 버튼.
  * 정렬은 영화 상세에서 고른 걸 이어받음 (?sort=)
  */
 const MovieReviewsPage = async ({
@@ -43,9 +43,9 @@ const MovieReviewsPage = async ({
         centerTitleOnDesktop
       />
 
-      <div className="mt-4 flex items-center justify-between">
+      <div className="mt-5 flex items-center justify-between">
         <h2 className="text-body1 font-semibold text-label-normal md:text-heading3">
-          실관람평 {rating.count.toLocaleString("ko-KR")}
+          실관람 리뷰 {rating.count.toLocaleString("ko-KR")}
         </h2>
         {reviews && reviews.length > 0 && <ReviewSortButton sort={sort} />}
       </div>
@@ -53,11 +53,11 @@ const MovieReviewsPage = async ({
       <div className="mt-4 flex flex-col">
         {reviews === null ? (
           <p className="text-body2 text-label-alternative">
-            실관람평을 불러오지 못했어요
+            실관람 리뷰를 불러오지 못했어요
           </p>
         ) : reviews.length === 0 ? (
           <p className="text-body2 text-label-alternative">
-            아직 실관람평이 없어요
+            아직 실관람 리뷰가 없어요
           </p>
         ) : (
           // 정렬이 바뀌면 목록을 처음부터 다시

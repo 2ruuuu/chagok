@@ -106,14 +106,14 @@ export type MovieDetail = {
   audienceTotal: number | null;
 };
 
-/** 관람객 평점 (차곡 관람평 별점 평균) */
+/** 관람객 평점 (차곡 관람 리뷰 별점 평균) */
 export type MovieRating = {
-  /** 평균 별점 (소수 첫째 자리), 관람평이 없으면 null */
+  /** 평균 별점 (소수 첫째 자리), 관람 리뷰가 없으면 null */
   average: number | null;
   count: number;
 };
 
-/** 실관람평 한 개 (get_movie_reviews). 작성자 id는 안 받음 */
+/** 실관람 리뷰 한 개 (get_movie_reviews). 작성자 id는 안 받음 */
 export type MovieReview = {
   id: string;
   nickname: string;

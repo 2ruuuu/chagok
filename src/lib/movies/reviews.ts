@@ -18,7 +18,7 @@ const reviewRowSchema = z.object({
 });
 
 /**
- * 영화(TMDB id)의 실관람평 (get_movie_reviews, 닉네임 · 사진 · 공감 수 · 내가 공감했는지).
+ * 영화(TMDB id)의 실관람 리뷰 (get_movie_reviews, 닉네임 · 사진 · 공감 수 · 내가 공감했는지).
  * 로그인 세션을 그대로 넘겨서 liked가 나한테 맞게 옴. 실패하면 null
  */
 export const getMovieReviews = async ({
@@ -42,7 +42,7 @@ export const getMovieReviews = async ({
   if (error) {
     // 개발 서버 + db push 전: 화면 확인용 목데이터 (mocks/movie-reviews.ts)
     if (MOCK_REVIEWS_ENABLED) return getMockReviews(sort, limit, offset);
-    console.error("[movie-reviews] 실관람평 조회 실패:", error.message);
+    console.error("[movie-reviews] 실관람 리뷰 조회 실패:", error.message);
     return null;
   }
   const parsed = z.array(reviewRowSchema).safeParse(data);

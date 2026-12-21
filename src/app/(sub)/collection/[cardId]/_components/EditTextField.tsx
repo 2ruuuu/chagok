@@ -38,7 +38,7 @@ const EditTextField = ({
           "relative mt-1 h-50 rounded-lg border bg-common-0/10 md:mt-2 md:h-60",
           error
             ? "border-status-danger"
-            : "border-line-alternative focus-within:border-label-normal",
+            : "border-line-normal focus-within:border-label-normal",
         )}
       >
         {/* maxLength: 최대 글자 수를 넘으면 입력이 막힘 */}
@@ -53,7 +53,7 @@ const EditTextField = ({
         />
         <p
           aria-hidden
-          className="pointer-events-none absolute right-4 bottom-4 text-caption2 text-label-alternative"
+          className="pointer-events-none absolute right-4 bottom-4 text-caption2 text-neutral-20"
         >
           {length}/{TEXT_MAX_LENGTH}
         </p>

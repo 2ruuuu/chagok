@@ -144,7 +144,7 @@ const ISSUE_ERRORS: Record<string, string> = {
 };
 
 /**
- * 카드 발급: 티켓 확정(verified) + 관람평(별점 · 리뷰) + 카드(메모 · 인증번호)를 issue_card 한 트랜잭션으로.
+ * 카드 발급: 티켓 확정(verified) + 관람 리뷰(별점 · 리뷰) + 카드(메모 · 인증번호)를 issue_card 한 트랜잭션으로.
  * 다른 액션과 달리 redirect하지 않고 인증번호를 돌려줌 -> 화면이 진행 상태에 넣고 발급 완료로 이동
  */
 export async function issueCard(input: {

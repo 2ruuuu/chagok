@@ -24,7 +24,7 @@ const SearchPage = async ({ searchParams }: PageProps<"/search">) => {
           <SearchResults query={query} />
         </Suspense>
       ) : (
-        <div className="mt-6 flex flex-col gap-10">
+        <div className="mt-6 flex flex-col gap-9">
           <RecentSearches />
           <PopularSearches />
         </div>

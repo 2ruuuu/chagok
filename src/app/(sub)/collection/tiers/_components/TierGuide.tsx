@@ -12,8 +12,9 @@ import TierStack from "./TierStack";
 
 const INFO_TITLE_ID = "tier-guide-title";
 
+// 보이는 크기는 시안(16)대로, 누르는 영역만 40. 넘치는 만큼(위아래 6)은 -my-1.5로 줄 높이 28에서 뺌
 const ARROW_CLASS =
-  "flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none transition-colors hover:bg-fill-normal focus-visible:outline-2 focus-visible:outline-primary-40";
+  "-my-1.5 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none transition-colors hover:bg-fill-normal focus-visible:outline-2 focus-visible:outline-primary-40";
 
 interface TierGuideProps {
   /** GUIDE_TIERS 순서대로 카드 포스터 */
@@ -41,7 +42,7 @@ const TierGuide = ({ posters, initialIndex }: TierGuideProps) => {
     );
 
   return (
-    <div className="mt-8 flex flex-col items-center md:mt-10">
+    <div className="mt-9.25 flex flex-col items-center md:mt-10">
       <TierStack
         posters={posters}
         activeIndex={index}
@@ -51,7 +52,7 @@ const TierGuide = ({ posters, initialIndex }: TierGuideProps) => {
 
       <ul
         aria-label="카드 테두리"
-        className="mt-8 grid w-full max-w-84 grid-cols-6 md:mt-10 md:max-w-96"
+        className="mt-8.25 grid w-full max-w-84 grid-cols-6 gap-0.5 md:mt-10 md:max-w-96"
       >
         {GUIDE_TIERS.map((item, itemIndex) => {
           const isActive = itemIndex === index;
@@ -63,11 +64,11 @@ const TierGuide = ({ posters, initialIndex }: TierGuideProps) => {
                 aria-current={isActive || undefined}
                 onClick={() => setIndex(itemIndex)}
                 className={cn(
-                  // 고른 썸네일만 흰 테두리 (테두리 자리는 늘 있어서 고를 때 안 밀림)
-                  "block w-full cursor-pointer rounded-lg border-2 p-0.5 outline-none transition-[opacity,border-color] focus-visible:outline-2 focus-visible:outline-primary-40",
+                  // 고른 썸네일만 흰 테두리 (바깥으로 그려서 고를 때 안 밀림)
+                  "block w-full cursor-pointer rounded-lg p-0.75 ring-2 outline-none transition-[opacity,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-40",
                   isActive
-                    ? "border-static-white"
-                    : "border-transparent opacity-50 hover:opacity-80",
+                    ? "ring-static-white"
+                    : "ring-transparent opacity-45 hover:opacity-80",
                 )}
               >
                 <MiniCard
@@ -82,19 +83,19 @@ const TierGuide = ({ posters, initialIndex }: TierGuideProps) => {
         })}
       </ul>
 
-      <div className="mt-3 flex items-center gap-5 md:mt-4">
+      <div className="mt-5 flex h-7 items-center gap-1.5">
         <button
           type="button"
           aria-label="이전 테두리"
           onClick={() => go(-1)}
           className={ARROW_CLASS}
         >
-          <Image src={ChevronLeftIcon} alt="" aria-hidden className="size-6" />
+          <Image src={ChevronLeftIcon} alt="" aria-hidden className="size-4" />
         </button>
         {/* 등급마다 글자 수가 달라도 화살표가 안 움직이게 폭 고정 */}
         <p
           aria-live="polite"
-          className="min-w-20 text-center text-heading3 font-semibold text-label-normal md:min-w-24 md:text-heading2"
+          className="min-w-18 text-center text-label1 text-static-white md:min-w-24 md:text-heading3"
         >
           {name}
         </p>
@@ -104,38 +105,38 @@ const TierGuide = ({ posters, initialIndex }: TierGuideProps) => {
           onClick={() => go(1)}
           className={ARROW_CLASS}
         >
-          <Image src={ChevronRightIcon} alt="" aria-hidden className="size-6" />
+          <Image src={ChevronRightIcon} alt="" aria-hidden className="size-4" />
         </button>
       </div>
 
       <section
         aria-labelledby={INFO_TITLE_ID}
-        className="mt-4 flex min-h-62 w-full flex-col rounded-2xl bg-background-elevated-normal p-5 md:mt-6 md:min-h-68 md:p-6"
+        className="mt-5 flex min-h-62.5 w-full flex-col gap-2 rounded-lg bg-common-0/8 px-5 py-4.5 md:mt-6 md:p-6"
       >
         <h2
           id={INFO_TITLE_ID}
-          className="text-body1 font-semibold text-label-normal md:text-heading3"
+          className="text-label1 text-static-white md:text-heading3"
         >
           {name}
         </h2>
-        <p className="mt-2 text-body2 text-label-alternative md:text-body1">
+        <p className="text-body3 text-neutral-20 md:text-body2">
           {guide.description}
         </p>
-        <h3 className="mt-5 text-label3 text-label-assistive md:text-label2">
+        <h3 className="border-t border-line-alternative pt-2 text-caption1 text-neutral-50 md:text-body3">
           해당 상영관
         </h3>
-        <ul className="mt-2.5 flex flex-wrap gap-2">
+        <ul className="flex flex-wrap gap-1 md:gap-1.5">
           {guide.screens.map((screen) => (
             <li
               key={screen}
-              className="rounded-md bg-fill-strong px-2.5 py-1 text-body3 font-semibold text-label-normal md:text-body2"
+              className="rounded-md bg-common-0/10 px-2 py-1 text-label3 text-static-white md:text-label2"
             >
               {screen}
             </li>
           ))}
         </ul>
         {guide.note && (
-          <p className="mt-3 text-body3 break-keep text-label-alternative md:text-body2">
+          <p className="text-body3 break-keep text-neutral-30 md:text-body2">
             {guide.note}
           </p>
         )}

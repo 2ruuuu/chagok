@@ -12,7 +12,7 @@ import { cardTier } from "./tier";
 
 export type CollectionCard = Ticket & {
   id: string;
-  /** 관람평 별점 (1~5 정수) */
+  /** 관람 리뷰 별점 (1~5 정수) */
   rating: number;
   /** 카드 받은 날 YYYY.MM.DD (KST). 홈 월별 막대 */
   collectedAt: string;

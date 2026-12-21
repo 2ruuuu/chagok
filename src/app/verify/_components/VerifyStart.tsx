@@ -41,7 +41,7 @@ const TOAST_DURATION_MS = 2000;
 
 // 어두운 화면의 보조 버튼 (앨범에서 업로드 · 취소하기)
 const SUB_BUTTON_CLASS =
-  "border-line-normal bg-common-0/10 text-body1 font-semibold text-static-white";
+  "gap-2 border-line-normal bg-common-0/10 text-body1 font-semibold text-static-white";
 
 /** 알아보지 못한 이유별 안내 (이유가 없으면 흐림 · 잘림 일반 안내 + 팁) */
 const UNREADABLE_NOTICES: Record<
@@ -362,7 +362,7 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
           {/* 티켓 일러스트 위로 빨간 선이 오르내림 */}
           <div
             aria-hidden
-            className="relative mt-6 h-56 w-40 overflow-hidden rounded-lg bg-neutral-99 md:h-70 md:w-50"
+            className="relative mt-5 h-56 w-40 overflow-hidden rounded-lg bg-neutral-99 md:h-70 md:w-50"
           >
             <Image
               src={ticketReading}
@@ -426,7 +426,11 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
           onBack={backToStart}
           actions={
             <>
-              <Button type="button" onClick={() => openPicker(source)}>
+              <Button
+                type="button"
+                className="gap-2"
+                onClick={() => openPicker(source)}
+              >
                 <Image
                   src={source === "camera" ? CameraIcon : ImageIcon}
                   alt=""
@@ -557,9 +561,7 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
           </p>
         </div>
         <div className="flex flex-1 items-center justify-center py-6">
-          {/* isolate: 빛(-z-10)이 카드 뒤에 오되 body 배경 뒤로 숨지 않게 */}
-          <div className="relative isolate">
-            {/* 카드 뒤 빛: 카드 중앙에 맞춤. 375 미만 화면에서 가로 스크롤이 생기지 않게 화면 폭까지만 */}
+          <div className="relative top-1.75 isolate">
             <SampleCardCarousel posters={samplePosters} />
           </div>
         </div>
@@ -577,7 +579,7 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
         {/* 데스크톱은 카메라가 없어 업로드만 */}
         <Button
           type="button"
-          className="xl:hidden"
+          className="gap-2 xl:hidden"
           onClick={() => openPicker("camera")}
         >
           <Image src={CameraIcon} alt="" aria-hidden className="size-6" />

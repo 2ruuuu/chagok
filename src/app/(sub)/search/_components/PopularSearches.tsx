@@ -21,7 +21,7 @@ const PopularSearches = () => {
   const { date, keywords } = popularSearches;
 
   return (
-    <section aria-labelledby={TITLE_ID} className="flex flex-col gap-3">
+    <section aria-labelledby={TITLE_ID} className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <h2
           id={TITLE_ID}
@@ -29,9 +29,7 @@ const PopularSearches = () => {
         >
           인기 검색어
         </h2>
-        <p className="text-caption1 text-label-alternative">
-          {formatBaseDate(date)}
-        </p>
+        <p className="text-caption1 text-neutral-50">{formatBaseDate(date)}</p>
       </div>
       <ol className="grid grid-flow-col grid-cols-2 grid-rows-4 gap-x-4">
         {keywords.map((keyword, index) => {
@@ -41,20 +39,20 @@ const PopularSearches = () => {
               <Link
                 href={`/search?q=${encodeURIComponent(keyword)}`}
                 onClick={() => addRecentSearch(keyword)}
-                className="flex items-center gap-4 rounded-xs py-2.5 outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
+                className="flex h-11 items-center gap-3 rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
               >
                 <span
                   className={cn(
-                    "w-3 shrink-0 text-center text-body1 font-semibold",
+                    "w-3.5 shrink-0 text-center text-label2 font-bold md:text-body1",
                     rank <= HIGHLIGHT_RANK
                       ? "text-primary-40"
-                      : "text-label-alternative",
+                      : "text-neutral-50",
                   )}
                 >
                   <span className="sr-only">{rank}위 </span>
                   <span aria-hidden>{rank}</span>
                 </span>
-                <span className="truncate text-body1 text-label-normal">
+                <span className="truncate text-label2 font-medium text-neutral-10 md:text-body1">
                   {keyword}
                 </span>
               </Link>
