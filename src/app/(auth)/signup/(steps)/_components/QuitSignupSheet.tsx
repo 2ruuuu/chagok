@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "@/app/(auth)/actions";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
@@ -16,11 +17,19 @@ interface QuitSignupSheetProps {
  */
 const QuitSignupSheet = ({ open, onClose }: QuitSignupSheetProps) => {
   const [quitting, setQuitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleQuit = async () => {
     setQuitting(true);
-    // 성공하면 액션이 /login 으로 redirect
-    await signOut();
+    setError(null);
+    try {
+      await signOut();
+    } catch (caught) {
+      // 성공하면 액션의 redirect가 에러로 옴 -> 그대로 넘겨야 이동함. 남는 건 연결 끊김 같은 진짜 실패
+      unstable_rethrow(caught);
+      setQuitting(false);
+      setError("그만두지 못했어요. 잠시 후 다시 시도해 주세요.");
+    }
   };
 
   return (
@@ -40,6 +49,11 @@ const QuitSignupSheet = ({ open, onClose }: QuitSignupSheetProps) => {
       <p className="px-2 text-body2 text-label-neutral">
         지금 그만두면 다음에 처음부터 다시 가입해야 해요.
       </p>
+      {error && (
+        <p role="alert" className="mt-2 px-2 text-body3 text-status-danger">
+          {error}
+        </p>
+      )}
 
       <div className="mt-8 flex flex-col gap-2">
         <Button type="button" onClick={onClose} disabled={quitting}>

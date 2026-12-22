@@ -30,16 +30,25 @@
 - 지금 /card-demo는 임시로 공개 (나중에 빼기)
 - proxy만 믿지 말고 서버 액션 안에서도 권한 체크 (예: setPassword는 가입 미완료 사용자만)
 
+## 실패 안내 (2026-12-22, 가입 · 로그인 · 재설정 공통)
+
+- 화면에서 서버 액션은 callAction((auth)/call-action.ts)으로 부르기: 연결이 끊기면 액션이 throw라서, 안 감싸면 버튼 · 시트가 잠긴 채 멈춤
+- 서버 에러는 setError 대신 serverError state에 (setError로 넣으면 isValid가 false라 같은 값으로 다시 못 누름)
+- "올바르지 않아요"는 진짜 틀렸을 때만: 로그인은 invalid_credentials, 인증번호는 429 뺀 4xx. 429 · 서버 오류는 문구 따로 + 로그
+- 비밀번호 · 인증번호 칸에 maxLength 쓰지 않기 (붙여넣으면 말없이 잘림)
+
 ## 회원가입 (이메일)
 
 1. /signup SignupForm -> checkSignupEmail: 형식 · 중복 확인만 (메일 안 보냄)
-2. 약관 시트 AgreementSheet -> sendSignupCode: 필수 약관 아니면 서버에서 거부, 성공하면 토스트 + /signup/verify?email=...&marketing=1
+2. 약관 시트 AgreementSheet -> sendSignupCode: 필수 항목(만 14세 이상 · 필수 약관) 아니면 서버에서 거부 (만 14세는 확인만 하고 DB에는 안 남김, 소셜 가입 agreeToTerms도 같음), 성공하면 토스트 + /signup/verify?email=...&marketing=1
 3. /signup/verify VerifyForm -> verifySignupCode: verifyOtp로 로그인 + record_signup_agreements. redirect 안 하고 AuthSuccess 애니메이션 1.5초 뒤 router.replace("/signup/password")
 4. /signup/password PasswordForm((auth)/_components, 재설정과 같이 씀) -> setPassword: 8~20자, 숫자 · 특수문자 (passwordRules로 체크 표시)
 5. /signup/nickname NicknameForm -> updateNickname: 한글 · 영문 · 숫자 2~20자, 중복이면 23505 -> /signup/complete
 6. /signup/complete: [시작하기] = <Link href="/" replace>
 
 - 인증 화면: email 쿼리 없으면 /signup으로, 5분 타이머(useCountdown), 재전송은 60초 쿨다운 후 sendSignupCode 다시 호출
+  - 보낸 시각을 이 탭의 sessionStorage에 남김 ((auth)/code-sent-at.ts, 가입 · 재설정 따로, 인증하면 지움) -> 새로고침해도 타이머가 이어짐
+  - 이메일 화면으로 돌아가 60초 안에 같은 이메일로 다시 누르면 새로 보내지 않고 인증 화면으로 (받은 번호를 그대로 씀)
 - setPassword: 뒤로 와서 같은 비밀번호 입력하면 same_password 에러 -> 성공으로 처리
 - 가입 완료 = 닉네임 && terms_agreed_at (proxy 기준). is_email_registered는 아직 닉네임만 봄 (닉네임 있고 약관 없는 계정은 재가입 대신 로그인하면 proxy가 약관으로 보냄)
 - 중간에 나간 계정은 같은 이메일로 다시 가입하면 그 계정 이어서 씀

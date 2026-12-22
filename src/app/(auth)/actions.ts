@@ -1,5 +1,6 @@
 "use server";
 
+import type { AuthError } from "@supabase/supabase-js";
 import { RedirectType, redirect } from "next/navigation";
 import type { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -49,6 +50,23 @@ const parse = <T extends z.ZodType>(schema: T, input: unknown) => {
   return { data: result.data as z.output<T>, error: null } as const;
 };
 
+const TOO_MANY_REQUESTS = "시도가 너무 많아요. 잠시 후 다시 시도해 주세요.";
+
+/**
+ * 인증번호 확인 실패 → 안내 문구. 번호 문제(4xx)와 요청이 너무 많음 · 서버 오류를 나눔
+ * (번호는 맞는데 서버가 잠깐 안 되는 걸 "올바르지 않아요"라고 하면 계속 다시 입력하게 됨)
+ */
+const codeErrorMessage = (action: string, error: AuthError | null) => {
+  if (error?.status === 429) {
+    return TOO_MANY_REQUESTS;
+  }
+  if (error?.status && error.status >= 400 && error.status < 500) {
+    return "인증번호가 올바르지 않거나 만료됐어요.";
+  }
+  console.error(`[${action}] 인증번호 확인 실패:`, error?.code, error);
+  return "인증번호를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.";
+};
+
 /** 가입 가능한 이메일인지 확인. 가능하면 null, 아니면 에러 메시지 */
 const checkEmailAvailable = async (
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -91,7 +109,7 @@ export async function checkSignupEmail(
 export async function sendSignupCode(
   input: SendSignupCodeInput,
 ): Promise<AuthActionResult> {
-  // 필수 약관이 true가 아니면 여기서 거부 → 동의 없이 메일이 나가지 않음
+  // 필수 항목(만 14세 이상 · 필수 약관)이 true가 아니면 여기서 거부 → 동의 없이 메일이 나가지 않음
   const { data, error: parseError } = parse(sendSignupCodeSchema, input);
   if (!data) {
     return { error: parseError };
@@ -139,7 +157,7 @@ export async function verifySignupCode(
     type: "email",
   });
   if (error) {
-    return { error: "인증번호가 올바르지 않거나 만료됐어요." };
+    return { error: codeErrorMessage("verifySignupCode", error) };
   }
 
   // 로그인 세션이 생긴 지금 동의 내역 저장. 인증번호는 이미 사용됐으므로
@@ -173,11 +191,16 @@ export async function setPassword(
   if (!userId) {
     redirect("/login");
   }
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("nickname")
     .eq("id", userId)
     .maybeSingle();
+  // 가입을 마쳤는지 모르는 채로 비밀번호를 바꾸지 않음
+  if (profileError) {
+    console.error("[setPassword] 프로필 조회 실패:", profileError);
+    return { error: "잠시 후 다시 시도해 주세요." };
+  }
   if (profile?.nickname) {
     return { error: "이미 가입을 마친 계정이에요." };
   }
@@ -287,7 +310,14 @@ export async function signIn(input: SignInInput): Promise<AuthActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(data);
   if (error) {
-    return { error: "이메일 또는 비밀번호가 올바르지 않아요." };
+    if (error.code === "invalid_credentials") {
+      return { error: "이메일 또는 비밀번호가 올바르지 않아요." };
+    }
+    if (error.status === 429) {
+      return { error: TOO_MANY_REQUESTS };
+    }
+    console.error("[signIn] 로그인 실패:", error.code, error);
+    return { error: "로그인하지 못했어요. 잠시 후 다시 시도해 주세요." };
   }
 
   redirect("/");
@@ -380,7 +410,7 @@ export async function verifyPasswordResetCode(
     type: "recovery",
   });
   if (error || !verified.session) {
-    return { error: "인증번호가 올바르지 않거나 만료됐어요." };
+    return { error: codeErrorMessage("verifyPasswordResetCode", error) };
   }
 
   await saveResetSession(verified.session);

@@ -13,6 +13,8 @@ export const MAX_NICKNAME_LENGTH = 20;
 export const EMAIL_CODE_LENGTH = 6;
 /** 인증번호 유효시간(초). Supabase 대시보드의 Email OTP Expiration과 같아야 함 */
 export const EMAIL_CODE_EXPIRES_IN = 300;
+/** 재전송 최소 간격(초). Supabase 이메일 발송 최소 간격(기본 60초)에 맞춤 */
+export const EMAIL_CODE_RESEND_COOLDOWN = 60;
 
 /**
  * 비밀번호 규칙. 화면의 ✓ 표시(8~20자 / 숫자,특수문자 포함)에서도
@@ -44,8 +46,9 @@ const emailCode = z
 /** /signup [다음] — 형식·중복만 확인 (메일 발송 X) */
 export const checkSignupEmailSchema = z.object({ email });
 
-/** 약관 동의. 필수 약관이 true가 아니면 서버에서 거부 */
+/** 약관 동의. 필수 항목(만 14세 이상 · 필수 약관)이 true가 아니면 서버에서 거부 */
 const agreements = z.object({
+  age: z.literal(true, { error: "만 14세 이상만 가입할 수 있어요." }),
   terms: z.literal(true, { error: "필수 약관에 동의해 주세요." }),
   privacy: z.literal(true, { error: "필수 약관에 동의해 주세요." }),
   marketing: z.boolean(),

@@ -19,6 +19,7 @@ const ResetVerifyForm = ({ email }: ResetVerifyFormProps) => {
 
   return (
     <CodeForm
+      purpose="reset"
       email={email}
       title={
         <>

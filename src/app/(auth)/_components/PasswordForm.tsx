@@ -6,6 +6,7 @@ import { type ReactNode, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import type { AuthActionResult } from "@/app/(auth)/actions";
+import { callAction } from "@/app/(auth)/call-action";
 import {
   MAX_PASSWORD_LENGTH,
   MIN_PASSWORD_LENGTH,
@@ -101,7 +102,7 @@ const PasswordForm = ({ title, submitLabel, action }: PasswordFormProps) => {
   // 성공하면 액션이 다음 화면으로 redirect → 돌아오는 값이 없을 수 있음
   const onSubmit = async (values: SetPasswordOutput) => {
     setServerError(null);
-    const result = await action(values);
+    const result = await callAction(() => action(values));
     if (result?.error) {
       setServerError(result.error);
     }
@@ -119,10 +120,10 @@ const PasswordForm = ({ title, submitLabel, action }: PasswordFormProps) => {
         <h1 className="text-heading1">{title}</h1>
         <div className="flex flex-col gap-3.5">
           <div className="flex flex-col gap-2">
+            {/* maxLength를 쓰지 않음: 긴 비밀번호를 붙여넣으면 말없이 잘려 저장됨 -> 길이는 규칙 표시와 스키마로 막음 */}
             <PasswordInput
               id="password"
               autoComplete="new-password"
-              maxLength={MAX_PASSWORD_LENGTH}
               placeholder="8자 이상의 비밀번호"
               labelText="비밀번호"
               {...register("password", {
@@ -144,7 +145,6 @@ const PasswordForm = ({ title, submitLabel, action }: PasswordFormProps) => {
             <PasswordInput
               id="passwordCheck"
               autoComplete="new-password"
-              maxLength={MAX_PASSWORD_LENGTH}
               placeholder="8자 이상의 비밀번호"
               labelText="비밀번호 확인"
               {...register("passwordCheck")}

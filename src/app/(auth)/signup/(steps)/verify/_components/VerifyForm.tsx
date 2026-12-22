@@ -30,6 +30,7 @@ const VerifyForm = ({ email, marketing }: VerifyFormProps) => {
   return (
     <>
       <CodeForm
+        purpose="signup"
         email={email}
         title={
           <>
@@ -41,11 +42,11 @@ const VerifyForm = ({ email, marketing }: VerifyFormProps) => {
         submitLabel="다음"
         reenterPath="/signup"
         verify={(code) => verifySignupCode({ email, code, marketing })}
-        // 이 화면은 약관 시트에서 필수 약관에 동의해야 들어올 수 있으므로 true로 보냄
+        // 이 화면은 약관 시트에서 필수 항목에 모두 동의해야 들어올 수 있으므로 true로 보냄
         resend={() =>
           sendSignupCode({
             email,
-            agreements: { terms: true, privacy: true, marketing },
+            agreements: { age: true, terms: true, privacy: true, marketing },
           })
         }
         onVerified={handleVerified}
