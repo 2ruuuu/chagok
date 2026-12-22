@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Splash from "@/components/splash/Splash";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/constants/site";
+import { INSTALLED_APP_QUERY } from "@/lib/installed-app";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -57,8 +58,7 @@ const SKIP_SPLASH_ON_RELOAD = `try{var n=performance.getEntriesByType("navigatio
  * 홈 화면 앱으로 열 때 CSS 파일이 오기 전 첫 그림이 흰색이 되지 않도록 html을 먼저 검게 칠함.
  * 스플래시가 끝나면(html[data-splash-done]) 원래 배경(globals.css의 body)으로 돌아감
  */
-const STANDALONE_LAUNCH_STYLE =
-  "@media (display-mode: standalone){html:not([data-splash-done]){background:#000}}";
+const APP_LAUNCH_STYLE = `@media ${INSTALLED_APP_QUERY}{html:not([data-splash-done]){background:#000}}`;
 
 const pretendard = localFont({
   src: "../assets/fonts/PretendardVariable.woff2",
@@ -74,7 +74,7 @@ const RootLayout = ({ children }: LayoutProps<"/">) => {
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: 고정 문자열 스크립트 (사용자 입력 없음) */}
         <script dangerouslySetInnerHTML={{ __html: SKIP_SPLASH_ON_RELOAD }} />
-        <style>{STANDALONE_LAUNCH_STYLE}</style>
+        <style>{APP_LAUNCH_STYLE}</style>
         {/* 아이콘 (public/icons, 원본 chagok-app-logo.png). 탭 아이콘(32)만 마크가 보이게 가운데를 잘라 크게 씀 */}
         <link rel="icon" href="/icons/icon-32.png" sizes="32x32" />
         <link rel="icon" href="/icons/icon-192.png" sizes="192x192" />
