@@ -24,14 +24,19 @@ const LogoutButton = () => {
 
   const handleLogout = () => {
     setError(null);
-    // 작성 중이던 인증(리뷰 · 나만 보는 메모)이 같은 탭에서 로그인한 다른 사람에게 보이지 않게
-    useVerifyStore.getState().reset();
     startTransition(async () => {
       try {
         await signOut();
       } catch (caught) {
-        // 성공하면 액션의 redirect가 에러로 옴 -> 그대로 넘겨야 이동함. 남는 건 연결 끊김 같은 진짜 실패
-        unstable_rethrow(caught);
+        try {
+          // 성공하면 액션의 redirect가 에러로 옴 -> 그대로 넘겨야 이동함
+          unstable_rethrow(caught);
+        } catch (redirectError) {
+          // 작성 중이던 인증(리뷰 · 나만 보는 메모)이 같은 탭에서 로그인한 다른 사람에게 보이지 않게
+          useVerifyStore.getState().reset();
+          throw redirectError;
+        }
+        // 남는 건 연결 끊김 같은 진짜 실패 (쓰던 인증은 그대로 둠)
         setError("로그아웃하지 못했어요. 잠시 후 다시 시도해 주세요.");
       }
     });

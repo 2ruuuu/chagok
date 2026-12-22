@@ -49,13 +49,17 @@ const MyPage = async () => {
 
   // /my는 proxy가 로그인한 사람만 들여보냄 (비로그인이면 여기까지 안 옴)
   // 비로그인(임시 공개 중)이면 목데이터 프로필
-  const { data: profile } = userId
+  const { data: profile, error: profileError } = userId
     ? await supabase
         .from("profiles")
         .select("nickname, avatar_path")
         .eq("id", userId)
         .maybeSingle()
-    : { data: mockProfile };
+    : { data: mockProfile, error: null };
+  // 잠깐 실패한 걸 닉네임 · 사진이 없는 것처럼 보이지 않게 에러 화면으로
+  if (profileError) {
+    throw new Error(`프로필 조회 실패: ${profileError.message}`);
+  }
 
   const { cardCount, memoCount: commentCount } = userId
     ? await getMyCardCounts(supabase, userId)

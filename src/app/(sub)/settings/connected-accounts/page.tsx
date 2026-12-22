@@ -1,3 +1,4 @@
+import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import Link from "next/link";
 import PageHeader from "@/components/page-header/PageHeader";
 import { maskEmail } from "@/lib/mask-email";
@@ -46,7 +47,12 @@ const ConnectedAccountsPage = async () => {
   const supabase = await createClient();
   const {
     data: { user },
+    error,
   } = await supabase.auth.getUser();
+  // 로그인했는데 조회가 실패하면 에러 화면으로 (아래 목데이터는 비로그인일 때만)
+  if (error && !isAuthSessionMissingError(error)) {
+    throw new Error(`계정 조회 실패: ${error.message}`);
+  }
 
   const accounts: ConnectedAccount[] = user
     ? (user.identities ?? []).map((identity) => {

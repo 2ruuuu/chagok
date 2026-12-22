@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
+import { unstable_rethrow } from "next/navigation";
 import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import ProfileEditIcon from "@/assets/icons/profile-edit.svg";
@@ -22,6 +23,7 @@ import AvatarSheet from "./AvatarSheet";
 
 const FORM_ID = "profile-edit-form";
 const TOAST_DURATION_MS = 2000;
+const NETWORK_ERROR = "연결이 불안정해요. 잠시 후 다시 시도해 주세요.";
 
 /** 사진 상태: 원래 사진 그대로 / 새로 고른 사진(미리보기) / 기본 이미지로 */
 type AvatarState =
@@ -44,7 +46,7 @@ const ProfileEditForm = ({ nickname, avatarUrl }: ProfileEditFormProps) => {
     setValue,
     setFocus,
     clearErrors,
-    formState: { errors, isValid, isSubmitting },
+    formState: { errors, isSubmitting },
   } = useForm<ProfileInput, unknown, ProfileOutput>({
     resolver: zodResolver(profileSchema), // 서버와 같은 스키마로 검증
     // 한글 조합 중(ㅊ, ㅗ)에는 규칙에 걸리므로 포커스가 빠질 때 검사 (입력하면 에러 지움)
@@ -90,11 +92,11 @@ const ProfileEditForm = ({ nickname, avatarUrl }: ProfileEditFormProps) => {
     avatar.action === "upload" ||
     (avatar.action === "remove" && avatarUrl !== null);
   // 바뀐 게 있고 규칙에 맞을 때만 저장 가능
-  // (지운 직후에는 isValid가 갱신되기 전일 수 있어서 빈 값도 직접 막음)
+  // (isValid는 blur 뒤에야 바뀌어서, 입력하는 동안 바로 켜고 끄려고 직접 검사)
   const canSave =
     (nicknameChanged || avatarChanged) &&
-    isValid &&
-    nicknameValue.trim().length > 0 &&
+    !errors.nickname &&
+    profileSchema.safeParse({ nickname: nicknameValue }).success &&
     !isSubmitting;
 
   const clearNickname = () => {
@@ -140,14 +142,20 @@ const ProfileEditForm = ({ nickname, avatarUrl }: ProfileEditFormProps) => {
       formData.set("avatar", avatar.file);
     }
 
-    // 성공하면 액션이 /my로 redirect → 돌아오는 값이 없을 수 있음
-    const result = await updateProfile(formData);
-    if (result?.error) {
-      if (result.error.includes("닉네임")) {
-        setError("nickname", { message: result.error });
-      } else {
-        showToast(result.error);
+    try {
+      // 성공하면 액션이 /my로 redirect → 돌아오는 값이 없을 수 있음
+      const result = await updateProfile(formData);
+      if (result?.error) {
+        if (result.error.includes("닉네임")) {
+          setError("nickname", { message: result.error });
+        } else {
+          showToast(result.error);
+        }
       }
+    } catch (caught) {
+      // 성공하면 액션의 redirect가 에러로 옴 -> 그대로 넘겨야 이동함. 남는 건 연결 끊김 같은 진짜 실패
+      unstable_rethrow(caught);
+      showToast(NETWORK_ERROR);
     }
   };
 

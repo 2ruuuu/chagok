@@ -1,6 +1,9 @@
 "use server";
 
-import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  isAuthSessionMissingError,
+  type SupabaseClient,
+} from "@supabase/supabase-js";
 import { RedirectType, redirect } from "next/navigation";
 import { AVATAR_BUCKET } from "@/lib/avatar";
 import { TICKET_IMAGE_BUCKET } from "@/lib/retention/daily-cleanup";
@@ -80,6 +83,8 @@ const saveReason = async ({ reason, detail }: WithdrawOutput) => {
   if (error) console.error("[withdraw] 이유 저장 실패:", error.code);
 };
 
+const WITHDRAW_ERROR = "탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요.";
+
 /** 회원 탈퇴 → 완료 화면 /withdrawn (replace) */
 export const withdraw = async (
   input: WithdrawFormValues,
@@ -95,14 +100,24 @@ export const withdraw = async (
   // 되돌릴 수 없는 작업이라 getClaims(서명만 확인) 대신 실제 계정 확인
   const {
     data: { user },
+    error: userError,
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) {
+    // 로그인이 풀렸거나(세션 없음 · 401) 이미 없는 계정(403 · 404)만 로그인으로, 나머지는 잠깐 실패한 것
+    const isLoggedOut =
+      !userError ||
+      isAuthSessionMissingError(userError) ||
+      [401, 403, 404].includes(userError.status ?? 0);
+    if (isLoggedOut) redirect("/login");
+    console.error("[withdraw] 계정 확인 실패:", userError);
+    return { error: WITHDRAW_ERROR };
+  }
 
   try {
     await deleteAccount(user.id);
   } catch (error) {
     console.error("[withdraw] 탈퇴 실패:", error);
-    return { error: "탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요." };
+    return { error: WITHDRAW_ERROR };
   }
 
   await saveReason(parsed.data);

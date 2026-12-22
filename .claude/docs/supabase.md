@@ -135,10 +135,10 @@ notices (20261221090000 · 20261221100000)
 rankings · ranking_runs (20261123090000)
 
 - rankings: 마지막 집계 결과 (user_id, rank 공동 순위, card_count, reached_at 지금 장수가 된 시각, nickname · avatar_path 집계 때 복사)
-- profiles는 본인 것만 조회라 닉네임 · 사진을 집계 때 같이 저장 -> 닉네임 · 사진 바꿔도 다음 집계 전까지 예전 값
+- profiles는 본인 것만 조회라 닉네임 · 사진을 집계 때 같이 저장 -> 닉네임은 바꿔도 다음 집계 전까지 예전 값, 사진은 옛 파일을 바로 지우니까 저장할 때 rankings.avatar_path도 같이 바꿈 (my/edit/actions.ts, admin-client)
 - ranking_runs: 1행 (counted_until = 셈한 기준 시각, ranked_count = 순위에 든 사람 수)
 - 순위 변화 (20261123100000): rankings.prev_rank (지난 집계 순위, 없으면 null = NEW), ranking_runs.prev_counted_until (null이면 첫 집계 -> 변화 안 보여줌)
-- 둘 다 로그인한 사람 누구나 조회, 쓰기는 refresh_rankings로만
+- 둘 다 로그인한 사람 누구나 조회, 쓰기는 서버만 (refresh_rankings, 프로필 사진 바꿀 때 avatar_path)
 
 ## RPC
 
