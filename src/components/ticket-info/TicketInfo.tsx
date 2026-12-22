@@ -12,10 +12,10 @@ const TicketInfo = ({ ticket }: TicketInfoProps) => {
   return (
     <div className="flex flex-col items-center gap-1 text-center">
       <p className="text-heading2 text-static-white">{ticket.title}</p>
-      <p className="flex items-center gap-2 text-body2 text-neutral-15">
+      <p className="flex items-center gap-1.5 text-body2 text-neutral-15">
         {meta.map((text, i) => (
           <Fragment key={text}>
-            {i > 0 && <span aria-hidden className="h-3 w-px bg-neutral-60" />}
+            {i > 0 && <span aria-hidden className="h-3 w-px bg-line-normal" />}
             <span>{text}</span>
           </Fragment>
         ))}

@@ -29,7 +29,8 @@ const PasswordInput = ({ id, ...props }: PasswordInputProps) => {
           aria-pressed={visible}
           aria-controls={id}
           // TextInput의 suffix 영역이 pointer-events-none이라 버튼만 클릭 가능하게
-          className="pointer-events-auto flex size-6 cursor-pointer items-center justify-center rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
+          // 시안: 32 상자를 입력창 오른쪽 끝에서 8 띄움 (suffix 영역 여백 16 - 8)
+          className="pointer-events-auto -mr-2 flex size-8 cursor-pointer items-center justify-center rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
         >
           {/* 버튼의 aria-label이 이름 역할을 하므로 이미지는 꾸밈 */}
           <Image src={visible ? EyeOffIcon : EyeIcon} alt="" aria-hidden />

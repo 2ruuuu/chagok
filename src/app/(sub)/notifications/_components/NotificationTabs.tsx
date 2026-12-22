@@ -18,11 +18,11 @@ interface NotificationTabsProps {
  */
 const NotificationTabs = ({ current }: NotificationTabsProps) => {
   return (
-    // 헤더(h-14) 바로 아래에 붙어서 같이 고정 (데스크톱은 상단 헤더 TopNav h-18 아래), 레이아웃 px-5를 상쇄해서 밑줄이 끝까지
+    // 헤더(h-12) 바로 아래에 붙어서 같이 고정 (데스크톱은 상단 헤더 TopNav h-18 아래), 레이아웃 px-5를 상쇄해서 밑줄이 끝까지
     <div
       role="tablist"
       aria-label="알림 종류"
-      className="sticky top-14 z-20 xl:top-18 -mx-5 flex border-b border-line-normal bg-background-alternative"
+      className="sticky top-12 z-20 xl:top-18 -mx-5 flex h-12 border-b border-neutral-70 bg-background-alternative md:h-14"
     >
       {TABS.map((tab) => {
         const selected = tab.id === current;
@@ -37,10 +37,10 @@ const NotificationTabs = ({ current }: NotificationTabsProps) => {
             aria-selected={selected}
             aria-controls={`notifications-panel-${tab.id}`}
             className={cn(
-              "relative flex h-12 flex-1 md:h-14 items-center justify-center text-body1 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-40",
+              "relative flex flex-1 items-center justify-center text-body1 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-40",
               selected
                 ? "font-semibold text-label-normal after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-label-normal"
-                : "font-medium text-label-assistive",
+                : "text-neutral-50",
             )}
           >
             {tab.label}

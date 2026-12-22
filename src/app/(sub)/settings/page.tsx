@@ -1,33 +1,49 @@
 import Image from "next/image";
 import Link from "next/link";
-import ChevronRightIcon from "@/assets/icons/chevron-right.svg";
+import ChevronRightIcon from "@/assets/icons/chevron-right-gray.svg";
 import TmdbLogo from "@/assets/icons/tmdb.svg";
 import PageHeader from "@/components/page-header/PageHeader";
 import { APP_VERSION } from "@/constants/app";
+import LogoutButton from "./_components/LogoutButton";
+import SettingsToast from "./_components/SettingsToast";
 import { SETTINGS_SECTIONS } from "./_constants";
 
-const SettingsPage = () => {
+/** 하위 화면에서 보내고 돌아올 때 (?sent=) 보여줄 토스트 */
+const SENT_MESSAGES: Record<string, string> = {
+  contact: "문의를 보냈어요",
+};
+
+const SettingsPage = async ({ searchParams }: PageProps<"/settings">) => {
+  const { sent } = await searchParams;
+  const sentMessage =
+    typeof sent === "string" ? (SENT_MESSAGES[sent] ?? null) : null;
+
   return (
     <>
       <PageHeader title="설정" back={{ fallback: "/my" }} />
+      <SettingsToast message={sentMessage} />
 
-      <div className="flex flex-col gap-6 pt-6 md:gap-8">
+      <div className="flex flex-col gap-5 pt-7.5 md:gap-8">
         {SETTINGS_SECTIONS.map((section) => {
           const titleId = `settings-${section.title}`;
           return (
             <section key={section.title} aria-labelledby={titleId}>
               <h2
                 id={titleId}
-                className="text-body1 font-semibold md:text-heading3"
+                className="px-2.5 text-body1 font-semibold text-neutral-15 md:text-heading3"
               >
                 {section.title}
               </h2>
-              <ul className="mt-3 divide-y divide-line-alternative overflow-hidden rounded-xl border border-line-alternative bg-background-elevated-normal">
+              <ul className="mt-5">
                 {section.items.map((item) => (
-                  <li key={item.href}>
+                  <li
+                    key={item.href}
+                    // 테두리를 줄마다 그려서 줄 높이(48)에 포함 (시안)
+                    className="h-12 overflow-hidden border-x border-t border-line-normal bg-common-0/10 first:rounded-t-lg last:rounded-b-lg last:border-b md:h-14"
+                  >
                     <Link
                       href={item.href}
-                      className="flex h-14 items-center justify-between px-4 text-body2 font-medium outline-none transition-colors hover:bg-fill-alternative focus-visible:outline-2 focus-visible:outline-primary-40 md:h-16 md:px-5 md:text-body1"
+                      className="flex h-full items-center justify-between px-3.75 text-body2 font-medium outline-none transition-colors hover:bg-fill-alternative focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-40 md:px-5 md:text-body1"
                     >
                       {item.label}
                       <Image
@@ -44,6 +60,8 @@ const SettingsPage = () => {
           );
         })}
       </div>
+
+      <LogoutButton />
 
       <footer className="mt-6 flex flex-col items-center gap-4 pb-[max(2rem,env(safe-area-inset-bottom))] text-center text-caption1 text-label-alternative">
         <p>차곡 v{APP_VERSION}.</p>

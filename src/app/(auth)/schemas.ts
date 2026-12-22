@@ -9,12 +9,13 @@ export const MIN_PASSWORD_LENGTH = 8;
 export const MAX_PASSWORD_LENGTH = 20;
 export const MIN_NICKNAME_LENGTH = 2;
 export const MAX_NICKNAME_LENGTH = 20;
-export const SIGNUP_CODE_LENGTH = 6;
+/** 이메일 인증번호 자릿수 (가입 · 비밀번호 재설정 공통). Supabase 대시보드의 Email OTP Length와 같아야 함 */
+export const EMAIL_CODE_LENGTH = 6;
 /** 인증번호 유효시간(초). Supabase 대시보드의 Email OTP Expiration과 같아야 함 */
-export const SIGNUP_CODE_EXPIRES_IN = 300;
+export const EMAIL_CODE_EXPIRES_IN = 300;
 
 /**
- * 비밀번호 규칙. 화면의 ✓ 표시(8-20자 이내 / 숫자,특수문자 포함)에서도
+ * 비밀번호 규칙. 화면의 ✓ 표시(8~20자 / 숫자,특수문자 포함)에서도
  * 같은 함수를 써서 스키마와 표시가 어긋나지 않게 함.
  */
 export const passwordRules = {
@@ -33,6 +34,13 @@ const email = z
   .toLowerCase()
   .pipe(z.email({ error: "올바른 이메일 형식이 아니에요." }));
 
+const emailCode = z
+  .string()
+  .trim()
+  .regex(new RegExp(`^\\d{${EMAIL_CODE_LENGTH}}$`), {
+    error: `인증번호 ${EMAIL_CODE_LENGTH}자리를 입력해 주세요.`,
+  });
+
 /** /signup [다음] — 형식·중복만 확인 (메일 발송 X) */
 export const checkSignupEmailSchema = z.object({ email });
 
@@ -43,7 +51,7 @@ const agreements = z.object({
   marketing: z.boolean(),
 });
 
-/** /signup 약관 시트 [동의하고 인증 번호 받기], /signup/verify 재전송 */
+/** /signup 약관 시트 [동의하고 인증번호 받기], /signup/verify 재전송 */
 export const sendSignupCodeSchema = z.object({ email, agreements });
 
 /** /signup/nickname 약관 시트 (소셜 가입자 등 약관 기록이 없는 계정) */
@@ -52,23 +60,18 @@ export const agreeToTermsSchema = z.object({ agreements });
 /** /signup/verify — 인증번호 확인 */
 export const verifySignupCodeSchema = z.object({
   email,
-  code: z
-    .string()
-    .trim()
-    .regex(new RegExp(`^\\d{${SIGNUP_CODE_LENGTH}}$`), {
-      error: `인증번호 ${SIGNUP_CODE_LENGTH}자리를 입력해 주세요.`,
-    }),
+  code: emailCode,
   /** 약관 시트에서 받은 마케팅 수신 동의 (인증 성공 시 profiles에 저장) */
   marketing: z.boolean(),
 });
 
-/** /signup/password */
+/** /signup/password · /find-password/password (가입 · 재설정 공통) */
 export const setPasswordSchema = z
   .object({
     password: z
       .string()
       .refine(passwordRules.length, {
-        error: `비밀번호는 ${MIN_PASSWORD_LENGTH}-${MAX_PASSWORD_LENGTH}자로 입력해 주세요.`,
+        error: `비밀번호는 ${MIN_PASSWORD_LENGTH}~${MAX_PASSWORD_LENGTH}자로 입력해 주세요.`,
       })
       .refine(passwordRules.numberAndSpecial, {
         error: "숫자와 특수문자를 포함해 주세요.",
@@ -103,6 +106,15 @@ export const signInSchema = z.object({
   password: z.string().min(1, { error: "비밀번호를 입력해 주세요." }),
 });
 
+/** /find-password [인증번호 전송] · /find-password/verify 재전송 */
+export const sendPasswordResetCodeSchema = z.object({ email });
+
+/** /find-password/verify [확인] */
+export const verifyPasswordResetCodeSchema = z.object({
+  email,
+  code: emailCode,
+});
+
 // useForm<...Input>에 넣는 타입 (trim 등 변환 전 값)
 export type CheckSignupEmailInput = z.input<typeof checkSignupEmailSchema>;
 export type SendSignupCodeInput = z.input<typeof sendSignupCodeSchema>;
@@ -111,3 +123,9 @@ export type VerifySignupCodeInput = z.input<typeof verifySignupCodeSchema>;
 export type SetPasswordInput = z.input<typeof setPasswordSchema>;
 export type UpdateNicknameInput = z.input<typeof updateNicknameSchema>;
 export type SignInInput = z.input<typeof signInSchema>;
+export type SendPasswordResetCodeInput = z.input<
+  typeof sendPasswordResetCodeSchema
+>;
+export type VerifyPasswordResetCodeInput = z.input<
+  typeof verifyPasswordResetCodeSchema
+>;

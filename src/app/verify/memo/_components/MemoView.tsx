@@ -1,10 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import Toast from "@/components/toast/Toast";
 import TextStep from "../../_components/TextStep";
 import VerifyStepGuard from "../../_components/VerifyStepGuard";
+import { NETWORK_ERROR } from "../../_constants";
 import { MOCK_TICKET_ID } from "../../_mocks/recognized";
 import {
   type RecognizedTicket,
@@ -45,19 +46,25 @@ const MemoView = () => {
     }
     startIssue(async () => {
       const { rating, review } = useVerifyStore.getState();
-      const result = await issueCard({
-        ticketId: ticket.ticketId,
-        seat: ticket.seat || null,
-        rating,
-        review,
-        memo,
-      });
-      if (result.error !== null) {
-        showToast(result.error);
-        return;
+      try {
+        const result = await issueCard({
+          ticketId: ticket.ticketId,
+          seat: ticket.seat || null,
+          rating,
+          review,
+          memo,
+        });
+        if (result.error !== null) {
+          showToast(result.error);
+          return;
+        }
+        issue(result.certificateId, result.cardId);
+        router.replace("/verify/complete");
+      } catch (error) {
+        unstable_rethrow(error); // 로그인이 풀렸으면 redirect가 에러로 옴
+        // 쓴 내용은 남아 있고, 서버에서 이미 발급됐어도 다시 누르면 그 카드로 이어짐 (issueCard)
+        showToast(NETWORK_ERROR);
       }
-      issue(result.certificateId, result.cardId);
-      router.replace("/verify/complete");
     });
   };
 

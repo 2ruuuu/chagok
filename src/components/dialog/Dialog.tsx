@@ -46,7 +46,7 @@ const Dialog = ({
         onClose();
       }}
       className={cn(
-        "m-auto w-[calc(100%-2.5rem)] max-w-83.75 rounded-2xl bg-neutral-80 p-5 text-static-white backdrop:bg-material-dimmer",
+        "m-auto w-[calc(100%-2.5rem)] max-w-78.25 rounded-lg bg-neutral-80 px-4 pt-6 pb-4 text-static-white backdrop:bg-material-dimmer",
         className,
       )}
     >

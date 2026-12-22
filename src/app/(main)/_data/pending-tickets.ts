@@ -2,12 +2,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { StaticImageData } from "next/image";
 import type { RecognizedTicket } from "@/app/verify/_stores/useVerifyStore";
 import projectorImage from "@/assets/imgs/chagok-projector.png";
+import { showtimeParts, theaterLabel } from "@/lib/ticket/display";
 import {
-  buildRecognizedTicket,
-  showtimeParts,
-  theaterLabel,
-} from "@/lib/ticket/display";
-import type { Chain } from "@/lib/ticket/normalize";
+  RESUME_TICKET_SELECT,
+  type ResumeTicketRow,
+  toResumeTicket,
+} from "@/lib/ticket/resume";
 
 /**
  * 홈 "확인 중인 티켓" (검수 대상 티켓, ticket-verify.md).
@@ -39,40 +39,12 @@ const REJECT_REASONS: Record<string, string> = {
 const REJECTED_VISIBLE_MS = 7 * 24 * 60 * 60 * 1000;
 const LIMIT = 20;
 
-type MovieRow = {
-  title: string;
-  original_title: string;
-  poster_url: string | null;
-  production_year: string | null;
-  runtime: number | null;
-  director: string;
-  cast_members: string[];
-  grade: string;
-  released_on: string | null;
-  country: string;
-  genres: string[];
-};
-
-type TicketRow = {
-  id: string;
+type TicketRow = ResumeTicketRow & {
   status: "pending" | "verified" | "rejected";
-  chain: Chain | null;
-  theater: string | null;
-  screen: string | null;
-  screened_at: string | null;
-  seats: string[];
-  seat: string | null;
   movie_title: string | null;
   reject_reason: string | null;
   reviewed_at: string | null;
-  extracted: { theater?: string | null } | null;
-  movies: MovieRow | null;
-  /** 1:1이라 객체로 오지만 혹시 배열이어도 처리 */
-  cards: { id: string } | { id: string }[] | null;
 };
-
-const hasCard = (cards: TicketRow["cards"]) =>
-  Array.isArray(cards) ? cards.length > 0 : cards !== null;
 
 /**
  * 확인을 요청한(requested_at 있는) 내 티켓 중 아직 할 일이 남은 것.
@@ -84,9 +56,7 @@ export const getPendingTickets = async (
 ): Promise<PendingTicket[]> => {
   const { data, error } = await supabase
     .from("tickets")
-    .select(
-      "id, status, chain, theater, screen, screened_at, seats, seat, movie_title, reject_reason, reviewed_at, extracted, movies(title, original_title, poster_url, production_year, runtime, director, cast_members, grade, released_on, country, genres), cards(id)",
-    )
+    .select(`${RESUME_TICKET_SELECT}, movie_title, reject_reason, reviewed_at`)
     .eq("user_id", userId)
     .not("requested_at", "is", null)
     .in("status", ["pending", "verified", "rejected"])
@@ -101,7 +71,6 @@ export const getPendingTickets = async (
 
   const now = Date.now();
   return data.flatMap((row): PendingTicket[] => {
-    if (row.status === "verified" && hasCard(row.cards)) return [];
     if (
       row.status === "rejected" &&
       row.reviewed_at &&
@@ -136,37 +105,8 @@ export const getPendingTickets = async (
       ];
     }
 
-    // 승인된 티켓은 영화 · 상영일시가 항상 있음 (approve_ticket이 확인)
-    if (!movie || !screenedAt) return [];
-    return [
-      {
-        ...base,
-        status: "approved",
-        ticket: buildRecognizedTicket({
-          ticketId: row.id,
-          movie: {
-            title: movie.title,
-            originalTitle: movie.original_title,
-            poster: movie.poster_url ?? "",
-            productionYear: movie.production_year ?? "",
-            runtime: movie.runtime,
-            director: movie.director,
-            cast: movie.cast_members,
-            grade: movie.grade,
-            releasedAt: movie.released_on ?? "",
-            country: movie.country,
-            genres: movie.genres,
-          },
-          chain: row.chain,
-          theater: row.theater,
-          rawTheater: row.extracted?.theater ?? null,
-          screen: row.screen,
-          screenedAt,
-          seats: row.seats,
-          seat: row.seat,
-          needsReview: false,
-        }),
-      },
-    ];
+    // 승인됐지만 이미 카드를 받은 티켓은 null
+    const ticket = toResumeTicket(row);
+    return ticket ? [{ ...base, status: "approved", ticket }] : [];
   });
 };

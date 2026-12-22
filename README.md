@@ -52,11 +52,24 @@
 
 데스크톱 기준 (모바일 퍼스트로 만들고 태블릿 · 데스크톱 반응형 추가, 데이터는 시연용 데모 데이터)
 
-| 홈 | 내 수집 현황 · 인기 영화 |
-| --- | --- |
-| <img src="docs/screenshots/home.webp" alt="홈: 인사말과 내 카드 캐러셀" /> | <img src="docs/screenshots/home-stats.webp" alt="홈: 이번 달 수집 현황과 요즘 인기 있는 영화" /> |
-| **컬렉션** | **랭킹** |
-| <img src="docs/screenshots/collection.webp" alt="컬렉션: 연도별 카드 그리드" /> | <img src="docs/screenshots/ranking.webp" alt="랭킹: 내 순위 패널과 시상대 · 순위 목록" /> |
+<table>
+  <tr>
+    <th>홈</th>
+    <th>내 수집 현황 · 인기 영화</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/home.webp" alt="홈: 인사말과 내 카드 캐러셀" /></td>
+    <td><img src="docs/screenshots/home-stats.webp" alt="홈: 이번 달 수집 현황과 요즘 인기 있는 영화" /></td>
+  </tr>
+  <tr>
+    <th>컬렉션</th>
+    <th>랭킹</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/collection.webp" alt="컬렉션: 연도별 카드 그리드" /></td>
+    <td><img src="docs/screenshots/ranking.webp" alt="랭킹: 내 순위 패널과 시상대 · 순위 목록" /></td>
+  </tr>
+</table>
 
 ## 티켓 인증
 

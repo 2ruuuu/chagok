@@ -1,0 +1,10 @@
+{
+  "name": "차곡 시안 수치 뽑기",
+  "id": "chagok-figma-spec",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "documentAccess": "dynamic-page",
+  "editorType": ["figma"],
+  "networkAccess": { "allowedDomains": ["none"] }
+}

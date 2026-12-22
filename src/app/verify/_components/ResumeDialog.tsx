@@ -31,11 +31,11 @@ const ResumeDialog = ({
       labelledBy={TITLE_ID}
       describedBy={DESC_ID}
     >
-      <div className="pt-3 text-center text-body1 font-medium">
+      <div className="text-center text-body2">
         <h2 id={TITLE_ID}>작성 중인 인증이 있어요</h2>
         <p id={DESC_ID}>‘{title}’ 티켓 인증을 이어서 할까요?</p>
       </div>
-      <div className="mt-6 flex gap-2.5">
+      <div className="mt-4 flex gap-2">
         <Button
           type="button"
           variant="neutral"

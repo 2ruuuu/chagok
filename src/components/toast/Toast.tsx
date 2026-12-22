@@ -15,7 +15,7 @@ const Toast = ({ message, className }: ToastProps) => {
     // <output>은 role="status"(live region)를 기본으로 가짐
     <output aria-live="polite" className={cn("block", className)}>
       {message && (
-        <div className="rounded-md bg-cool-neutral-85 px-4 py-2 text-body2 font-medium text-common-0 shadow-md">
+        <div className="rounded-sm bg-cool-neutral-80/90 px-4 py-2 text-label2 text-cool-neutral-6 shadow-xl">
           {message}
         </div>
       )}

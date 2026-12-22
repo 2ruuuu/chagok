@@ -1,4 +1,9 @@
 {
+  "permissions": {
+    "allow": ["Bash(npx tsc --noEmit)", "Bash(npm run lint)"],
+    "ask": ["Bash(git push *)", "Bash(*supabase db push*)"],
+    "deny": ["Read(./.env.local)", "Edit(./.env.local)"]
+  },
   "hooks": {
     "Stop": [
       {

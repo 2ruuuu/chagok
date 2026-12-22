@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import BackButton from "@/components/back-button/BackButton";
+import AuthHeader from "@/app/(auth)/_components/AuthHeader";
 import { createClient } from "@/lib/supabase/client";
 import QuitSignupSheet from "./QuitSignupSheet";
 
@@ -35,9 +35,7 @@ const SignupHeader = () => {
 
   return (
     <>
-      <div className="flex w-full justify-start py-2">
-        <BackButton onClick={handleBack} />
-      </div>
+      <AuthHeader onBack={handleBack} />
       <QuitSignupSheet open={quitOpen} onClose={() => setQuitOpen(false)} />
     </>
   );

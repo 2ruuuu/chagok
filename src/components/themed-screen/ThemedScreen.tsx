@@ -10,7 +10,7 @@ interface ThemedScreenProps {
 
 /**
  * 시맨틱 색 토큰(label-* · background-* · line-* · fill-* · interaction-*)을 테마 값으로 바꿔 쓰는 화면
- * (마이 · 프로필 편집 · 알림 · 나의 감상 · 관람 리뷰 · 설정).
+ * (마이 · 프로필 편집 · 알림 · 나의 기록 · 설정).
  * - globals.css의 [data-theme="dark"]가 이 안의 시맨틱 토큰을 어두운 값으로 덮어씀
  *   -> 페이지는 시맨틱 토큰만 쓰면 되고, 모드 전환은 theme만 바꾸면 됨
  * - body:has([data-theme])가 body 배경도 같이 바꿈 (iPhone Safari 툴바 · 당겨서 늘어나는 영역이 body 색을 따라감)

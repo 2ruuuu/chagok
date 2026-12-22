@@ -1,5 +1,5 @@
 /**
- * 스플래시 로고 (assets/imgs/chagok-logo.png를 516px(172 × 3배)로 줄인 PNG)
+ * 스플래시 로고 (assets/imgs/chagok-logo.png를 516px(화면 130의 약 4배)로 줄인 PNG)
  * 파일로 받으면 HTML이 온 뒤 이미지를 따로 내려받는 사이 로고 없는 검은 화면이 잠깐 보여서(깜빡임)
  * HTML 안에 바로 넣음. 로고가 바뀌면 다시 만들기
  */

@@ -12,15 +12,15 @@ interface CollectedCardInMonthProps {
   hasCards: boolean;
 }
 
-/** 지난 달과 차이: 늘면 +N, 같으면 0, 줄면 -N */
+/** 지난달과 차이: 늘면 +N, 같으면 0, 줄면 -N */
 const formatDiff = (diff: number) => (diff > 0 ? `+${diff}` : `${diff}`);
 
 /**
- * 홈 두 번째 섹션: 이번 달에 모은 카드 (최신 5장 묶음 + 누적 · 지난 달 비교)
+ * 홈 두 번째 섹션: 이번 달에 모은 카드 (최신 5장 묶음 + 누적 · 지난달 비교)
  * - 모바일: 제목 → 카드 묶음 → 누적 → 버튼 세로
  * - 태블릿(md): 왼쪽 제목 · 누적 · 버튼, 오른쪽 카드 묶음(296, 시안 기준 폭)
  * - 데스크톱(xl): 홈 왼쪽 칸(360)의 "내 수집 현황" 패널. 다시 세로, 스크롤해도 헤더 아래에 붙어 있음.
- *   누적 · 지난 달 비교를 큰 숫자로, 월별 막대 · 많이 본 포맷 추가 (시안 없이 만든 것).
+ *   누적 · 지난달 비교를 큰 숫자로, 월별 막대 · 많이 본 포맷 추가 (시안 없이 만든 것).
  *   sticky라 패널 높이가 화면(900 - 헤더)보다 커지지 않게 유지
  */
 const CollectedCardInMonth = ({
@@ -77,7 +77,7 @@ const CollectedCardInMonth = ({
       <p className="flex items-center gap-0.5 self-start text-caption1 text-neutral-15 md:[grid-area:meta] xl:hidden">
         <span>올해 누적 {yearCount}장</span>
         <span aria-hidden>·</span>
-        <span>지난 달보다 {diff}</span>
+        <span>지난달보다 {diff}</span>
       </p>
       <dl className="hidden grid-cols-2 border-line-normal border-t pt-5 xl:grid">
         <div className="flex flex-col gap-1">
@@ -87,7 +87,7 @@ const CollectedCardInMonth = ({
           </dd>
         </div>
         <div className="flex flex-col gap-1">
-          <dt className="text-label2 text-neutral-30">지난 달보다</dt>
+          <dt className="text-label2 text-neutral-30">지난달보다</dt>
           <dd className="text-heading1 font-bold text-static-white">{diff}</dd>
         </div>
       </dl>

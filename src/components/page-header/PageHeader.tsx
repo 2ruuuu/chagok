@@ -16,8 +16,9 @@ interface PageHeaderProps {
    * 뒤로가기 동작.
    * - href: 그 경로로 이동 (마이 → 홈처럼 탭 화면)
    * - fallback: 이전 화면으로, 링크로 바로 들어와 이전 화면이 없으면 이 경로로 replace
+   * - onBack: 직접 처리 (저장 안 한 내용이 있으면 먼저 묻는 수정 화면)
    */
-  back: { href: string } | { fallback: string };
+  back: { href: string } | { fallback: string } | { onBack: () => void };
   /** 오른쪽 영역 (알림 · 설정 아이콘, 저장 버튼 등) */
   right?: ReactNode;
   /**
@@ -25,6 +26,11 @@ interface PageHeaderProps {
    * (랭킹 · 컬렉션과 같은 규칙, 하위 화면은 뒤로가기 유지)
    */
   hideBackOnDesktop?: boolean;
+  /**
+   * 데스크톱(xl)에서도 제목을 가운데에 (기본은 왼쪽 heading1).
+   * 제목이 화면 이름이 아니라 내용 이름일 때 (실관람평 전체보기의 영화 제목)
+   */
+  centerTitleOnDesktop?: boolean;
 }
 
 /**
@@ -36,6 +42,7 @@ const PageHeader = ({
   back,
   right,
   hideBackOnDesktop = false,
+  centerTitleOnDesktop = false,
 }: PageHeaderProps) => {
   const router = useRouter();
 
@@ -49,13 +56,23 @@ const PageHeader = ({
 
   const icon = <Image src={BackIcon} alt="" aria-hidden />;
 
-  const backClass = cn(BACK_CLASS, hideBackOnDesktop && "xl:hidden");
+  const backClass = cn(
+    BACK_CLASS,
+    hideBackOnDesktop && "xl:hidden",
+    // 제목을 가운데 두려면 뒤로가기는 데스크톱에서도 왼쪽에 띄워 둠
+    centerTitleOnDesktop && "xl:absolute",
+  );
 
   return (
     // 레이아웃 px-5를 상쇄해서 배경이 화면 끝까지 (스크롤할 때 아래 내용을 가림)
     // 데스크톱(xl)은 상단 헤더(TopNav)가 고정이라 이 헤더는 고정 안 함, 제목은 왼쪽 heading1 (랭킹 · 컬렉션과 같게)
-    <header className="sticky top-0 z-30 -mx-5 flex h-14 items-center justify-center bg-background-alternative px-5 xl:static xl:h-auto xl:pt-10 xl:pb-2">
-      <div className="relative flex w-full items-center justify-center xl:justify-start xl:gap-3">
+    <header className="sticky top-0 z-30 -mx-5 flex h-12 items-center justify-center bg-background-alternative px-5 xl:static xl:h-auto xl:pt-10 xl:pb-2">
+      <div
+        className={cn(
+          "relative flex w-full items-center justify-center",
+          !centerTitleOnDesktop && "xl:justify-start xl:gap-3",
+        )}
+      >
         {"href" in back ? (
           <Link href={back.href} aria-label="뒤로가기" className={backClass}>
             {icon}
@@ -64,7 +81,9 @@ const PageHeader = ({
           <button
             type="button"
             aria-label="뒤로가기"
-            onClick={() => goBack(back.fallback)}
+            onClick={() =>
+              "onBack" in back ? back.onBack() : goBack(back.fallback)
+            }
             className={backClass}
           >
             {icon}
@@ -74,7 +93,7 @@ const PageHeader = ({
           {title}
         </h1>
         {right && (
-          <div className="absolute right-0 flex items-center gap-3">
+          <div className="absolute right-0 flex items-center gap-2">
             {right}
           </div>
         )}

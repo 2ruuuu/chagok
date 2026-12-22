@@ -113,9 +113,6 @@ export async function POST(request: Request) {
     showtime && extracted.movie_title
       ? await findMovie(extracted.movie_title, showtime.date)
       : null;
-  // TODO: 포스터 없는 영화를 4번 화면에 그릴 빈 포스터가 없어서 일단 검수로
-  if (movie && !movie.poster) movie = null;
-
   // 연도 없는 모바일 티켓은 영화 개봉일로 해를 다시 고름 ("돈" 2019년 3/23(토)가 2024년으로 잡히던 문제)
   let yearReason: string | null = null;
   if (movie && showtime) {
@@ -123,6 +120,12 @@ export async function POST(request: Request) {
     showtime = picked.showtime;
     yearReason = picked.reason;
   }
+  // 곧 올 날짜와도 맞는데 지난 해로는 맞는 영화가 없음 = 미리 올린 예매 티켓 (연도 없는 모바일 티켓이 2020년 티켓으로 읽히던 문제)
+  if (showtime?.hasUpcoming && (!movie || yearReason === "future")) {
+    return result({ status: "unreadable", reason: "future" });
+  }
+  // TODO: 포스터 없는 영화를 4번 화면에 그릴 빈 포스터가 없어서 일단 검수로
+  if (movie && !movie.poster) movie = null;
 
   // 하나라도 있으면 자동 인증하지 않고 검수 (pending 사유는 검수할 때 보려고 저장)
   const reviewReasons = [

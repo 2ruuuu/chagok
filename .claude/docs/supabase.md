@@ -8,6 +8,7 @@
 - client.ts: Client Component(브라우저), publishable key, RLS 적용
 - server.ts: Server Component · Route Handler · Server Action, publishable key + 쿠키 세션, RLS 적용
 - admin-client.ts: 관리자 기능만 (서버에서만), SUPABASE_SECRET_KEY, RLS 우회
+- stateless-client.ts: 비밀번호 재설정 전용 (서버에서만), publishable key, 로그인 쿠키를 안 읽고 안 씀 (auth.md 비밀번호 재설정)
 
 - server.ts는 안에서 cookies() 써서 async -> await createClient()
 - admin-client.ts는 @supabase/supabase-js로 쿠키 없이 만듦, 동기 함수라 createAdminClient()
@@ -64,7 +65,8 @@ profiles
 - nickname: null(가입 덜 끝남) 또는 한글 · 영문 · 숫자 2~20자 (profiles_nickname_format, 20261031090000에서 1자 -> 2자)
 - avatar_path: avatars 버킷 안 경로(<user id>/<시각>.jpg), null이면 기본 이미지(assets/imgs/profile.png). 본인 id 폴더로 시작해야 함 (profiles_avatar_path_own_folder)
 - nickname은 대소문자 무시하고 unique -> 겹치면 23505
-- 약관 컬럼은 record_signup_agreements RPC로만 기록
+- 약관 컬럼은 record_signup_agreements RPC로만 기록 (서비스 알림의 이벤트·혜택 스위치도 이걸로 marketing_agreed를 바꿈)
+- 알림 설정 (20261212110000): notify_release · notify_ranking · notify_review_like (기본 true), 본인이 직접 update 가능
 
 tickets (20261122093000)
 
@@ -85,17 +87,40 @@ reviews (20261122110000)
 
 - 관람평 = rating(1~5) + body(1~500자) + has_spoiler, 티켓 1장당 1개 (ticket_id unique)
 - 카드를 지워도 남음, 탈퇴하면 같이 삭제 (user_id cascade)
-- 지금은 본인 것만 조회. 사이트 공개는 user_id 숨긴 뷰로, 수정은 컬럼 단위 grant로 (화면 만들 때)
+- 본인 것만 조회. 사이트 공개는 get_movie_reviews(user_id 숨김), 수정은 update_card_review로만 (컬럼 update 권한 안 줌)
+
+review_likes (20261212100000)
+
+- 관람평 공감, (review_id, user_id) 기본키라 한 사람 한 번. 관람평 · 탈퇴 시 같이 삭제
+- 본인 것만 조회 · 추가 · 삭제 (내 관람평에도 공감 가능), 공감 수는 get_movie_reviews로
+
+inquiries (20261213090000)
+
+- 설정 > 문의하기, 1건 = 1행: category(usage · bug · suggestion · etc) · body(1~500자) · reply_email
+- 로그인한 사람이 본인 문의 insert만 (조회 · 수정 없음), 확인은 Supabase 대시보드(최신순) + 디스코드 알림(유형만). 탈퇴하면 같이 삭제
+- 1년 지나면 purge_expired_inquiries가 삭제 (아래 보유 기간 파기)
+
+withdrawal_reasons (20261215090000)
+
+- 탈퇴하는 이유, 1건 = 1행: reason(rarely_used · verify_hassle · missing_feature · other_service · etc) · detail('기타'일 때만, 200자, null 가능) · withdrawn_on(KST 날짜)
+- 익명: user_id 없음, 시각 대신 날짜만. 이유를 안 고르고 탈퇴하면 행 없음
+- 정책 없음 -> 앱 사용자는 조회 · 작성 불가, 탈퇴가 끝난 뒤 admin-client가 insert. 확인은 Supabase 대시보드
+- 1년 지나면 purge_expired_withdrawal_reasons가 삭제
 
 cards (20261122110000)
 
 - 티켓 1장당 1장 (ticket_id unique), memo(선택, 500자), serial(card_serial_seq 전체 발급 순번), certificate_id (CHG-관람일YYMMDD-순번 4자리, 넘으면 그대로)
-- 본인 것만 조회, 쓰기는 issue_card로만. 메모 수정 · 휴지통은 카드 상세 작업 때
+- 본인 것만 조회, 쓰기는 issue_card로만, 메모 수정은 update_card_memo로만
+- 휴지통 (20261212120000): deleted_at (null = 컬렉션). 앱 조회는 전부 .is("deleted_at", null) (lib/cards/my-cards.ts · 랭킹 · 카드 이미지), 휴지통은 lib/cards/trash.ts
+  - trash_card(p_card_id) · restore_cards(p_card_ids) · purge_cards(p_card_ids): authenticated, 본인 카드만, 시각은 서버가 정함 (deleted_at update 권한 안 줌). 30일 지난 카드는 복구 안 됨
+  - purge_expired_cards(): 30일 지난 휴지통 카드 완전 삭제, service_role만 (/api/cron/rankings가 집계 전에 부름)
+  - refresh_rankings도 휴지통 카드 빼고 셈
+  - 완전 삭제해도 관람평 · 티켓 지문은 남음 -> 같은 티켓 재발급은 reviews.ticket_id unique에서도 막힘
 
 notifications (20261122120000)
 
 - 앱 안 알림: type ticket_approved · ticket_rejected · notice, body, ticket_id, read_at
-- 본인 것만 조회, 직접 수정은 read_at만 (읽음 표시). 만드는 건 approve_ticket · reject_ticket (공지는 나중)
+- 본인 것만 조회, 직접 수정은 read_at만 (읽음 표시). 만드는 건 approve_ticket · reject_ticket (공지는 나중). 조회 · 읽음 처리는 lib/notifications.ts · (sub)/notifications/actions.ts
 
 rankings · ranking_runs (20261123090000)
 
@@ -108,6 +133,8 @@ rankings · ranking_runs (20261123090000)
 ## RPC
 
 - is_email_registered(p_email): 가입 완료된 이메일인지 (닉네임까지 있어야 완료), anon · authenticated 호출 가능
+- email_login_method(p_email) (20261215100000): 비밀번호 재설정용 로그인 방법, anon · authenticated 호출 가능
+  - null = 가입 완료된 계정 없음(is_email_registered와 같은 기준), email = 비밀번호 있음, kakao · google = 비밀번호 없는 소셜 계정
 - issue_card(p_ticket_id, p_user_id, p_seat, p_rating, p_review, p_memo): 카드 발급, service_role만 (앱 서버가 세션에서 user id 꺼내 호출)
   - 티켓 verified 확정(좌석 포함) + reviews + cards를 한 트랜잭션으로, 반환 card_id · certificate_id
   - 발급 가능: holding(30분 안 · review_reason 없음) 또는 verified인데 카드 없음(검수 승인)
@@ -118,9 +145,25 @@ rankings · ranking_runs (20261123090000)
   - 오늘 00:00(KST) 전에 받은 카드만 셈 (cron이 늦게 돌아도 기준 같음), 닉네임 없는 사람 빠짐
   - 순위: rank() over (장수 내림차순), 같은 순위 안 순서는 reached_at
   - 새 날이면 지금 순위를 prev_rank로 넘김, 같은 기준으로 다시 돌리면(수동) prev_rank · prev_counted_until 그대로 (변화가 0으로 안 바뀌게)
+- get_movie_rating(p_tmdb_id) (20261212090000): 영화 상세 관람객 평점, anon · authenticated 호출 가능
+  - reviews를 movies.tmdb_id로 묶어 average(소수 첫째 자리, 없으면 null) · review_count만 반환 (누가 몇 점인지는 안 보임), 닉네임 없는 사람은 뺌 (목록과 개수 맞춤)
+- get_movie_reviews(p_tmdb_id, p_sort, p_limit, p_offset) (20261212100000): 실관람평 목록, anon · authenticated 호출 가능
+  - id · nickname · avatar_path · rating · body · created_at · like_count · liked(내가 공감했는지, 비로그인 false), user_id는 안 내보냄
+  - p_sort: latest · likes · rating_desc · rating_asc (같으면 최신순), limit 최대 50
+- update_card_review(p_card_id, p_rating, p_body) · update_card_memo(p_card_id, p_memo) (20261220090000): 관람평 · 카드 메모 수정, authenticated만
+  - 본인 카드 · 휴지통 아닌 카드만, 고쳤으면 true. 별점 1~5 · 500자는 테이블 check 제약이 막음, 빈 메모는 null
+  - 관람평은 카드의 ticket_id로 찾음 -> 카드를 영구 삭제하면 관람평은 남지만 앱에서 못 고침
 - record_signup_agreements(p_marketing): 약관 동의 기록, authenticated만
   - 필수 약관 시각은 처음 한 번만, 마케팅은 바뀔 때마다 시각 갱신
   - 나중에 마케팅 수신 설정 화면에서도 재사용 가능
+
+보유 기간 파기 (20261213100000, privacy.md)
+
+- purge_expired_tickets(): 카드 · 관람평 없고 사진도 지워진(image_path null) 티켓을 상영일(없으면 created_at)부터 1년 뒤 삭제, pending 제외. 가리키는 notifications.ticket_id는 null로
+- purge_expired_inquiries(): 1년 지난 문의
+- purge_expired_withdrawal_reasons() (20261215090000): 1년 지난 탈퇴 이유
+- purge_auth_audit_logs(): 3개월 지난 auth.audit_log_entries (plpgsql이라 권한이 없으면 만들 때가 아니라 실행 때 실패 -> cron 로그)
+- 전부 service_role만, 반환값 = 지운 개수. 부르는 곳은 lib/retention/daily-cleanup.ts (랭킹 cron 집계 전, 티켓 사진 Storage 삭제가 먼저)
 
 ## 할 일
 
@@ -142,4 +185,5 @@ ticket-images (20261122094000)
 - 4MB · jpeg/png/webp만, 앱에서 긴 변 1600px jpeg로 줄여 인식 Route Handler로 보내고 서버가 저장
 - storage 정책 없음 -> 사용자는 조회 · 업로드 · 삭제 전부 불가, admin-client만 접근
 - 경로 <user id>/<ticket id>.jpg (tickets.image_path)
+- 보관: 발급 후 90일, 반려 후 30일, 인증 안 마친 사진(released · holding) 30일, pending은 검수 끝날 때까지 -> 매일 cron이 Storage에서 지우고 image_path null (lib/retention/daily-cleanup.ts). 화면에서 원본을 쓰는 곳은 없음
 - 보관: 카드 발급 후 90일, 반려 30일 뒤 삭제 (지문은 유지)

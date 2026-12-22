@@ -39,19 +39,23 @@ export const normalizeTheater = (raw: string | null) => {
   return name || null;
 };
 
-/** 좌석: "E열 10" · "I-12" · "B - 4" · "D열 9번" · "B열1번" -> "E10" · "I12" · "B4" · "D9" · "B1". 모양이 다르면 null */
+// 열 이름: 알파벳(A · AA), 독립 · 예술 극장 등은 한글(가 · 나 · 다)
+const SEAT_ROW = "[A-Z]{1,2}|[가나다라마바사아자차카타파하]";
+const SEAT_PATTERN = new RegExp(
+  `^(${SEAT_ROW})\\s*열?\\s*-?\\s*(\\d{1,3})\\s*번?$`,
+);
+
+/** 좌석: "E열 10" · "I-12" · "B - 4" · "D열 9번" · "B열1번" · "가열 12번" -> "E10" · "I12" · "B4" · "D9" · "B1" · "가12". 모양이 다르면 null */
 export const normalizeSeat = (raw: string) => {
-  const match = raw
-    .trim()
-    .toUpperCase()
-    .match(/^([A-Z]{1,2})\s*열?\s*-?\s*(\d{1,3})\s*번?$/);
+  const match = raw.trim().toUpperCase().match(SEAT_PATTERN);
   if (!match) return null;
   return `${match[1]}${Number(match[2])}`;
 };
 
 // 연속 좌석 한 줄 표기: "F열9-10번" · "F9-10" · "F9~F10" · "F9-F10" (같은 열, 앞 번호 < 뒤 번호)
-const SEAT_RANGE_PATTERN =
-  /^([A-Z]{1,2})\s*열?\s*(\d{1,3})\s*번?\s*[-~]\s*([A-Z]{1,2})?\s*열?\s*(\d{1,3})\s*번?$/;
+const SEAT_RANGE_PATTERN = new RegExp(
+  `^(${SEAT_ROW})\\s*열?\\s*(\\d{1,3})\\s*번?\\s*[-~]\\s*(${SEAT_ROW})?\\s*열?\\s*(\\d{1,3})\\s*번?$`,
+);
 // 같이 예매한 좌석이 이보다 많이 이어질 일은 거의 없음 (오독으로 F1-100 같은 값이 오면 못 읽은 것으로)
 const MAX_SEAT_RANGE = 10;
 
@@ -79,10 +83,14 @@ export const normalizeBookingNumber = (raw: string | null) => {
   return value || null;
 };
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
 // 연도가 없는 모바일 티켓에서 거슬러 올라가 볼 햇수 (관람일 제한은 없지만 요일이 맞는 해가 6~11년마다 돌아옴)
 const YEAR_LOOKBACK = 10;
+// 연도 없는 티켓의 월일 · 요일이 이 안의 앞날과 맞으면 아직 안 본 예매 티켓일 수 있음 (예매가 열리는 기간보다 넉넉하게)
+const UPCOMING_DAYS = 60;
 
 /** YYYY-MM-DD의 요일 한 글자. 없는 날짜면 null */
 const weekdayOf = (date: string) => {
@@ -115,6 +123,8 @@ export type Showtime = {
   yearGuessed: boolean;
   /** 연도를 요일로 정했을 때 요일이 맞는 다른 해들 (최근 해부터). 영화 개봉일로 다시 고를 때 씀 (pickShowtimeByRelease) */
   alternatives: Showtime[];
+  /** 연도가 없고, 곧 올 날짜(60일 안)와도 월일 · 요일이 맞음 -> 아직 상영 전인 티켓일 수 있어서 영화로 확인 (pickShowtimeByRelease) */
+  hasUpcoming: boolean;
 };
 
 export type ShowtimeResult =
@@ -124,7 +134,7 @@ export type ShowtimeResult =
 
 /**
  * 상영일시. 모바일 티켓엔 연도가 없음 -> 오늘 이전에서 월일 · 요일이 맞는 가장 가까운 해 (ticket-verify.md "LLM 추출")
- * 상영 시작 시각이 아직 안 지났으면 future
+ * 상영 시작 시각이 아직 안 지났으면 future. 연도가 없으면 지난 해로도 맞을 수 있어서 hasUpcoming으로 표시만 함
  */
 export const resolveShowtime = (
   input: {
@@ -158,6 +168,7 @@ export const resolveShowtime = (
       yearInferred,
       yearGuessed,
       alternatives: [],
+      hasUpcoming: false,
     };
     return showtime;
   };
@@ -173,6 +184,18 @@ export const resolveShowtime = (
   }
 
   const thisYear = kstYear(now);
+  // 12월에 산 1월 티켓도 있어서 다음 해까지
+  const upcomingLimit = now.getTime() + UPCOMING_DAYS * DAY_MS;
+  const hasUpcoming = [thisYear, thisYear + 1].some((year) => {
+    const showtime = build(year, true, false);
+    return (
+      showtime !== null &&
+      showtime.screenedAt > now &&
+      showtime.screenedAt.getTime() <= upcomingLimit &&
+      (!input.weekday || input.weekday === showtime.weekday)
+    );
+  });
+
   const matches: Showtime[] = [];
   for (let year = thisYear; year >= thisYear - YEAR_LOOKBACK; year -= 1) {
     const showtime = build(year, true, input.weekday === null);
@@ -183,11 +206,12 @@ export const resolveShowtime = (
     if (!input.weekday) break;
   }
   const [nearest, ...alternatives] = matches;
-  if (!nearest) return { ok: false, reason: "mismatch" };
-  return { ok: true, showtime: { ...nearest, alternatives } };
+  if (!nearest) {
+    return { ok: false, reason: hasUpcoming ? "future" : "mismatch" };
+  }
+  return { ok: true, showtime: { ...nearest, alternatives, hasUpcoming } };
 };
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 // 개봉 전 시사회로 볼 수 있는 기간 (movie.ts PREVIEW_DAYS와 같음)
 const PREVIEW_DAYS = 30;
 // 개봉 후 이 안이면 첫 상영 기간으로 봄. 넘으면 재개봉일 수도 있어서 해를 확신 못 함
@@ -199,6 +223,7 @@ const FIRST_RUN_DAYS = 365;
  * - 남은 해 중 가장 이른 해가 개봉 후 1년 안이면 그 해 (첫 상영 기간)
  * - 1년 넘게 지난 해만 남으면 가장 가까운 해로 두고 검수 (재개봉일 수도 있음)
  * - 맞는 해가 없으면 검수
+ * 곧 올 날짜와도 맞는 티켓(hasUpcoming)은 첫 상영 기간인 해가 있을 때만 검수로, 없으면 future (아직 상영 전)
  * 연도가 적힌 티켓은 그대로 (여기서 안 바꿈)
  */
 export const pickShowtimeByRelease = (
@@ -206,7 +231,7 @@ export const pickShowtimeByRelease = (
   releasedAt: string,
 ): {
   showtime: Showtime;
-  reason: "year_ambiguous" | "showtime_mismatch" | null;
+  reason: "year_ambiguous" | "showtime_mismatch" | "future" | null;
 } => {
   if (!showtime.yearInferred) return { showtime, reason: null };
 
@@ -214,14 +239,19 @@ export const pickShowtimeByRelease = (
   const candidates = [showtime, ...showtime.alternatives].filter(
     (item) => item.screenedAt.getTime() >= released - PREVIEW_DAYS * DAY_MS,
   );
-  if (candidates.length === 0) return { showtime, reason: "showtime_mismatch" };
 
-  const earliest = candidates[candidates.length - 1];
-  if (earliest.screenedAt.getTime() - released <= FIRST_RUN_DAYS * DAY_MS) {
+  const earliest = candidates.at(-1);
+  if (
+    earliest &&
+    earliest.screenedAt.getTime() - released <= FIRST_RUN_DAYS * DAY_MS
+  ) {
     return {
       showtime: earliest,
-      reason: showtime.yearGuessed ? "year_ambiguous" : null,
+      reason:
+        showtime.yearGuessed || showtime.hasUpcoming ? "year_ambiguous" : null,
     };
   }
+  if (showtime.hasUpcoming) return { showtime, reason: "future" };
+  if (!earliest) return { showtime, reason: "showtime_mismatch" };
   return { showtime: candidates[0], reason: "year_ambiguous" };
 };

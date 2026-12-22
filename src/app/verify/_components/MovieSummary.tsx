@@ -12,13 +12,7 @@ interface MovieSummaryProps {
 const MovieSummary = ({ ticket }: MovieSummaryProps) => {
   return (
     <section className="-mx-5 flex gap-5 bg-common-0/4 p-5">
-      {/* 발급 전이라 VERIFIED 배지 없음 */}
-      <MiniCard
-        poster={ticket.poster}
-        showBadge={false}
-        sizes="60px"
-        className="h-21 w-15"
-      />
+      <MiniCard poster={ticket.poster} sizes="60px" className="h-21 w-15" />
       <div className="flex min-w-0 flex-col gap-1">
         <h2 className="text-label1 text-static-white">{ticket.title}</h2>
         <MovieMeta ticket={ticket} />

@@ -1,20 +1,33 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Button from "@/components/button/Button";
 import ShareCardSheet from "@/components/share-card-sheet/ShareCardSheet";
 import TicketCard from "@/components/ticket-card/TicketCard";
 import Toast from "@/components/toast/Toast";
+import { CARD_TIER_NAMES, cardTiersHref } from "@/constants/collection";
 import { useCardImage } from "@/hooks/useCardImage";
+import type { CardTier } from "@/lib/cards/tier";
 import VerifyStepGuard from "../../_components/VerifyStepGuard";
 import { useVerifyStore } from "../../_stores/useVerifyStore";
+
+/**
+ * 테두리 가이드로 가는 문구. 기본 카드에 "기본 등급이에요"라고 하면 축하 화면에서 김이 새서
+ * 다음에 받을 수 있는 카드(특별관)를 알려줌
+ */
+const tierMessage = (tier: CardTier) =>
+  tier === "standard"
+    ? "특별관에서 보면 테두리가 달라져요"
+    : `${CARD_TIER_NAMES[tier]} 카드예요`;
 
 /**
  * 카드 발급 완료: 카드가 한 바퀴 기울며 홀로그램이 반짝이는 연출을 한 번 보여줌 (product.md).
  * 카드를 탭하면 뒷면(극장 · 일시 · 좌석 · 메모 · 인증번호)을 볼 수 있음 (카드 상세와 같음). 뒤로가기 버튼이 없음.
  * 이미지로 저장 · 공유하기: useCardImage (카드 상세와 같음). 이미지 공유가 안 되는 브라우저(데스크톱 등)는 공유하기를 숨기고 저장만
+ * 카드 아래 [테두리 보기] -> /collection/tiers?tier=받은 등급 (push라 안내에서 뒤로가기 하면 이 화면으로 돌아옴)
  */
 const CompleteView = () => {
   const router = useRouter();
@@ -72,6 +85,18 @@ const CompleteView = () => {
             <p aria-hidden className="mt-4 text-label3 text-neutral-60">
               {flipped ? "다시 탭하면 앞면으로" : "탭하면 뒷면으로"}
             </p>
+            {/* 등급 필드가 생기기 전에 저장된 진행 상태에는 tier가 없음 -> 기본 */}
+            <Link
+              href={cardTiersHref(ticket.tier ?? "standard")}
+              className="mt-3 flex items-center gap-1.5 rounded-xs text-label3 outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
+            >
+              <span className="text-neutral-30">
+                {tierMessage(ticket.tier ?? "standard")}
+              </span>
+              <span className="font-semibold text-static-white underline">
+                테두리 보기
+              </span>
+            </Link>
           </main>
 
           <div className="mt-5 flex flex-col">

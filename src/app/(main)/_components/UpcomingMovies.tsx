@@ -1,26 +1,31 @@
 import HorizontalScroll from "@/components/horizontal-scroll/HorizontalScroll";
+import MoviePosterImage from "@/components/movie-poster-image/MoviePosterImage";
+import { UPCOMING_MOVIES_HREF } from "@/constants/nav";
 import { cn } from "@/lib/cn";
 import type { UpcomingMovie } from "@/lib/movies/types";
-import MoviePosterImage from "./MoviePosterImage";
 import SectionHeader from "./SectionHeader";
 
 const TITLE_ID = "upcoming-movies-title";
 
-/** 남은 날이 이보다 적으면 급한 뱃지(primary-40), 이상이면 기본 뱃지(neutral-70) */
-const URGENT_DAYS = 10;
+/** 남은 날이 이 안이면 급한 뱃지(primary-40), 넘으면 기본 뱃지(neutral-70). /movies/upcoming과 같은 기준 */
+const URGENT_DAYS = 7;
 
 interface UpcomingMoviesProps {
   movies: UpcomingMovie[];
 }
 
 /**
- * 홈 다섯 번째 섹션: 곧 개봉하는 영화 (TMDB, 가로 캐러셀, D-N 뱃지)
+ * 홈 다섯 번째 섹션: 곧 개봉하는 영화 (TMDB, 가로 캐러셀, D-N 뱃지), 제목 옆 화살표 -> /movies/upcoming
  * 데스크톱(xl)은 가로 스크롤 대신 5열 그리드, 포스터가 칸 폭에 맞춰 커짐 (비율 100:143 유지)
  */
 const UpcomingMovies = ({ movies }: UpcomingMoviesProps) => {
   return (
     <section aria-labelledby={TITLE_ID} className="mt-15 flex flex-col gap-5">
-      <SectionHeader id={TITLE_ID} title="곧 개봉해요 🎬" />
+      <SectionHeader
+        id={TITLE_ID}
+        title="곧 개봉해요 🎬"
+        href={UPCOMING_MOVIES_HREF}
+      />
       {movies.length > 0 ? (
         <HorizontalScroll
           aria-label="곧 개봉해요"
@@ -40,8 +45,8 @@ const UpcomingMovies = ({ movies }: UpcomingMoviesProps) => {
               />
               <span
                 className={cn(
-                  "absolute top-1 left-1 rounded-xs px-1 py-0.5 text-caption2 font-semibold text-static-white xl:top-2 xl:left-2 xl:px-1.5 xl:text-caption1",
-                  movie.daysLeft < URGENT_DAYS
+                  "absolute top-1 left-1 rounded-xs px-1 py-0.5 text-caption2 text-static-white xl:top-2 xl:left-2 xl:px-1.5 xl:text-caption1 xl:font-semibold",
+                  movie.daysLeft <= URGENT_DAYS
                     ? "bg-primary-40"
                     : "bg-neutral-70",
                 )}

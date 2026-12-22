@@ -11,11 +11,13 @@ const CompletePage = () => {
           src={chagokLogo}
           alt="차곡"
           loading="eager"
-          // 스플래시 로고와 같은 폭 (172)
-          className="h-auto w-43"
+          // 스플래시 로고와 같은 폭 (130)
+          className="h-auto w-32.5"
         />
         <div className="flex flex-col gap-2.5">
-          <h1 className="text-heading1">차곡에 오신 걸 환영해요.</h1>
+          <h1 className="text-heading2 font-semibold">
+            차곡에 오신 걸 환영해요
+          </h1>
         </div>
       </div>
       <Link href="/" replace className={buttonVariants()}>

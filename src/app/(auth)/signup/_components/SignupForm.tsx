@@ -14,6 +14,7 @@ import {
 import BottomCta from "@/components/bottom-cta/BottomCta";
 import Button from "@/components/button/Button";
 import TextInput from "@/components/text-input/TextInput";
+import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import AgreementSheet, { type Agreements } from "./AgreementSheet";
 
 type CheckSignupEmailOutput = z.output<typeof checkSignupEmailSchema>;
@@ -69,7 +70,7 @@ const SignupForm = ({ defaultEmail = "" }: SignupFormProps) => {
     setCheckedEmail(email);
   };
 
-  // 약관 시트 [동의하고 인증 번호 받기]: 인증번호 발송 → 토스트 → /signup/verify
+  // 약관 시트 [동의하고 인증번호 받기]: 인증번호 발송 → 토스트 → /signup/verify
   const handleAgree = async (agreements: Agreements) => {
     // 시트가 필수 항목이 모두 체크됐을 때만 호출하지만, 타입을 true로 좁히기 위해 한 번 더 확인
     if (!checkedEmail || !agreements.terms || !agreements.privacy) {
@@ -93,7 +94,7 @@ const SignupForm = ({ defaultEmail = "" }: SignupFormProps) => {
       return;
     }
 
-    setToastMessage("인증 번호를 보냈어요.");
+    setToastMessage("인증번호를 보냈어요.");
     const params = new URLSearchParams({ email: checkedEmail });
     if (agreements.marketing) {
       params.set("marketing", "1");
@@ -103,6 +104,8 @@ const SignupForm = ({ defaultEmail = "" }: SignupFormProps) => {
     }, TOAST_DELAY_MS);
     // 이동할 때까지 sending을 유지해 시트를 닫거나 다시 누르지 못하게 함
   };
+
+  const isKeyboardOpen = useKeyboardInset() > 0;
 
   // 지운 직후에는 isValid가 갱신되기 전일 수 있어서 빈 값도 직접 막음
   const canSubmit = isValid && email.trim().length > 0 && !isSubmitting;
@@ -118,7 +121,7 @@ const SignupForm = ({ defaultEmail = "" }: SignupFormProps) => {
           <h1 className="text-heading1">
             안녕하세요!
             <br />
-            이메일로 가입해주세요.
+            이메일로 가입해 주세요
           </h1>
           <TextInput
             type="email"
@@ -133,14 +136,15 @@ const SignupForm = ({ defaultEmail = "" }: SignupFormProps) => {
           />
         </div>
         <BottomCta>
-          <div className="flex items-center justify-center gap-3">
-            <span className="text-label2 text-neutral-70">
-              이미 계정이 있으신가요?
-            </span>
-            <Link href="/login" className="text-label3 text-common-0">
-              로그인
-            </Link>
-          </div>
+          {/* 키보드가 올라오면 숨김 (시안) */}
+          {!isKeyboardOpen && (
+            <div className="mb-2.5 flex items-center justify-center gap-2.5 text-label3">
+              <span className="text-neutral-70">이미 계정이 있으신가요?</span>
+              <Link href="/login" className="text-common-0">
+                로그인
+              </Link>
+            </div>
+          )}
           <Button
             type="submit"
             variant={canSubmit ? "primary" : "disable"}

@@ -1,15 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Ticket } from "@/components/ticket-card/TicketCard";
-import {
-  formatFromScreen,
-  showtimeParts,
-  theaterLabel,
-} from "@/lib/ticket/display";
+import { showtimeParts, theaterLabel } from "@/lib/ticket/display";
 import type { Chain } from "@/lib/ticket/normalize";
+import { cardTier } from "./tier";
 
 /**
  * 내 카드 조회 (cards + tickets + movies + reviews). 컬렉션 · 카드 상세 · 마이에서 씀
  * 서버 클라이언트(RLS: 본인 카드만)로 부름. 조회 실패하면 빈 값 + 로그
+ * 휴지통 카드(deleted_at 있음)는 전부 뺌 -> 휴지통은 lib/cards/trash.ts
  */
 
 export type CollectionCard = Ticket & {
@@ -60,6 +58,11 @@ const toCollectionCard = (row: CardRow): CollectionCard | null => {
     ? ticket.reviews[0]
     : ticket.reviews;
   const { watchedAt, showtime } = showtimeParts(new Date(ticket.screened_at));
+  const { format, tier } = cardTier({
+    chain: ticket.chain,
+    theater: ticket.theater,
+    screen: ticket.screen,
+  });
 
   return {
     id: row.id,
@@ -67,7 +70,8 @@ const toCollectionCard = (row: CardRow): CollectionCard | null => {
     originalTitle: movie.original_title,
     // TODO: 포스터 없는 영화는 아직 발급 단계에서 걸러짐 (인식 때 검수로). 빈 포스터 시안 나오면 처리
     poster: movie.poster_url ?? "",
-    format: formatFromScreen(ticket.screen),
+    format,
+    tier,
     theater: theaterLabel(
       ticket.chain,
       ticket.theater,
@@ -99,6 +103,7 @@ export const getMyCards = async (
     .from("cards")
     .select(CARD_SELECT)
     .eq("user_id", userId)
+    .is("deleted_at", null)
     .order("created_at", { ascending: false })
     .overrideTypes<CardRow[], { merge: false }>();
 
@@ -120,6 +125,7 @@ export const getMyCard = async (
     .select(CARD_SELECT)
     .eq("id", cardId)
     .eq("user_id", userId)
+    .is("deleted_at", null)
     .maybeSingle()
     .overrideTypes<CardRow, { merge: false }>();
 
@@ -139,11 +145,13 @@ export const getMyCardCounts = async (
     supabase
       .from("cards")
       .select("id", { count: "exact", head: true })
-      .eq("user_id", userId),
+      .eq("user_id", userId)
+      .is("deleted_at", null),
     supabase
       .from("cards")
       .select("id", { count: "exact", head: true })
       .eq("user_id", userId)
+      .is("deleted_at", null)
       .not("memo", "is", null),
   ]);
   if (all.error || withMemo.error) {

@@ -2,10 +2,10 @@
 
 import { RedirectType, redirect } from "next/navigation";
 import { z } from "zod";
+import { MAX_RATING, TEXT_MAX_LENGTH } from "@/constants/review";
 import { notifyPendingTicket } from "@/lib/discord";
 import { createAdminClient } from "@/lib/supabase/admin-client";
 import { createClient } from "@/lib/supabase/server";
-import { MAX_RATING, TEXT_MAX_LENGTH } from "./_constants";
 
 const requestSchema = z.object({
   ticketId: z.uuid(),
@@ -18,13 +18,6 @@ const requestSchema = z.object({
 const EXPIRED_ERROR = "인증 시간이 지났어요. 티켓을 다시 찍어 주세요.";
 
 // 디스코드 알림용 (검수할 때 바로 읽히게)
-const CHAIN_LABELS: Record<string, string> = {
-  cgv: "CGV",
-  lotte: "롯데시네마",
-  megabox: "메가박스",
-  etc: "기타 극장",
-};
-
 const REASON_LABELS: Record<string, string> = {
   chain_unknown: "체인 못 읽음",
   other_chain: "3사 외 극장",
@@ -32,28 +25,13 @@ const REASON_LABELS: Record<string, string> = {
   showtime_missing: "상영일시 못 읽음",
   showtime_mismatch: "연도 · 요일 안 맞음",
   year_guessed: "연도 추정",
-  year_ambiguous: "연도 애매 (개봉 1년 넘게 지남 · 재개봉?)",
+  year_ambiguous: "연도 애매 (재개봉 · 상영 전 티켓일 수도)",
   movie_not_found: "영화 못 찾음",
   seat_missing: "좌석 없음",
   seat_unparsed: "좌석 표기 못 읽음",
   low_confidence: "확신도 낮음",
   user_reported: "사용자가 정보 다름 신고",
 };
-
-const SHOWTIME_FORMAT = new Intl.DateTimeFormat("ko-KR", {
-  timeZone: "Asia/Seoul",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  weekday: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
-/** 2024. 09. 21. (토) 13:30 (KST) */
-const formatShowtime = (value: string | null) =>
-  value ? SHOWTIME_FORMAT.format(new Date(value)) : "일시 모름";
 
 /**
  * 확인 요청 (검수 대상 티켓 · 정보가 다를 때 · 자동 인증이 어려운 티켓).
@@ -76,22 +54,27 @@ export async function requestTicketReview(input: {
   if (!user) redirect("/login", RedirectType.replace);
 
   const admin = createAdminClient();
-  // 본인 것 · 아직 임시 상태 · 30분 안인 것만
   const { data: ticket, error: selectError } = await admin
     .from("tickets")
-    .select(
-      "id, seats, review_reason, chain, theater, screened_at, movie_title, extracted",
-    )
+    .select("id, status, hold_expires_at, seats, review_reason, movie_title")
     .eq("id", ticketId)
     .eq("user_id", user.id)
-    .eq("status", "holding")
-    .gt("hold_expires_at", new Date().toISOString())
     .maybeSingle();
   if (selectError) {
     console.error("[requestTicketReview] 조회 실패", selectError);
     return { error: "잠시 후 다시 시도해 주세요." };
   }
-  if (!ticket) return { error: EXPIRED_ERROR };
+  // 요청은 됐는데 연결이 끊겨 응답을 못 받고 다시 누른 경우 -> 이미 접수됐으니 완료 화면으로 (알림은 또 안 보냄)
+  if (ticket?.status === "pending") {
+    redirect("/verify/requested", RedirectType.replace);
+  }
+  // 아직 임시 상태 · 30분 안인 것만
+  if (
+    ticket?.status !== "holding" ||
+    Date.parse(ticket.hold_expires_at) <= Date.now()
+  ) {
+    return { error: EXPIRED_ERROR };
+  }
 
   const seats: string[] = ticket.seats ?? [];
   if (seat !== null && !seats.includes(seat)) {
@@ -127,22 +110,16 @@ export async function requestTicketReview(input: {
   // 조회와 변경 사이에 만료 · 해제됨
   if (!updated) return { error: EXPIRED_ERROR };
 
-  const chain = ticket.chain
-    ? (CHAIN_LABELS[ticket.chain] ?? ticket.chain)
-    : "체인 모름";
-  const theater = ticket.theater ?? ticket.extracted?.theater ?? "극장 모름";
   const reasonText =
     reasons.map((reason) => REASON_LABELS[reason] ?? reason).join(", ") ||
     "없음";
+  // 디스코드에는 개인정보를 보내지 않음 (위탁 계약이 없는 해외 서비스라 처리방침에 없음, privacy.md):
+  // 극장 · 상영 일시 · 좌석 · id 빼고 영화 제목 · 사유만. 검수할 티켓은 Supabase에서 status = 'pending'으로 찾기 (ticket-verify.md 검수 운영)
   await notifyPendingTicket(
     [
       "🎫 새 확인 요청",
       `영화: ${ticket.movie_title ?? "제목 모름"}`,
-      `극장: ${chain} ${theater}`,
-      `상영: ${formatShowtime(ticket.screened_at)}`,
-      `좌석: ${seat ?? (seats.join(", ") || "없음")}`,
       `사유: ${reasonText}`,
-      `id: ${ticket.id}`,
     ].join("\n"),
   );
 
@@ -203,6 +180,22 @@ export async function issueCard(input: {
   if (error) {
     // 고른 좌석을 그사이 다른 사람이 인증함 (지문 unique)
     if (error.code === "23505") return { error: "이미 인증된 좌석이에요." };
+    // 발급은 됐는데 연결이 끊겨 응답을 못 받고 다시 누른 경우 -> 그때 발급된 카드로 이어 감
+    if (error.message === "already_issued") {
+      const { data: card } = await supabase
+        .from("cards")
+        .select("id, certificate_id")
+        .eq("ticket_id", ticketId)
+        .is("deleted_at", null)
+        .maybeSingle();
+      if (card) {
+        return {
+          error: null,
+          certificateId: card.certificate_id,
+          cardId: card.id,
+        };
+      }
+    }
     const message = ISSUE_ERRORS[error.message];
     if (message) return { error: message };
     console.error("[issueCard] 발급 실패", error);

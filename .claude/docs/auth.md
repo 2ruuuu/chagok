@@ -35,7 +35,7 @@
 1. /signup SignupForm -> checkSignupEmail: 형식 · 중복 확인만 (메일 안 보냄)
 2. 약관 시트 AgreementSheet -> sendSignupCode: 필수 약관 아니면 서버에서 거부, 성공하면 토스트 + /signup/verify?email=...&marketing=1
 3. /signup/verify VerifyForm -> verifySignupCode: verifyOtp로 로그인 + record_signup_agreements. redirect 안 하고 AuthSuccess 애니메이션 1.5초 뒤 router.replace("/signup/password")
-4. /signup/password PasswordForm -> setPassword: 8~20자, 숫자 · 특수문자 (passwordRules로 체크 표시)
+4. /signup/password PasswordForm((auth)/_components, 재설정과 같이 씀) -> setPassword: 8~20자, 숫자 · 특수문자 (passwordRules로 체크 표시)
 5. /signup/nickname NicknameForm -> updateNickname: 한글 · 영문 · 숫자 2~20자, 중복이면 23505 -> /signup/complete
 6. /signup/complete: [시작하기] = <Link href="/" replace>
 
@@ -43,7 +43,8 @@
 - setPassword: 뒤로 와서 같은 비밀번호 입력하면 same_password 에러 -> 성공으로 처리
 - 가입 완료 = 닉네임 && terms_agreed_at (proxy 기준). is_email_registered는 아직 닉네임만 봄 (닉네임 있고 약관 없는 계정은 재가입 대신 로그인하면 proxy가 약관으로 보냄)
 - 중간에 나간 계정은 같은 이메일로 다시 가입하면 그 계정 이어서 씀
-- Supabase Email OTP 설정(300초, 6자리)이 타이머 · 스키마랑 맞아야 함
+- 인증번호 화면은 (auth)/_components/CodeForm(입력 · 타이머 · 재전송 · 도움말 시트)을 재설정과 같이 씀, VerifyForm은 문구 · 액션 · 성공 애니메이션만
+- Supabase Email OTP 설정(300초, 6자리)이 타이머 · 스키마(EMAIL_CODE_LENGTH · EMAIL_CODE_EXPIRES_IN)랑 맞아야 함, 가입 · 재설정 공통
 - /signup/auth-complete는 AuthSuccess 미리보기용 (실제 흐름에선 안 씀, 삭제 가능)
 
 뒤로가기 (SignupHeader)
@@ -60,7 +61,43 @@
 - /login/email EmailLoginForm: 본문 전체가 form 하나 (중간 SNS 버튼 CircleButton은 type="button")
 - 로그인 실패하면 어느 칸이 틀렸는지 안 알려줌, 에러는 비밀번호 아래에
 - 성공하면 / (가입 미완료면 proxy가 남은 단계로)
-- 로그아웃 버튼은 지금 화면에 없음 (홈 임시 버튼 지움, signOut 액션은 남아 있음 → 설정 시안 나오면 연결)
+- 로그아웃: 설정 맨 아래 [로그아웃] -> 확인 창 -> signOut -> /login (replace)
+  - scope local: 이 기기만 로그아웃 (Supabase 기본값 global은 다른 기기까지 전부 로그아웃됨)
+  - 작성 중이던 인증(sessionStorage)도 비움, 최근 검색어(localStorage)는 기기에 남음
+
+## 비밀번호 재설정 (2026-12-15)
+
+로그인 화면 [비밀번호 재설정] -> /find-password
+
+1. /find-password FindPasswordForm -> sendPasswordResetCode: email_login_method로 가입 방법 확인 후 resetPasswordForEmail, 토스트 + /find-password/verify?email=...
+   - 가입 안 된(가입 미완료 포함) 이메일 "가입되지 않은 이메일이에요.", 비밀번호 없는 소셜 계정 "카카오로 가입한 계정이에요. ...", 둘 다 메일 안 보냄
+   - 가입 여부를 숨기지 않는 이유: 가입 화면(checkSignupEmail)이 이미 알려주고, 오타 낸 사람이 안 오는 메일을 기다리게 됨
+2. /find-password/verify ResetVerifyForm -> verifyPasswordResetCode: verifyOtp(type recovery), 성공하면 바로 router.replace("/find-password/password") (가입과 달리 성공 애니메이션 없음)
+3. /find-password/password PasswordForm -> resetPassword: 규칙은 가입과 같은 setPasswordSchema, 지금 비밀번호와 같으면 거부(same_password)
+4. /find-password/complete -> [로그인하기] /login/email (replace)
+
+- 인증번호를 확인해도 로그인시키지 않음: 세션을 로그인 쿠키 대신 임시 쿠키(chagok-password-reset, httpOnly, /find-password에서만, 10분)에 둠 (find-password/reset-session.ts, lib/supabase/stateless-client.ts)
+  - 로그인 쿠키로 받으면 비밀번호를 안 바꾸고 나가도 로그인돼 버리고, 로그인만 된 사람이 resetPassword를 불러 현재 비밀번호 확인 없이 바꿀 수 있게 됨
+  - 쿠키 이름 · 시간을 바꾸면 처리방침 쿠키 항목도 같이
+- 바꾸면 모든 기기 로그아웃 (signOut scope global, 설정의 로그아웃은 local). 다른 기기의 access token은 만료(최대 1시간)까지 유효
+- 뒤로가기(FindPasswordHeader): 완료 화면 · 이전 화면이 없으면 /login/email, 나머지는 router.back()
+- Supabase 대시보드 Authentication > Emails > Reset Password 템플릿에 {{ .Token }}이 있어야 번호가 감 (기본 템플릿은 링크만 보냄, infra.md 메일)
+- 아이디 찾기는 안 만듦 (2026-12-15): 이메일이 곧 아이디라, 잊은 사람은 /find-password에 자주 쓰는 이메일을 넣어 가입 여부 · 가입 방법을 확인 (화면에 안내 문구)
+  - 닉네임으로 이메일을 보여주면 안 됨: 닉네임이 랭킹에 공개라 남의 이메일이 샘. 이름 · 전화번호를 새로 받는 건 문자 인증 비용 · 처리방침까지 늘어나서 안 함
+- 로그인 화면 시안의 "자동 로그인 설정" 체크박스는 안 넣음 (위 세션 참고)
+
+## 회원 탈퇴 (2026-12-15)
+
+- 설정 > 연결된 계정 맨 아래 [탈퇴하기] -> 안내 페이지(/settings/connected-accounts/withdraw, 이유 선택 · 동의 체크) -> 확인 창 -> withdraw (withdraw/actions.ts) -> /withdrawn (replace) -> [처음 화면으로] /welcome
+- /withdrawn은 계정이 없는 상태로 열려서 proxy PUBLIC_PATHS에 있어야 함 (빠지면 탈퇴 직후 /login으로 감)
+- 탈퇴하는 이유(선택)는 계정 삭제가 끝난 뒤 withdrawal_reasons에 익명으로 저장 (supabase.md). 저장에 실패해도 탈퇴는 성공, 로그 [withdraw] 이유 저장 실패
+- 순서: avatars · ticket-images의 <user id>/ 파일 전부 -> tickets 정리 -> admin deleteUser
+  - 사진이 먼저인 이유: 본인이 올린 파일이 Storage에 남아 있으면 Supabase가 계정 삭제를 막음
+  - tickets: 행은 남기고(재가입 후 같은 티켓 재인증 방지) user_id null · image_path null, holding · pending은 released (주인 없는 티켓이 검수 목록에 안 남게)
+  - 나머지(프로필 · 카드 · 관람평 · 공감 · 알림 · 문의 · 랭킹)는 cascade
+- 중간에 실패하면 계정은 남고 창 안에 안내, 다시 누르면 이어서 지움
+- 다른 기기의 access token은 만료(최대 1시간)까지 유효함 -> proxy가 프로필이 없어서 가입 단계로 보내고, 만료되면 /login
+- 카카오 · 구글 쪽 "연결된 서비스" 목록에는 차곡이 남음 (연결 끊기 API는 안 부름). 다시 로그인하면 새 계정으로 약관부터
 
 ## 소셜 로그인 (Google · Kakao)
 
@@ -95,8 +132,9 @@
 ## 할 일
 
 - 소셜 로그인 실제 테스트: Kakao 로그인 확인됨, Google(Test users 계정) · 가입 끝까지(약관 → 닉네임 → 홈) 확인 남음
-- 아이디 · 비밀번호 찾기 (/find-id, /find-password 빈 페이지, 비번 찾기는 가입 OTP 흐름 재사용 가능)
+- 비밀번호 재설정: 대시보드 메일 템플릿 · 실제 메일로 끝까지 확인 · 소셜 계정 이메일 안내 확인(지금 DB에 소셜 계정이 없어서 못 봄). db push는 끝 (2026-12-15)
 - DB 닉네임 제약 2자: 마이그레이션 20261031090000_profile_avatar 작성
 - /signup/auth-complete 삭제할지 정하기
-- /card-demo 정리 (홈은 더 이상 안 씀, 페이지만 남음), 로그아웃 버튼 자리 정하기
-- 가입 수집 · 이용 동의 / 개인정보 처리 방침에 "닉네임 · 프로필 사진 · 카드 수는 랭킹에서 다른 사용자에게 공개" 넣기 (랭킹은 기본 공개, 2026-11-23). 숨기고 싶다는 반응 나오면 설정에 "랭킹에 나를 보이기"
+- /card-demo 정리 (홈은 더 이상 안 씀, 페이지만 남음)
+- 랭킹 공개(닉네임 · 프로필 사진 · 카드 수)는 가입 동의서 · 처리방침에 적어 둠 (2026-12-13). 숨기고 싶다는 반응 나오면 설정에 "랭킹에 나를 보이기"
+- 카카오 · 구글 OAuth 설정에 개인정보 처리방침 URL(/privacy) 등록 (출시 전, privacy.md)

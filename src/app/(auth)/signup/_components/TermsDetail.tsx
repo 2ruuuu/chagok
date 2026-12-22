@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import BackButton from "@/components/back-button/BackButton";
+import AuthHeader from "@/app/(auth)/_components/AuthHeader";
 import TermsContent from "@/components/terms-content/TermsContent";
 import type { TermsDoc } from "@/constants/terms";
 
@@ -42,9 +42,10 @@ const TermsDetail = ({ doc, onClose }: TermsDetailProps) => {
       className="fixed inset-0 z-60 overflow-y-auto bg-secondary-100"
     >
       <div className="mx-auto flex w-full max-w-107.5 flex-col px-5 pb-14">
-        <div className="sticky top-0 flex w-full justify-start bg-secondary-100 py-2">
-          <BackButton onClick={onClose} />
-        </div>
+        <AuthHeader
+          onBack={onClose}
+          className="sticky top-0 bg-secondary-100"
+        />
         <h1
           ref={headingRef}
           id="terms-detail-title"

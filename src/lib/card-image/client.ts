@@ -3,9 +3,19 @@
  * 화면에서는 hooks/useCardImage로 씀 (발급 완료 · 카드 상세)
  */
 
+/**
+ * 공유 이미지 버전. render.tsx 모양이나 등급 규칙(lib/cards/tier.ts)을 바꾸면 1 올리기
+ * 이미지는 브라우저에 1시간 캐시돼서(render.tsx Cache-Control) 주소가 같으면 바꾸기 전 이미지가 나옴 -> 주소에 버전을 붙여 새로 받게
+ * 2: 등급 테두리 추가 (2026-12-05)
+ * 3: VERIFIED 배지 없앰 (2026-12-06)
+ */
+const CARD_IMAGE_VERSION = 3;
+
 /** 받은 이미지를 파일로 (공유 창 · 저장에 그대로 씀). 실패하면 throw */
 export const fetchCardImage = async (cardId: string, certificateId: string) => {
-  const response = await fetch(`/api/cards/${cardId}/image`);
+  const response = await fetch(
+    `/api/cards/${cardId}/image?v=${CARD_IMAGE_VERSION}`,
+  );
   if (!response.ok) throw new Error(`카드 이미지 실패: ${response.status}`);
   const blob = await response.blob();
   return new File([blob], `chagok-${certificateId || "card"}.png`, {

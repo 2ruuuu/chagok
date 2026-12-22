@@ -2,7 +2,7 @@
 
 import type { StaticImageData } from "next/image";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import {
   type ChangeEvent,
   type ReactNode,
@@ -19,7 +19,7 @@ import WifiOffIcon from "@/assets/icons/wifi-off.svg";
 import ticketReading from "@/assets/imgs/ticket-reading.png";
 import Button from "@/components/button/Button";
 import Toast from "@/components/toast/Toast";
-import { MIN_IMAGE_SHORT_SIDE } from "../_constants";
+import { MIN_IMAGE_SHORT_SIDE, NETWORK_ERROR } from "../_constants";
 import {
   getMockRecognizeResult,
   MOCK_RECOGNIZE_MS,
@@ -168,12 +168,17 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
       return;
     }
     startRequest(async () => {
-      const result = await requestTicketReview({
-        ticketId: unsupportedTicketId,
-        seat: null,
-        reported: false,
-      });
-      if (result?.error) showToast(result.error);
+      try {
+        const result = await requestTicketReview({
+          ticketId: unsupportedTicketId,
+          seat: null,
+          reported: false,
+        });
+        if (result?.error) showToast(result.error);
+      } catch (error) {
+        unstable_rethrow(error); // 성공하면 redirect가 에러로 옴
+        showToast(NETWORK_ERROR);
+      }
     });
   };
 

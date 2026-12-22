@@ -39,7 +39,7 @@ const Block = ({ block }: BlockProps) => {
                   {row.map((cell) => (
                     <td
                       key={cell}
-                      className="border border-line-normal px-2 py-2 align-top"
+                      className="border border-line-normal px-2 py-2 align-top whitespace-pre-line"
                     >
                       {cell}
                     </td>
@@ -49,6 +49,19 @@ const Block = ({ block }: BlockProps) => {
             </tbody>
           </table>
         </div>
+      );
+    case "link":
+      return (
+        <p>
+          <a
+            href={block.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-xs font-semibold text-common-0 underline underline-offset-2 outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
+          >
+            {block.text}
+          </a>
+        </p>
       );
   }
 };

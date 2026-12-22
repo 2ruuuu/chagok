@@ -1,12 +1,10 @@
-import BackButton from "@/components/back-button/BackButton";
+import AuthHeader from "@/app/(auth)/_components/AuthHeader";
 import EmailLoginForm from "./_components/EmailLoginForm";
 
 const EmailLoginPage = () => {
   return (
     <div>
-      <div className="flex w-full justify-start py-2">
-        <BackButton />
-      </div>
+      <AuthHeader />
       <EmailLoginForm />
     </div>
   );
