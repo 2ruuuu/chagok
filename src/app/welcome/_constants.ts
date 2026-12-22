@@ -1,3 +1,5 @@
+import type { MovieReview } from "@/lib/movies/types";
+
 /** 시작하기 · 로그인 버튼이 가는 곳. 로그인 화면에 소셜 로그인 · 이메일 로그인 · 회원가입이 다 있음 */
 export const START_HREF = "/login";
 
@@ -8,84 +10,52 @@ export const FINAL_CTA_ID = "welcome-final-cta";
 /** 버튼 문구 (첫 화면 · 하단 고정 · 마지막 섹션 공통) */
 export const CTA_LABEL = "첫 카드 받으러 가기";
 
-/**
- * 랜딩 콘텐츠 폭 · 좌우 여백 ((main) 레이아웃과 같은 규칙)
- * 모바일 최대 430 · 좌우 20 / 태블릿 화면 폭 · 좌우 32 / 데스크톱 최대 1200 가운데
+/*
+ * 랜딩 레이아웃 규칙 (모든 섹션이 이것만 씀, 섹션마다 따로 숫자를 정하지 않기)
+ * - 폭: LANDING_CONTAINER 하나. 콘텐츠 최대 1200, 좌우 여백 모바일 20 · 태블릿부터 32 → 모든 섹션 글 시작점이 같음
+ * - 2열: TWO_COLUMN (같은 폭 두 칸 + 같은 사이 간격). 2열 섹션은 제목을 왼쪽 정렬, 1열 섹션은 가운데 정렬
+ * - 세로: 보통 섹션 SECTION_SPACE, 메시지 한 문장 섹션(가치 문장) MESSAGE_SPACE. 화면에 붙는 장면(관람 기록 · 3장면 · 테두리)은 높이를 스크롤 길이로 정해서 여백 없음
+ * - 제목 묶음 → 내용: HEADING_TO_CONTENT. 제목 → 설명 간격은 SectionHeading 안 (모바일 12 · 태블릿부터 16)
+ * - 한 화면 높이(100svh)는 화면에 붙는 장면만. 나머지는 내용 높이
  */
+
+/** 콘텐츠 폭 · 좌우 여백: 모바일 최대 430 · 좌우 20 / 태블릿부터 최대 1200(+ 좌우 32) 가운데 */
 export const LANDING_CONTAINER =
-  "mx-auto w-full max-w-107.5 px-5 md:max-w-none md:px-8 xl:max-w-300 xl:px-0";
+  "mx-auto w-full max-w-107.5 px-5 md:max-w-316 md:px-8";
 
-/** 섹션 위아래 여백 */
-export const SECTION_SPACE = "py-16 md:py-24 xl:py-28";
+/** 2열 그리드: 같은 폭 두 칸, 사이 40 → 데스크톱 64 (관람 기록 · 카드 뒷면 장면 · 질문 · 마지막 섹션) */
+export const TWO_COLUMN = "md:grid-cols-2 md:gap-x-10 xl:gap-x-16";
 
-/** 문제 섹션: 관람 기록이 사라지는 세 가지 (product.md 문제) */
-export const PROBLEMS = [
-  {
-    id: "paper",
-    label: "종이 티켓",
-    title: "글씨가 바래고, 어느새 버려져요",
-    description:
-      "몇 달만 지나도 티켓 글씨는 흐려지고, 지갑 정리할 때 같이 사라져요.",
-  },
-  {
-    id: "story",
-    label: "인스타 스토리",
-    title: "24시간이면 사라져요",
-    description: "티켓 사진을 올려도 하루가 지나면 아무도 볼 수 없어요.",
-  },
-  {
-    id: "rating",
-    label: "별점",
-    title: "안 본 영화에도 남길 수 있어요",
-    description: "누구나 남길 수 있는 별점은 봤다는 증거가 되지 못해요.",
-  },
-] as const;
+/** 보통 섹션 위아래 여백 80 / 96 / 112 */
+export const SECTION_SPACE = "py-20 md:py-24 xl:py-28";
 
-export type ProblemId = (typeof PROBLEMS)[number]["id"];
+/** 메시지 한 문장 섹션 위아래 여백 112 / 144 / 160 */
+export const MESSAGE_SPACE = "py-28 md:py-36 xl:py-40";
 
-/** 이용 방법 3단계 (ticket-verify.md 흐름) */
-export const STEPS = [
-  {
-    title: "티켓 찍기",
-    description:
-      "티켓 전체가 나오게 한 장씩 찍거나 앨범에서 골라요. 종이 티켓도, 예매 앱의 모바일 티켓도 돼요.",
-  },
-  {
-    title: "관람 인증",
-    description:
-      "영화 · 극장 · 상영 시간 · 좌석을 읽어서 확인해요. CGV · 롯데시네마 · 메가박스는 바로, 다른 극장은 직접 확인하고 24시간 안에 알려 드려요.",
-  },
-  {
-    title: "카드 받기",
-    description:
-      "별점과 관람 리뷰를 남기면 나만의 카드가 발급돼요. 나만 보는 카드 메모도 남길 수 있어요.",
-  },
-] as const;
+/** 제목 묶음 → 내용 간격 40 / 56 */
+export const HEADING_TO_CONTENT = "mt-10 md:mt-14";
 
 /** 모을수록 생기는 것 (컬렉션 · 홈 수집 현황 · 공유 이미지 · 랭킹) */
 export const FEATURES = [
   {
     id: "collection",
-    title: "해마다 쌓이는 컬렉션",
-    description:
-      "본 영화가 해마다 차곡차곡 모여요. 관람순 · 별점순 · 등급순으로 다시 꺼내 봐요.",
+    title: "차곡차곡 수집",
+    description: "해마다 쌓이는 영화 카드",
   },
   {
     id: "stats",
-    title: "한눈에 보는 수집 현황",
-    description:
-      "이번 달 몇 편을 봤는지, 어떤 상영관에서 많이 봤는지 알려 줘요.",
+    title: "나의 영화 취향",
+    description: "한눈에 보는 관람 통계",
   },
   {
     id: "share",
-    title: "스토리에 올리는 카드",
-    description:
-      "카드와 영화 정보를 이미지 한 장으로 저장해서 바로 공유할 수 있어요.",
+    title: "친구에게 공유",
+    description: "카드로 나누는 영화 취향",
   },
   {
     id: "ranking",
-    title: "매일 바뀌는 랭킹",
-    description: "모은 카드 수로 매일 밤 12시에 순위가 바뀌어요.",
+    title: "함께하는 수집",
+    description: "매일 달라지는 수집 순위",
   },
 ] as const;
 
@@ -119,3 +89,50 @@ export const LANDING_FAQS = [
       "설치 없이 웹에서 바로 쓸 수 있어요. 홈 화면에 추가하면 앱처럼 열 수 있어요.",
   },
 ] as const;
+
+/**
+ * 사용자 가치 섹션 실관람평 예시 (듄: 파트2). 영화 상세의 ReviewCard에 그대로 넣는 모양(MovieReview).
+ * 실제 사용자 리뷰가 아니라 랜딩용 예시 문구라 닉네임 · 별점 · 공감 수도 예시. 서로 다른 시선(사운드 · 이야기 · 처음 보는 사람 · 다시 본 사람)
+ */
+export const VALUE_REVIEWS = [
+  {
+    id: "landing-review-1",
+    nickname: "용아맥러",
+    avatarUrl: null,
+    rating: 5,
+    body: "모래벌레 타는 장면에서 소름이 돋았어요. 사운드가 몸으로 느껴져서 아이맥스로 보길 잘했어요.",
+    createdAt: "2024-03-16T13:00:00.000Z",
+    likeCount: 1284,
+    liked: false,
+  },
+  {
+    id: "landing-review-2",
+    nickname: "주말극장",
+    avatarUrl: null,
+    rating: 4.5,
+    body: "1편보다 이야기가 훨씬 깊어졌어요. 폴이 변해 가는 모습이 오래 남아요.",
+    createdAt: "2024-03-10T13:00:00.000Z",
+    likeCount: 862,
+    liked: false,
+  },
+  {
+    id: "landing-review-3",
+    nickname: "팝콘",
+    avatarUrl: null,
+    rating: 4,
+    body: "원작을 몰라도 충분히 따라갈 수 있었어요. 긴 상영 시간이 금방 지나가요.",
+    createdAt: "2024-03-03T13:00:00.000Z",
+    likeCount: 415,
+    liked: false,
+  },
+  {
+    id: "landing-review-4",
+    nickname: "필름덕후",
+    avatarUrl: null,
+    rating: 5,
+    body: "두 번째 관람이에요. 처음엔 놓쳤던 장면들이 이번엔 다 보였어요.",
+    createdAt: "2024-03-01T13:00:00.000Z",
+    likeCount: 297,
+    liked: false,
+  },
+] as const satisfies readonly MovieReview[];
