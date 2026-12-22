@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import chagokLogo from "@/assets/imgs/chagok-logo.png";
-import { buttonVariants } from "@/components/button/Button";
 import { cn } from "@/lib/cn";
 import { LANDING_CONTAINER, START_HREF } from "../_constants";
+import { landingButton } from "./landing-button";
 
 const FOCUS_CLASS =
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-40";
@@ -48,8 +48,8 @@ const LandingHeader = () => {
           <Link
             href={START_HREF}
             className={cn(
-              buttonVariants(),
-              "hidden h-10 w-auto px-5 text-body2 md:inline-flex",
+              landingButton({ size: "sm" }),
+              "hidden md:inline-flex",
             )}
           >
             시작하기
