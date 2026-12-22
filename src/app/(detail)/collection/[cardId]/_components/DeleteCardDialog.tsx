@@ -1,12 +1,29 @@
 "use client";
 
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import Button from "@/components/button/Button";
 import Dialog from "@/components/dialog/Dialog";
+import { leaveEditToast } from "@/lib/cards/edit-toast";
 import { trashCard } from "../actions";
 
 const TITLE_ID = "delete-card-dialog-title";
 const DESC_ID = "delete-card-dialog-desc";
+const NETWORK_ERROR = "연결이 불안정해요. 잠시 후 다시 시도해 주세요.";
+
+/**
+ * 보던 목록(컬렉션 연도 · 정렬, 알림)으로. 링크로 바로 들어와 이전 화면이 없으면 컬렉션으로 replace
+ * 뒤로 가면 Next가 저장해 둔 화면(지운 카드가 있는 목록)을 보여줘서, 도착한 뒤 새로 불러옴
+ */
+const leaveDeletedCard = (router: ReturnType<typeof useRouter>) => {
+  if (window.history.length > 1) {
+    window.addEventListener("popstate", () => router.refresh(), { once: true });
+    router.back();
+  } else {
+    router.replace("/collection");
+    router.refresh();
+  }
+};
 
 interface DeleteCardDialogProps {
   cardId: string;
@@ -14,13 +31,17 @@ interface DeleteCardDialogProps {
   onClose: () => void;
 }
 
-/** 카드 삭제 확인 창: [삭제하기] -> 휴지통으로 옮기고 컬렉션으로 (실패하면 창 안에 안내) */
+/** 카드 삭제 확인 창: [삭제하기] -> 휴지통으로 옮기고 보던 목록으로 (안내는 거기서, 실패하면 창 안에 안내) */
 const DeleteCardDialog = ({ cardId, open, onClose }: DeleteCardDialogProps) => {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  // 지운 뒤 화면을 떠날 때까지 버튼 잠금
+  const [deleted, setDeleted] = useState(false);
+  const locked = isPending || deleted;
 
   const handleClose = () => {
-    if (isPending) return;
+    if (locked) return;
     setError(null);
     onClose();
   };
@@ -28,9 +49,19 @@ const DeleteCardDialog = ({ cardId, open, onClose }: DeleteCardDialogProps) => {
   const handleDelete = () => {
     setError(null);
     startTransition(async () => {
-      // 성공하면 서버 액션이 컬렉션으로 redirect
-      const result = await trashCard(cardId);
-      if (result?.error) setError(result.error);
+      try {
+        const result = await trashCard(cardId);
+        if (result.error) {
+          setError(result.error);
+          return;
+        }
+        setDeleted(true);
+        leaveEditToast(cardId, "카드를 휴지통으로 옮겼어요.");
+        leaveDeletedCard(router);
+      } catch (error) {
+        unstable_rethrow(error); // 로그인이 풀렸으면 redirect가 에러로 옴
+        setError(NETWORK_ERROR);
+      }
     });
   };
 
@@ -55,7 +86,7 @@ const DeleteCardDialog = ({ cardId, open, onClose }: DeleteCardDialogProps) => {
           type="button"
           variant="neutral"
           className="flex-1"
-          disabled={isPending}
+          disabled={locked}
           onClick={handleClose}
         >
           취소
@@ -63,7 +94,7 @@ const DeleteCardDialog = ({ cardId, open, onClose }: DeleteCardDialogProps) => {
         <Button
           type="button"
           className="flex-1"
-          disabled={isPending}
+          disabled={locked}
           onClick={handleDelete}
         >
           삭제하기

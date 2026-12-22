@@ -2,6 +2,7 @@ import Link from "next/link";
 import BackButton from "@/components/back-button/BackButton";
 import HorizontalScroll from "@/components/horizontal-scroll/HorizontalScroll";
 import MiniCard from "@/components/mini-card/MiniCard";
+import ReturnToast from "@/components/return-toast/ReturnToast";
 import {
   CARD_TIERS_HREF,
   collectionHref,
@@ -175,6 +176,8 @@ const CollectionPage = async ({ searchParams }: PageProps<"/collection">) => {
           </ul>
         )}
       </section>
+      {/* 카드를 지우고 돌아왔을 때. 하단 바 위로, 데스크톱은 하단 바가 없어서 아래로 */}
+      <ReturnToast className="bottom-28 xl:bottom-10" />
     </>
   );
 };

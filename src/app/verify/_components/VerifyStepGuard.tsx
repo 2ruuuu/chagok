@@ -28,7 +28,7 @@ const VerifyStepGuard = ({ require, children }: VerifyStepGuardProps) => {
   const ticket = useVerifyStore((state) => state.ticket);
   const expiresAt = useVerifyStore((state) => state.expiresAt);
   const issued = useVerifyStore((state) => state.issued);
-  const reset = useVerifyStore((state) => state.reset);
+  const expire = useVerifyStore((state) => state.expire);
 
   // 서버 렌더 · 첫 렌더에서는 false, 브라우저에 붙은 뒤 true
   const mounted = useSyncExternalStore(
@@ -43,12 +43,13 @@ const VerifyStepGuard = ({ require, children }: VerifyStepGuardProps) => {
     if (!mounted) return;
     const expired =
       require === "draft" && expiresAt !== null && expiresAt < Date.now();
-    if (expired) reset();
+    // 쓰던 글은 남겨 두고 시작 화면에서 알려 줌
+    if (expired) expire();
     if (allowed && !expired) return;
     // 발급을 마친 뒤 이전 단계로 돌아오면 발급 완료 화면으로, 그 외에는 시작 화면으로
     const done = require === "draft" && ticket !== null && issued;
     router.replace(done && !expired ? "/verify/complete" : "/verify");
-  }, [mounted, allowed, expiresAt, issued, require, reset, router, ticket]);
+  }, [mounted, allowed, expiresAt, issued, require, expire, router, ticket]);
 
   if (!mounted || !allowed) return null;
 

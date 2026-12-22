@@ -59,11 +59,8 @@ const SEAT_RANGE_PATTERN = new RegExp(
 // 같이 예매한 좌석이 이보다 많이 이어질 일은 거의 없음 (오독으로 F1-100 같은 값이 오면 못 읽은 것으로)
 const MAX_SEAT_RANGE = 10;
 
-/**
- * 좌석 한 칸을 좌석 목록으로. 보통은 하나, 연속 좌석 표기면 펼침 ("F열9-10번" -> F9, F10). 모양이 다르면 null
- * "I-12" · "B - 4"는 열 문자 바로 뒤 하이픈이라 한 자리 좌석 (normalizeSeat)
- */
-export const expandSeat = (raw: string): string[] | null => {
+/** 좌석 한 덩어리: 하나 또는 연속 좌석 */
+const expandSeatPart = (raw: string): string[] | null => {
   const single = normalizeSeat(raw);
   if (single) return [single];
 
@@ -77,6 +74,24 @@ export const expandSeat = (raw: string): string[] | null => {
   return Array.from({ length: to - from + 1 }, (_, i) => `${row}${from + i}`);
 };
 
+/**
+ * 좌석 한 칸을 좌석 목록으로. 보통은 하나, 연속 좌석 표기면 펼침 ("F열9-10번" -> F9, F10). 모양이 다르면 null
+ * "I-12" · "B - 4"는 열 문자 바로 뒤 하이픈이라 한 자리 좌석 (normalizeSeat)
+ * 한 칸에 여러 개("F12, F13" · "G열 5,6번")면 나눠서 읽고, 하나라도 못 읽으면 전부 null (일부만 잡지 않게)
+ */
+export const expandSeat = (raw: string): string[] | null => {
+  const seats: string[] = [];
+  for (const part of raw.split(/[,/·]/)) {
+    // "G열 5,6번"의 "6번"처럼 숫자만 있으면 앞 좌석과 같은 열
+    const row = seats.at(-1)?.replace(/\d+$/, "");
+    const isNumberOnly = /^\s*\d{1,3}\s*번?\s*$/.test(part);
+    const expanded = expandSeatPart(isNumberOnly && row ? row + part : part);
+    if (!expanded) return null;
+    seats.push(...expanded);
+  }
+  return seats;
+};
+
 /** 예매번호: 숫자 · 영문만 (하이픈 · 공백 제거) */
 export const normalizeBookingNumber = (raw: string | null) => {
   const value = raw?.replace(/[^0-9A-Za-z]/g, "").toUpperCase();
@@ -86,6 +101,15 @@ export const normalizeBookingNumber = (raw: string | null) => {
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+const ENGLISH_WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+
+/** 요일: "일요일" · "(일)" · "SUN" -> "일". 모르는 표기는 그대로 둠 (요일이 안 맞는 것으로 보고 검수로) */
+const normalizeWeekday = (raw: string | null) => {
+  const value = raw?.replace(/[\s\p{P}]/gu, "").toUpperCase();
+  if (!value) return null;
+  const english = ENGLISH_WEEKDAYS.indexOf(value.slice(0, 3));
+  return WEEKDAYS[english] ?? value.replace(/요일$/, "");
+};
 
 // 연도가 없는 모바일 티켓에서 거슬러 올라가 볼 햇수 (관람일 제한은 없지만 요일이 맞는 해가 6~11년마다 돌아옴)
 const YEAR_LOOKBACK = 10;
@@ -145,7 +169,8 @@ export const resolveShowtime = (
   },
   now = new Date(),
 ): ShowtimeResult => {
-  const monthDay = input.monthDay?.match(/^(\d{1,2})-(\d{1,2})$/);
+  const weekdayText = normalizeWeekday(input.weekday);
+  const monthDay = input.monthDay?.match(/^(\d{1,2})[-./](\d{1,2})$/);
   const time = input.time?.match(/^(\d{1,2}):(\d{2})$/);
   if (!monthDay || !time) return { ok: false, reason: "missing" };
 
@@ -176,7 +201,7 @@ export const resolveShowtime = (
   if (input.year !== null) {
     const showtime = build(input.year, false, false);
     if (!showtime) return { ok: false, reason: "missing" };
-    if (input.weekday && input.weekday !== showtime.weekday) {
+    if (weekdayText && weekdayText !== showtime.weekday) {
       return { ok: false, reason: "mismatch" };
     }
     if (showtime.screenedAt > now) return { ok: false, reason: "future" };
@@ -192,18 +217,18 @@ export const resolveShowtime = (
       showtime !== null &&
       showtime.screenedAt > now &&
       showtime.screenedAt.getTime() <= upcomingLimit &&
-      (!input.weekday || input.weekday === showtime.weekday)
+      (!weekdayText || weekdayText === showtime.weekday)
     );
   });
 
   const matches: Showtime[] = [];
   for (let year = thisYear; year >= thisYear - YEAR_LOOKBACK; year -= 1) {
-    const showtime = build(year, true, input.weekday === null);
+    const showtime = build(year, true, weekdayText === null);
     if (!showtime || showtime.screenedAt > now) continue;
-    if (input.weekday && input.weekday !== showtime.weekday) continue;
+    if (weekdayText && weekdayText !== showtime.weekday) continue;
     matches.push(showtime);
     // 요일이 없으면 해를 가릴 단서가 없어서 가장 가까운 해 하나만
-    if (!input.weekday) break;
+    if (!weekdayText) break;
   }
   const [nearest, ...alternatives] = matches;
   if (!nearest) {

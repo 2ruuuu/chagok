@@ -56,5 +56,12 @@ const INDEX: Record<AutoChain, Map<string, string | null>> = {
   megabox: buildIndex("megabox"),
 };
 
+// 지점 칸에 같이 읽힌 상영관 · 층 ("홍대입구 2관(8층)" · "코엑스 Dolby Cinema")
+const SCREEN_SUFFIX =
+  /[(\s]*(?:\d+관|\d+층|IMAX|아이맥스|4DX|MX4D|SCREENX|SUPER\s*PLEX|DOLBY|돌비).*$/i;
+
+/** 적힌 그대로 먼저 찾고, 없으면 뒤에 붙은 상영관 · 층을 떼고 한 번 더 */
 export const findTheater = (chain: AutoChain, name: string): string | null =>
-  INDEX[chain].get(toKey(name)) ?? null;
+  INDEX[chain].get(toKey(name)) ??
+  INDEX[chain].get(toKey(name.replace(SCREEN_SUFFIX, ""))) ??
+  null;

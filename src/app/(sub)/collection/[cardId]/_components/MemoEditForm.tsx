@@ -45,6 +45,7 @@ const MemoEditForm = ({ card }: MemoEditFormProps) => {
       card={card}
       changed={changed}
       canSubmit={canSubmit}
+      isSaving={isSaving}
       onSubmit={handleSubmit((values) =>
         save(() => updateMemo(card.id, values)),
       )}
@@ -58,6 +59,7 @@ const MemoEditForm = ({ card }: MemoEditFormProps) => {
         placeholder="나만 볼 수 있어요."
         length={memo.length}
         error={errors.memo?.message}
+        readOnly={isSaving}
         field={register("memo", { onChange: () => clearErrors("memo") })}
       />
     </EditScreen>

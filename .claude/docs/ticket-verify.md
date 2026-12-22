@@ -211,6 +211,8 @@
 - 티켓을 알아보지 못함: 팁 5개 (전체가 화면 안에 / 빛 반사 없이 밝은 곳에서 / 구겨진 종이 티켓은 펴서 / 제목 · 일시 · 극장 · 좌석이 보이게 / 티켓은 한 장만)
   - 구겨진 티켓 안내 (2026-11-22): 구겨진 종이에서 극장 이름 오독(역곡 -> 혁곡) -> 검수로 가서 24시간 기다림. 시작 화면 안내 문구와 팁에 "펴서 찍기" 추가 + [다시 찍기] [취소하기]
   - 앨범에서 올린 경우 버튼은 [다시 선택하기]
+- 다시 올린 내 티켓: 확인 중 · 확인 완료(카드 받기 전)면 "이미 인증된 티켓" 대신 그 상태를 안내 + [홈으로 가기] (2026-12-22)
+- 서버 오류(KOBIS · TMDB · AI 실패 포함)는 "지금은 티켓을 읽을 수 없어요", 로그인이 풀렸으면 "로그인이 필요해요", 브라우저가 못 여는 파일은 "열 수 없는 사진이에요" (2026-12-22)
 - 네트워크 오류: [다시 시도] [나중에 하기] -> /
   - "찍은 사진은 그대로 남아 있어요" 문구는 뺌 (나중에 하기 누르면 사진이 사라짐)
 - 카메라 권한 화면: 안 만듦 (OS 기본 카메라라 웹에서 권한 요청 안 함)
@@ -221,8 +223,8 @@
   - Dialog: 제목 "작성 중인 인증이 있어요", 내용 "'Hope' 티켓 인증을 이어서 할까요?", [새로 하기] [이어서 하기]
   - 이어서 하기 -> 마지막 단계로, 새로 하기 -> 임시 상태 해제 + 시작 화면
   - 어느 경로로 들어와도 똑같이 물어봄
-  - 30분 지나면 저장된 입력 버리고 처음부터
-- 검수 승인 후 작성 중 나가면: 같은 sessionStorage 방식, 시간 제한 없음, 다시 누르면 "이어서 할까요?"
+  - 30분 지나면 티켓은 버리고 시작 화면에서 "인증 시간이 지났어요" 안내. 쓰던 별점 · 리뷰 · 메모는 남겨 뒀다가 같은 티켓(제목 · 일시 · 극장)을 다시 인식하면 되살림 (2026-12-22)
+- 검수 승인 후 작성 중 나가면: 같은 sessionStorage 방식, 시간 제한 없음, 다시 누르면 쓰던 단계로. 다른 티켓을 쓰던 중이면 "이어서 할까요?" (_hooks/useOpenApprovedTicket, 홈 · 알림 같이 씀, 2026-12-22)
 
 ## 홈 "확인 중인 티켓" 섹션
 
@@ -254,10 +256,11 @@
   2. SQL Editor에서 승인 또는 반려 (status 컬럼을 직접 바꾸지 않기, 알림이 안 생김)
      - 승인: select public.approve_ticket('<id>');
      - 틀린 값만 고쳐서 승인: select public.approve_ticket('<id>', p_theater => '광주터미널', p_seat => 'E8');
-       (p_movie_id · p_chain · p_theater · p_screened_at · p_seat, 안 넘긴 값은 인식한 그대로)
+       (p_movie_id · p_chain · p_theater · p_screened_at · p_seat · p_screen, 안 넘긴 값은 인식한 그대로)
      - 반려: select public.reject_ticket('<id>', 'blurry'); (blurry · not_ticket · duplicate)
   3. 승인 -> 사용자에게 "확인 완료" 알림 + 홈 "확인 중인 티켓"에서 별점부터 이어 써서 발급 / 반려 -> "확인 실패" 알림 + 지문 풀림
-  - 영화를 못 찾은 티켓: movies에 행을 먼저 넣고(SQL Editor 데이터 입력) 그 id를 p_movie_id로
+  - 상영관을 잘못 읽었으면 p_screen으로 (카드 등급이 상영관으로 정해짐). 3사 외 극장 이름을 고치면 화면에도 고친 이름 (공백은 빼고 저장)
+  - 영화를 못 찾은 티켓: movies에 행을 먼저 넣고(SQL Editor 데이터 입력, poster_url까지. 없으면 승인이 막힘) 그 id를 p_movie_id로
   - 승인할 때 지문이 다른 티켓과 겹치면 23505 -> reject_ticket(id, 'duplicate')
 - 폐관 · 목록에 없는 지점 티켓도 받음 (2026-11-22): 관람일 제한 없음 + 오래된 티켓이 제일 의미 있는 카드라서
   - 인식 때 theater_not_found로 검수에 옴 (거절 · 별도 화면 없음, 사용자는 폐관 여부를 모름)
@@ -348,14 +351,16 @@
 - tickets 테이블: 20261122093000 (push 완료, 2026-11-22). 구조는 supabase.md
 - ticket-images 버킷: 20261122094000 (push 완료, 2026-11-22)
 - 인식 API: POST /api/verify/recognize (2026-11-22)
-  - 흐름: 로그인 확인 -> 이미지 검사(jpeg · png · webp, 4MB) -> Haiku 추출 (src/lib/ticket/extract.ts) -> 정규화 · 연도 추론 (normalize.ts) -> 영화 대조 (movie.ts: KOBIS 제목 정확 일치 + 관람일 기준 개봉일, TMDB 포스터 · 감독 · 출연) -> 내 holding · 만료 holding 해제 -> 원본 저장 -> tickets holding(30분) insert
+  - 흐름: 로그인 확인 -> 이미지 검사(jpeg · png · webp, 4MB) -> Haiku 추출 (src/lib/ticket/extract.ts) -> 정규화 · 연도 추론 (normalize.ts) -> 영화 대조 (movie.ts: KOBIS 제목 정확 일치 + 관람일 기준 개봉일, 그대로 없으면 "(디지털)" · "(2D자막)" · "[025]" 같은 상영 표기를 떼고 한 번 더, KOBIS · TMDB 요청 실패는 검수가 아니라 다시 시도, TMDB 포스터 · 감독 · 출연) -> 내 holding · 만료 holding 해제 -> 원본 저장 -> tickets holding(30분) insert
   - 결과: 티켓 아님 · 여러 장 · 상영 전 -> unreadable (reason으로 구분) / 23505 · 좌석 전부 사용 중 -> duplicate / 영화 · 상영일시를 못 정함 -> unsupported(ticketId) / 그 외 recognized (사유가 하나라도 있으면 needsReview)
   - 검수 사유는 tickets.review_reason에 쉼표로 (theater_not_found, movie_not_found, seat_missing, low_confidence 등)
   - 지점 대조 findTheater (src/lib/ticket/theaters.ts, 목록은 src/constants/theaters.ts, 2026-11-22)
     - 3사 공식 사이트 극장 목록 (CGV 171 · 롯데 132 · 메가박스 110, 휴관 포함). 목록 이름이 지문의 표준 이름 -> 바꾸지 않기
     - 비교 키: 체인 이름 · 공백 · 기호 · 끝의 "점" 빼고 소문자, 괄호 지점은 괄호 앞 이름으로도 찾음 ("신대방" -> "신대방(구로디지털역)")
+    - 지점 칸에 섞인 상영관 · 층은 떼고 한 번 더 찾음 ("홍대입구 2관(8층)" -> 홍대입구)
     - 비슷한 이름으로는 안 맞춤 (혁곡 -> null). 키가 두 지점에 걸리면 그 키는 뺌
     - 표기가 달라 theater_not_found로 검수에 온 지점은 THEATER_ALIASES에 추가 / 폐관 지점은 CLOSED_THEATERS (같은 방식으로 대조)
+  - 취소하고 바로 다시 찍은 경우: created_at에 요청 시작 시각을 넣어서, 늦게 끝난 옛 요청이 새 인식의 holding을 풀지 않음
   - 검수 대상도 인식 때 holding으로 지문을 잡음 (문서 원칙은 [확인 요청하기] 때) -> 확인 요청 API에서 pending으로 바꿈
   - 화면: VerifyStart가 긴 변 1600px jpeg로 줄여(_utils/compress-ticket-image.ts) 보냄, 취소하기 · 이탈 때 요청 끊음. ?mock=값은 개발 모드에서만
   - 추출 스키마 · 지시문은 scripts/compare-extraction.mjs와 같음 -> 고치면 둘 다
@@ -389,6 +394,7 @@
   - 발급 완료 [이미지로 저장]: 파일 다운로드 (iOS는 "파일" 앱으로, 사진 앱은 공유 창의 "이미지 저장")
   - [공유하기]: 시트에서 미리보기를 받아 둔 뒤 탭 -> navigator.share (탭 직후에만 열 수 있어서 미리 받음), 이미지 공유가 안 되는 브라우저는 버튼 숨김
   - 디자인 확인: 개발 모드에서 /api/cards/preview-image (로그인 없이, 박스오피스 1위 영화로)
+  - 포스터는 서버가 먼저 받고, 못 받으면 500 (포스터 빠진 이미지가 저장 · 캐시되지 않게, 2026-12-22)
   - 저장 · 공유 동작은 hooks/useCardImage + components/share-card-sheet (발급 완료 · 카드 상세 · 카드 메뉴 시트가 같이 씀)
 - 컬렉션 · 카드 상세 · 마이 카드 수: cards 실데이터 (src/lib/cards/my-cards.ts, 2026-11-22), mocks/cards.ts 삭제
 - 아직 안 만든 것: 확인 실패 티켓을 다시 인증하면 목록에서 빼기, 문의에 티켓 이미지 자동 첨부

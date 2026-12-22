@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import Button from "@/components/button/Button";
 import Dialog from "@/components/dialog/Dialog";
@@ -11,6 +12,9 @@ import { purgeCards, restoreCards } from "../actions";
 import TrashItem from "./TrashItem";
 
 const TOAST_DURATION_MS = 2000;
+const NETWORK_ERROR = "연결이 불안정해요. 잠시 후 다시 시도해 주세요.";
+/** 다른 기기에서 먼저 처리했거나 30일이 지나 이미 휴지통에 없는 카드 */
+const ALREADY_GONE = "이미 처리했거나 보관 기간이 지난 카드예요.";
 const DIALOG_TITLE_ID = "purge-dialog-title";
 const DIALOG_DESC_ID = "purge-dialog-desc";
 
@@ -29,6 +33,8 @@ const TrashView = ({ initialCards }: TrashViewProps) => {
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmOpen, setConfirmOpen] = useState(false);
+  // 영구 삭제 실패 안내: 토스트는 확인 창 뒤에 가려져서 창 안에
+  const [purgeError, setPurgeError] = useState<string | null>(null);
   const [busyIds, setBusyIds] = useState<Set<string>>(new Set());
   const [isPending, startTransition] = useTransition();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -64,37 +70,58 @@ const TrashView = ({ initialCards }: TrashViewProps) => {
     );
   };
 
-  /** 복구 · 영구 삭제 공통: 성공하면 목록에서 빼고 토스트 */
+  const closeConfirm = () => {
+    if (isPending) return;
+    setPurgeError(null);
+    setConfirmOpen(false);
+  };
+
+  /** 복구 · 영구 삭제 공통: 성공하면 목록에서 빼고 실제 처리한 장수로 토스트, 실패하면 onError */
   const run = (
     ids: string[],
     action: typeof restoreCards,
     doneMessage: (count: number) => string,
+    onError: (message: string) => void,
   ) => {
     setBusyIds(new Set(ids));
     startTransition(async () => {
-      const { error, count } = await action(ids);
-      setBusyIds(new Set());
-      if (error) {
-        showToast(error);
-        return;
+      try {
+        const { error, count } = await action(ids);
+        if (error) {
+          onError(error);
+          return;
+        }
+        const done = new Set(ids);
+        setCards((current) => current.filter((card) => !done.has(card.id)));
+        exitSelecting();
+        setConfirmOpen(false);
+        showToast(count > 0 ? doneMessage(count) : ALREADY_GONE);
+      } catch (error) {
+        unstable_rethrow(error); // 로그인이 풀렸으면 redirect가 에러로 옴
+        onError(NETWORK_ERROR);
+      } finally {
+        setBusyIds(new Set());
       }
-      const done = new Set(ids);
-      setCards((current) => current.filter((card) => !done.has(card.id)));
-      exitSelecting();
-      setConfirmOpen(false);
-      showToast(doneMessage(count || ids.length));
     });
   };
 
   const restore = (ids: string[]) =>
-    run(ids, restoreCards, (count) => `카드 ${count}장을 복구했어요`);
+    run(
+      ids,
+      restoreCards,
+      (count) => `카드 ${count}장을 복구했어요`,
+      showToast,
+    );
 
-  const purge = () =>
+  const purge = () => {
+    setPurgeError(null);
     run(
       [...selected],
       purgeCards,
       (count) => `카드 ${count}장을 영구 삭제했어요`,
+      setPurgeError,
     );
+  };
 
   const hasSelection = selected.size > 0;
 
@@ -195,7 +222,7 @@ const TrashView = ({ initialCards }: TrashViewProps) => {
 
       <Dialog
         open={confirmOpen}
-        onClose={() => !isPending && setConfirmOpen(false)}
+        onClose={closeConfirm}
         labelledBy={DIALOG_TITLE_ID}
         describedBy={DIALOG_DESC_ID}
       >
@@ -205,7 +232,16 @@ const TrashView = ({ initialCards }: TrashViewProps) => {
               ? `카드 ${selected.size}장을 삭제할까요?`
               : "카드를 삭제할까요?"}
           </h2>
-          <p id={DIALOG_DESC_ID}>삭제한 카드는 복구할 수 없어요.</p>
+          <p id={DIALOG_DESC_ID}>
+            삭제한 카드는 복구할 수 없어요.
+            <br />
+            관람 리뷰는 영화 상세에 남아요.
+          </p>
+          {purgeError && (
+            <p role="alert" className="mt-2 text-label2 text-status-danger">
+              {purgeError}
+            </p>
+          )}
         </div>
         <div className="mt-4 flex gap-2">
           <Button
@@ -213,7 +249,7 @@ const TrashView = ({ initialCards }: TrashViewProps) => {
             variant="neutral"
             className="flex-1"
             disabled={isPending}
-            onClick={() => setConfirmOpen(false)}
+            onClick={closeConfirm}
           >
             취소
           </Button>

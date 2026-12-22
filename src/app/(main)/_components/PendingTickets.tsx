@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useVerifyStore } from "@/app/verify/_stores/useVerifyStore";
+import { useOpenApprovedTicket } from "@/app/verify/_hooks/useOpenApprovedTicket";
 import MiniCard from "@/components/mini-card/MiniCard";
 import Toast from "@/components/toast/Toast";
 import { cn } from "@/lib/cn";
@@ -38,7 +38,7 @@ interface PendingTicketsProps {
  */
 const PendingTickets = ({ tickets }: PendingTicketsProps) => {
   const router = useRouter();
-  const start = useVerifyStore((state) => state.start);
+  const approvedTicket = useOpenApprovedTicket();
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -64,8 +64,7 @@ const PendingTickets = ({ tickets }: PendingTicketsProps) => {
     }
     if (!ticket.ticket) return;
     // 승인된 티켓은 시간 제한 없이 이어 씀 (관람 정보 확인은 건너뛰고 별점부터)
-    start(ticket.ticket, { expires: false });
-    router.push("/verify/rating");
+    approvedTicket.open(ticket.ticket);
   };
 
   const getDescription = (ticket: PendingTicket) => {
@@ -124,6 +123,7 @@ const PendingTickets = ({ tickets }: PendingTicketsProps) => {
           </li>
         ))}
       </ul>
+      {approvedTicket.dialog}
       <Toast
         message={toast}
         className="pointer-events-none fixed inset-x-0 bottom-28 z-50 flex justify-center xl:bottom-10"

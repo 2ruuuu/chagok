@@ -1,6 +1,11 @@
 import type { RecognizedTicket } from "@/app/verify/_stores/useVerifyStore";
 import { cardTier, screenFormat } from "@/lib/cards/tier";
-import { type AutoChain, type Chain, isAutoChain } from "./normalize";
+import {
+  type AutoChain,
+  type Chain,
+  isAutoChain,
+  normalizeTheater,
+} from "./normalize";
 
 /**
  * 티켓 · 영화 값을 인증 화면(RecognizedTicket) 모양으로 바꿈.
@@ -40,7 +45,10 @@ export type TicketMovie = {
   genres: string[];
 };
 
-/** 화면에 보이는 극장 이름: 3사는 "CGV 광주터미널", 그 외는 티켓에 적힌 그대로 */
+/**
+ * 화면에 보이는 극장 이름: 3사는 "CGV 광주터미널", 그 외는 티켓에 적힌 그대로 (띄어쓰기가 살아 있어서)
+ * 검수에서 극장 이름을 고쳤으면(적힌 이름과 다르면) 고친 이름
+ */
 export const theaterLabel = (
   chain: Chain | null,
   theater: string | null,
@@ -48,7 +56,7 @@ export const theaterLabel = (
 ) =>
   isAutoChain(chain)
     ? `${CHAIN_LABELS[chain]} ${theater ?? ""}`.trim()
-    : (rawTheater ?? theater ?? "");
+    : ((normalizeTheater(rawTheater) === theater ? rawTheater : theater) ?? "");
 
 /** 상영 시작 -> 관람일 YYYY.MM.DD · 요일 · HH:mm (KST) */
 export const showtimeParts = (screenedAt: Date) => {

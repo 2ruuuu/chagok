@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
-const idsSchema = z.array(z.uuid()).min(1).max(200);
+// 휴지통 조회가 한 번에 최대 1000장이라(Supabase API 기본값) 전체 선택해도 이 안
+const idsSchema = z.array(z.uuid()).min(1).max(1000);
 
 type TrashActionResult = { error: string | null; count: number };
 

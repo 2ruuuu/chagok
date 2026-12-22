@@ -14,20 +14,23 @@ interface ResumeDialogProps {
   onRestart: () => void;
   /** 이어서 하기: 마지막 단계로 */
   onResume: () => void;
+  /** ESC. 없으면 이어서 하기 */
+  onClose?: () => void;
 }
 
-/** 작성 중인 인증이 남아 있을 때 /verify에 다시 들어오면 묻는 창 (ticket-verify.md "중간에 나갔을 때") */
+/** 작성 중인 인증이 남아 있을 때 /verify에 다시 들어오거나 승인된 다른 티켓을 누르면 묻는 창 (ticket-verify.md "중간에 나갔을 때") */
 const ResumeDialog = ({
   open,
   title,
   onRestart,
   onResume,
+  onClose = onResume,
 }: ResumeDialogProps) => {
   return (
-    // ESC로 닫으면 새로 하지도 이어 하지도 않은 상태가 되므로 이어서 하기로 처리
+    // /verify에서 ESC로 닫으면 새로 하지도 이어 하지도 않은 상태가 되므로 이어서 하기로 처리
     <Dialog
       open={open}
-      onClose={onResume}
+      onClose={onClose}
       labelledBy={TITLE_ID}
       describedBy={DESC_ID}
     >

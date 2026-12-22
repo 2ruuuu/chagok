@@ -149,7 +149,7 @@ rankings · ranking_runs (20261123090000)
   - 티켓 verified 확정(좌석 포함) + reviews + cards를 한 트랜잭션으로, 반환 card_id · certificate_id
   - 발급 가능: holding(30분 안 · review_reason 없음) 또는 verified인데 카드 없음(검수 승인)
   - 에러 메시지: ticket_not_found · ticket_expired · needs_review · invalid_seat · already_issued, 좌석 겹침은 23505
-- approve_ticket(p_ticket_id, p_movie_id?, p_chain?, p_theater?, p_screened_at?, p_seat?) · reject_ticket(p_ticket_id, p_reason): 검수, service_role만 (SQL Editor에서 호출)
+- approve_ticket(p_ticket_id, p_movie_id?, p_chain?, p_theater?, p_screened_at?, p_seat?, p_screen?) · reject_ticket(p_ticket_id, p_reason): 검수, service_role만 (SQL Editor에서 호출)
   - pending만 처리, 상태 변경 + notifications 생성을 한 번에. 사용법은 ticket-verify.md "검수 운영"
 - refresh_rankings(): 랭킹 다시 집계, service_role만 (/api/cron/rankings)
   - 오늘 00:00(KST) 전에 받은 카드만 셈 (cron이 늦게 돌아도 기준 같음), 닉네임 없는 사람 빠짐
@@ -169,7 +169,7 @@ rankings · ranking_runs (20261123090000)
 
 보유 기간 파기 (20261213100000, privacy.md)
 
-- purge_expired_tickets(): 카드 · 관람 리뷰 없고 사진도 지워진(image_path null) 티켓을 상영일(없으면 created_at)부터 1년 뒤 삭제, pending 제외. 가리키는 notifications.ticket_id는 null로
+- purge_expired_tickets(): 카드 · 관람 리뷰 없고 사진도 지워진(image_path null) 티켓을 상영일(없으면 created_at)부터 1년 뒤 삭제, pending · 승인됐는데 카드를 안 받은 티켓 제외 (20261222090000). 가리키는 notifications.ticket_id는 null로
 - purge_expired_inquiries(): 1년 지난 문의
 - purge_expired_withdrawal_reasons() (20261215090000): 1년 지난 탈퇴 이유
 - purge_auth_audit_logs(): 3개월 지난 auth.audit_log_entries (plpgsql이라 권한이 없으면 만들 때가 아니라 실행 때 실패 -> cron 로그)

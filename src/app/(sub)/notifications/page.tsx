@@ -4,6 +4,7 @@ import MegaphoneIcon from "@/assets/icons/megaphone.svg";
 import EmptyState from "@/components/empty-state/EmptyState";
 import MarkAsRead from "@/components/mark-as-read/MarkAsRead";
 import PageHeader from "@/components/page-header/PageHeader";
+import ReturnToast from "@/components/return-toast/ReturnToast";
 import { type AppNotification, getMyNotifications } from "@/lib/notifications";
 import { createClient } from "@/lib/supabase/server";
 import NotificationItem from "./_components/NotificationItem";
@@ -83,6 +84,8 @@ const NotificationsPage = async () => {
       ) : (
         <EmptyState message="도착한 알림이 없어요" />
       )}
+      {/* 알림에서 연 카드를 지우고 돌아왔을 때 */}
+      <ReturnToast />
     </>
   );
 };

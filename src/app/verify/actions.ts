@@ -154,7 +154,8 @@ export async function issueCard(input: {
   review: string;
   memo: string;
 }): Promise<
-  { error: string } | { error: null; certificateId: string; cardId: string }
+  | { error: string; expired?: boolean }
+  | { error: null; certificateId: string; cardId: string }
 > {
   const parsed = issueSchema.safeParse(input);
   if (!parsed.success) return { error: "입력값을 확인해 주세요." };
@@ -197,7 +198,8 @@ export async function issueCard(input: {
       }
     }
     const message = ISSUE_ERRORS[error.message];
-    if (message) return { error: message };
+    // expired: 화면이 쓰던 글을 남겨 두고 시작 화면으로 보냄
+    if (message) return { error: message, expired: message === EXPIRED_ERROR };
     console.error("[issueCard] 발급 실패", error);
     return { error: "잠시 후 다시 시도해 주세요." };
   }

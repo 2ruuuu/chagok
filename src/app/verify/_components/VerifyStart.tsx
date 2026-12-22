@@ -31,7 +31,9 @@ import {
   useVerifyStore,
 } from "../_stores/useVerifyStore";
 import { compressTicketImage } from "../_utils/compress-ticket-image";
+import { getResumePath } from "../_utils/resume-path";
 import { releaseTicket, requestTicketReview } from "../actions";
+import ExpiredDialog from "./ExpiredDialog";
 import ResumeDialog from "./ResumeDialog";
 import SampleCardCarousel from "./SampleCardCarousel";
 import VerifyHeader from "./VerifyHeader";
@@ -77,6 +79,16 @@ const UNREADABLE_NOTICES: Record<
       </>
     ),
   },
+  unopenable: {
+    title: "열 수 없는 사진이에요",
+    description: (
+      <>
+        이 브라우저에서 열 수 없는 형식이에요.
+        <br />
+        JPG나 PNG 사진으로 올려 주세요.
+      </>
+    ),
+  },
   future: {
     title: "아직 상영 전인 티켓이에요",
     description: "영화를 보고 난 뒤에 인증할 수 있어요.",
@@ -93,7 +105,8 @@ const UNREADABLE_TIPS = [
 
 type Source = "camera" | "album";
 type FailStatus = Exclude<RecognizeResult["status"], "recognized">;
-type View = "start" | "reading" | FailStatus;
+/** error: 서버 오류 (인터넷 연결 문제가 아님) / login: 로그인이 풀림 */
+type View = "start" | "reading" | "error" | "login" | FailStatus;
 
 /** 사진의 짧은 변 길이(px). 브라우저가 못 여는 형식이면 null (검사를 건너뜀) */
 const getShortSide = async (file: File) => {
@@ -105,13 +118,6 @@ const getShortSide = async (file: File) => {
   } catch {
     return null;
   }
-};
-
-/** 작성 중이던 인증을 이어 갈 단계 */
-const getResumePath = (rating: number, review: string) => {
-  if (rating === 0) return "/verify/confirm";
-  if (review.trim() === "") return "/verify/review";
-  return "/verify/memo";
 };
 
 /**
@@ -134,10 +140,18 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
   const [resumeTitle, setResumeTitle] = useState<string | null>(null);
   const [unreadableReason, setUnreadableReason] =
     useState<UnreadableReason | null>(null);
-  // 자동 인증이 어려운 티켓: 인식 때 사진과 함께 잡아 둔 티켓 (확인 요청에 씀)
-  const [unsupportedTicketId, setUnsupportedTicketId] = useState<string | null>(
-    null,
-  );
+  // 30분이 지나 돌아왔다는 안내. hasSaved: 쓰던 글이 남아 있는지
+  const [expiredNotice, setExpiredNotice] = useState<{
+    hasSaved: boolean;
+  } | null>(null);
+  // 중복 · 자동 인증이 어려운 티켓의 인식 결과 (안내 문구 · 확인 요청에 씀)
+  const [duplicateMine, setDuplicateMine] = useState<
+    "pending" | "approved" | null
+  >(null);
+  const [unsupported, setUnsupported] = useState<{
+    ticketId: string;
+    autoChain: boolean;
+  } | null>(null);
   const [requesting, startRequest] = useTransition();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -162,15 +176,15 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
 
   // 사진만 접수: 성공하면 액션이 요청 완료 화면으로 보냄
   const requestUnsupportedReview = () => {
-    if (!unsupportedTicketId) return;
-    if (unsupportedTicketId === MOCK_TICKET_ID) {
+    if (!unsupported) return;
+    if (unsupported.ticketId === MOCK_TICKET_ID) {
       router.replace("/verify/requested");
       return;
     }
     startRequest(async () => {
       try {
         const result = await requestTicketReview({
-          ticketId: unsupportedTicketId,
+          ticketId: unsupported.ticketId,
           seat: null,
           reported: false,
         });
@@ -203,13 +217,13 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
   // 들어왔을 때 작성 중인 인증이 남아 있는지 확인 (sessionStorage라 브라우저에서만 알 수 있음)
   useEffect(() => {
     const state = useVerifyStore.getState();
-    if (!state.ticket) return;
     const expired = state.expiresAt !== null && state.expiresAt < Date.now();
-    if (state.issued || expired) {
-      state.reset();
-      return;
-    }
-    setResumeTitle(state.ticket.title);
+    if (state.issued) state.reset();
+    else if (expired) state.expire();
+    else if (state.ticket) setResumeTitle(state.ticket.title);
+
+    const { expiredNotice: expiredNow, saved } = useVerifyStore.getState();
+    if (expiredNow) setExpiredNotice({ hasSaved: saved !== null });
   }, []);
 
   const recognize = async (file: File) => {
@@ -234,8 +248,9 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
         router.push("/verify/confirm");
         return;
       }
-      setUnsupportedTicketId(
-        result.status === "unsupported" ? result.ticketId : null,
+      setUnsupported(result.status === "unsupported" ? result : null);
+      setDuplicateMine(
+        result.status === "duplicate" ? (result.mine ?? null) : null,
       );
       setUnreadableReason(
         result.status === "unreadable" ? (result.reason ?? null) : null,
@@ -258,6 +273,7 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
     const image = await compressTicketImage(file);
     if (run !== runRef.current) return;
     if (!image) {
+      setUnreadableReason("unopenable");
       setView("unreadable");
       return;
     }
@@ -273,8 +289,13 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
         signal: controller.signal,
       });
       if (run !== runRef.current) return;
+      // 로그인이 풀리면 API가 401이거나 proxy가 로그인 화면으로 보냄
+      if (response.status === 401 || response.redirected) {
+        setView("login");
+        return;
+      }
       if (!response.ok) {
-        setView("network");
+        setView("error");
         return;
       }
       const result: RecognizeResult = await response.json();
@@ -316,8 +337,7 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
   };
 
   const handleResume = () => {
-    const { rating, review } = useVerifyStore.getState();
-    router.push(getResumePath(rating, review));
+    router.push(getResumePath(useVerifyStore.getState()));
   };
 
   // capture가 있으면 OS 기본 카메라가 바로 열림, 없으면 사진 선택 창
@@ -455,6 +475,41 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
     );
   }
 
+  // 다시 올린 내 티켓: 확인 중이거나, 확인이 끝나 카드를 받을 수 있음 (둘 다 홈 "확인 중인 티켓"에 있음)
+  if (view === "duplicate" && duplicateMine) {
+    return (
+      <VerifyNotice
+        icon={TicketCheckIcon}
+        title={
+          duplicateMine === "pending"
+            ? "확인 중인 티켓이에요"
+            : "확인이 끝난 티켓이에요"
+        }
+        description={
+          duplicateMine === "pending" ? (
+            <>
+              이미 확인을 요청한 티켓이에요.
+              <br />
+              직접 확인 후 24시간 안에 알려 드릴게요.
+            </>
+          ) : (
+            <>
+              홈의 ‘확인 중인 티켓’에서
+              <br />
+              별점과 리뷰를 남기고 카드를 받아보세요.
+            </>
+          )
+        }
+        onBack={backToStart}
+        actions={
+          <Button type="button" onClick={() => router.replace("/")}>
+            홈으로 가기
+          </Button>
+        }
+      />
+    );
+  }
+
   if (view === "duplicate") {
     return (
       <VerifyNotice
@@ -488,7 +543,9 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
         title="자동 인증이 어려운 티켓이에요"
         description={
           <>
-            지금은 CGV · 롯데시네마 · 메가박스 티켓만 바로 인증돼요.
+            {unsupported?.autoChain
+              ? "영화나 상영 일시를 정확히 확인하지 못했어요."
+              : "지금은 CGV · 롯데시네마 · 메가박스 티켓만 바로 인증돼요."}
             <br />
             찍은 사진과 함께 접수하면 확인 후 카드를 발급해 드려요.
           </>
@@ -514,17 +571,35 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
     );
   }
 
-  if (view === "network") {
+  if (view === "login") {
     return (
       <VerifyNotice
-        icon={WifiOffIcon}
-        title="연결이 불안정해요"
+        icon={TicketCheckIcon}
+        title="로그인이 필요해요"
+        description="다시 로그인한 뒤 티켓을 인증해 주세요."
+        onBack={backToStart}
+        actions={
+          <Button type="button" onClick={() => router.push("/login")}>
+            로그인하기
+          </Button>
+        }
+      />
+    );
+  }
+
+  if (view === "network" || view === "error") {
+    return (
+      <VerifyNotice
+        icon={view === "network" ? WifiOffIcon : ScanIcon}
+        title={
+          view === "network"
+            ? "연결이 불안정해요"
+            : "지금은 티켓을 읽을 수 없어요"
+        }
         description={
-          <>
-            인터넷 연결을 확인한 뒤 다시 시도해 주세요.
-            <br />
-            찍은 사진은 그대로 남아 있어요.
-          </>
+          view === "network"
+            ? "인터넷 연결을 확인한 뒤 다시 시도해 주세요."
+            : "사진 문제는 아니에요. 잠시 후 다시 시도해 주세요."
         }
         onBack={backToStart}
         actions={
@@ -609,6 +684,14 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
         title={resumeTitle ?? ""}
         onRestart={handleRestart}
         onResume={handleResume}
+      />
+      <ExpiredDialog
+        open={expiredNotice !== null}
+        hasSaved={expiredNotice?.hasSaved ?? false}
+        onClose={() => {
+          useVerifyStore.getState().closeExpiredNotice();
+          setExpiredNotice(null);
+        }}
       />
     </>
   );

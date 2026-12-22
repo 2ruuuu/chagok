@@ -50,12 +50,14 @@ const ReviewEditForm = ({ card }: ReviewEditFormProps) => {
         <StarRating
           value={rating}
           onChange={(value) => setValue("rating", value)}
+          disabled={isSaving}
           className="mt-auto"
           starClassName="size-8 md:size-10"
         />
       }
       changed={changed}
       canSubmit={canSubmit}
+      isSaving={isSaving}
       onSubmit={handleSubmit((values) =>
         save(() => updateReview(card.id, values)),
       )}
@@ -69,6 +71,7 @@ const ReviewEditForm = ({ card }: ReviewEditFormProps) => {
         placeholder="좋았던 점이나 아쉬웠던 점을 자유롭게 적어주세요."
         length={body.length}
         error={errors.body?.message}
+        readOnly={isSaving}
         field={register("body", { onChange: () => clearErrors("body") })}
       />
     </EditScreen>

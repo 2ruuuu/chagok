@@ -29,7 +29,7 @@ const TOAST_DURATION_MS = 2000;
  */
 const ConfirmView = () => {
   const router = useRouter();
-  const reset = useVerifyStore((state) => state.reset);
+  const discard = useVerifyStore((state) => state.discard);
   const setSeat = useVerifyStore((state) => state.setSeat);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [requesting, startRequest] = useTransition();
@@ -50,7 +50,7 @@ const ConfirmView = () => {
   const backToStart = () => {
     const ticketId = useVerifyStore.getState().ticket?.ticketId;
     if (ticketId && ticketId !== MOCK_TICKET_ID) void releaseTicket(ticketId);
-    reset();
+    discard();
     router.replace("/verify");
   };
 

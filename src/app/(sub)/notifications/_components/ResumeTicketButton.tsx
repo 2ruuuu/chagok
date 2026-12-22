@@ -1,11 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import {
-  type RecognizedTicket,
-  useVerifyStore,
-} from "@/app/verify/_stores/useVerifyStore";
+import { useOpenApprovedTicket } from "@/app/verify/_hooks/useOpenApprovedTicket";
+import type { RecognizedTicket } from "@/app/verify/_stores/useVerifyStore";
 
 interface ResumeTicketButtonProps {
   ticket: RecognizedTicket;
@@ -19,20 +16,15 @@ const ResumeTicketButton = ({
   className,
   children,
 }: ResumeTicketButtonProps) => {
-  const router = useRouter();
-  const start = useVerifyStore((state) => state.start);
+  const { open, dialog } = useOpenApprovedTicket();
 
   return (
-    <button
-      type="button"
-      className={className}
-      onClick={() => {
-        start(ticket, { expires: false });
-        router.push("/verify/rating");
-      }}
-    >
-      {children}
-    </button>
+    <>
+      <button type="button" className={className} onClick={() => open(ticket)}>
+        {children}
+      </button>
+      {dialog}
+    </>
   );
 };
 

@@ -26,6 +26,14 @@ export const useSaveEdit = (cardId: string, savedMessage: string) => {
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [isPending, startTransition] = useTransition();
   const [saved, setSaved] = useState(false);
+  // 저장 중에 브라우저 뒤로가기 · 스와이프로 나갔는지 (나갔으면 돌아갈 화면 안내를 안 남김)
+  const isMounted = useRef(false);
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
 
   // 저장 응답(revalidatePath)이 화면에 반영된 뒤에 돌아가기.
   // 응답을 받자마자 back하면 Next가 수정 화면 주소를 방문 기록에 다시 넣어서, 카드 상세 X를 눌러도 같은 카드가 또 나옴
@@ -50,6 +58,7 @@ export const useSaveEdit = (cardId: string, savedMessage: string) => {
           showToast(error);
           return;
         }
+        if (!isMounted.current) return;
         leaveEditToast(cardId, savedMessage);
         // await 뒤라 다시 감싸야 저장 응답과 같은 화면 반영으로 묶임
         startTransition(() => setSaved(true));

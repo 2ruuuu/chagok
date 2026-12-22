@@ -19,6 +19,8 @@ interface EditScreenProps {
   changed: boolean;
   /** false면 [저장하기]가 꺼짐 */
   canSubmit: boolean;
+  /** 저장하는 중이면 뒤로가기를 막음 (저장됐는지 모른 채 나가지 않게) */
+  isSaving: boolean;
   onSubmit: FormEventHandler<HTMLFormElement>;
   onLeave: () => void;
   toastMessage: string | null;
@@ -36,6 +38,7 @@ const EditScreen = ({
   children,
   changed,
   canSubmit,
+  isSaving,
   onSubmit,
   onLeave,
   toastMessage,
@@ -43,6 +46,7 @@ const EditScreen = ({
   const [leaveOpen, setLeaveOpen] = useState(false);
 
   const handleBack = () => {
+    if (isSaving) return;
     if (changed) {
       setLeaveOpen(true);
     } else {

@@ -115,15 +115,25 @@ const tmdbFetch = async <T extends z.ZodType>(
 export const posterUrl = (path: string | null) =>
   path ? `${IMAGE_BASE_URL}/w342${path}` : null;
 
-/** 제목(+연도)으로 검색. 포스터 있는 첫 결과 */
-export const searchMovie = async (title: string, year?: string) => {
-  const data = await tmdbFetch(
+/** 제목(+연도)으로 검색. 포스터 있는 첫 결과. 요청 실패는 throw (티켓 인증: "영화 없음"과 구분) */
+export const searchMovieOrThrow = async (title: string, year?: string) => {
+  const data = await tmdbRequest(
     "/search/movie",
     { query: title, region: "KR", ...(year ? { year } : {}) },
     movieListSchema,
     DAY,
   );
   return data?.results.find((movie) => movie.poster_path) ?? null;
+};
+
+/** 제목(+연도)으로 검색. 요청이 실패해도 null (홈 포스터 등 곁들이는 내용) */
+export const searchMovie = async (title: string, year?: string) => {
+  try {
+    return await searchMovieOrThrow(title, year);
+  } catch (error) {
+    console.error("[tmdb] 요청 실패: /search/movie", error);
+    return null;
+  }
 };
 
 /** 검색 화면: 제목으로 검색한 결과 전부 (TMDB 관련도순, 한 페이지 20편). 요청 실패면 null */
