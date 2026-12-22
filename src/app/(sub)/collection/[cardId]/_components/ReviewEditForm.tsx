@@ -14,7 +14,7 @@ interface ReviewEditFormProps {
   card: CollectionCard;
 }
 
-/** 관람평 수정: 별점 · 관람 리뷰. 바꾼 게 있고 리뷰가 비어 있지 않을 때만 [저장하기]가 켜짐 */
+/** 관람 리뷰 수정: 별점 · 관람 리뷰. 바꾼 게 있고 리뷰가 비어 있지 않을 때만 [저장하기]가 켜짐 */
 const ReviewEditForm = ({ card }: ReviewEditFormProps) => {
   const {
     register,
@@ -31,7 +31,7 @@ const ReviewEditForm = ({ card }: ReviewEditFormProps) => {
   });
   const { toastMessage, leave, save, isSaving } = useSaveEdit(
     card.id,
-    "관람평을 수정했어요.",
+    "관람 리뷰를 수정했어요.",
   );
 
   const rating = useWatch({ control, name: "rating" });
@@ -44,18 +44,20 @@ const ReviewEditForm = ({ card }: ReviewEditFormProps) => {
 
   return (
     <EditScreen
-      title="관람평 수정"
+      title="관람 리뷰 수정"
       card={card}
       summary={
         <StarRating
           value={rating}
           onChange={(value) => setValue("rating", value)}
+          disabled={isSaving}
           className="mt-auto"
           starClassName="size-8 md:size-10"
         />
       }
       changed={changed}
       canSubmit={canSubmit}
+      isSaving={isSaving}
       onSubmit={handleSubmit((values) =>
         save(() => updateReview(card.id, values)),
       )}
@@ -69,6 +71,7 @@ const ReviewEditForm = ({ card }: ReviewEditFormProps) => {
         placeholder="좋았던 점이나 아쉬웠던 점을 자유롭게 적어주세요."
         length={body.length}
         error={errors.body?.message}
+        readOnly={isSaving}
         field={register("body", { onChange: () => clearErrors("body") })}
       />
     </EditScreen>

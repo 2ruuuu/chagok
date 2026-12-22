@@ -12,7 +12,7 @@ import { cardTier } from "./tier";
 
 export type CollectionCard = Ticket & {
   id: string;
-  /** 관람평 별점 (1~5 정수) */
+  /** 관람 리뷰 별점 (1~5 정수) */
   rating: number;
   /** 카드 받은 날 YYYY.MM.DD (KST). 홈 월별 막대 */
   collectedAt: string;
@@ -107,10 +107,8 @@ export const getMyCards = async (
     .order("created_at", { ascending: false })
     .overrideTypes<CardRow[], { merge: false }>();
 
-  if (error) {
-    console.error("[cards] 목록 조회 실패", error);
-    return [];
-  }
+  // 잠깐 실패한 걸 "카드 없음"으로 보이지 않게 에러 화면으로 (아래 조회도 같음)
+  if (error) throw new Error(`카드 목록 조회 실패: ${error.message}`);
   return data.flatMap((row) => toCollectionCard(row) ?? []);
 };
 
@@ -129,10 +127,9 @@ export const getMyCard = async (
     .maybeSingle()
     .overrideTypes<CardRow, { merge: false }>();
 
-  if (error) {
-    console.error("[cards] 카드 조회 실패", error);
-    return null;
-  }
+  // 카드 id가 uuid 모양이 아니면(22P02) 없는 카드
+  if (error?.code === "22P02") return null;
+  if (error) throw new Error(`카드 조회 실패: ${error.message}`);
   return data ? toCollectionCard(data) : null;
 };
 
@@ -154,8 +151,12 @@ export const getMyCardCounts = async (
       .is("deleted_at", null)
       .not("memo", "is", null),
   ]);
-  if (all.error || withMemo.error) {
-    console.error("[cards] 개수 조회 실패", all.error ?? withMemo.error);
+  // head 요청은 응답 본문이 없어서 message가 비어 있을 수 있음 -> 상태 코드도 같이
+  const failed = [all, withMemo].find((result) => result.error);
+  if (failed) {
+    throw new Error(
+      `카드 개수 조회 실패: ${failed.status} ${failed.error?.message}`,
+    );
   }
   return { cardCount: all.count ?? 0, memoCount: withMemo.count ?? 0 };
 };

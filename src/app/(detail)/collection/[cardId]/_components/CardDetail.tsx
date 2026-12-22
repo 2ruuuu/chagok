@@ -46,7 +46,7 @@ const CardDetail = ({ card }: CardDetailProps) => {
   // 이미지로 저장 · 공유하기 (발급 완료 화면과 같음)
   const cardImage = useCardImage(card.id, card.certificateId);
 
-  // 관람평 · 메모를 저장하고 돌아왔으면 안내
+  // 관람 리뷰 · 메모를 저장하고 돌아왔으면 안내
   const [editMessage, setEditMessage] = useState<string | null>(null);
   useEffect(() => {
     const message = takeEditToast(card.id);

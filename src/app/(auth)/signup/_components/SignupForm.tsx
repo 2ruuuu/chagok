@@ -7,6 +7,8 @@ import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { checkSignupEmail, sendSignupCode } from "@/app/(auth)/actions";
+import { callAction } from "@/app/(auth)/call-action";
+import { isCodeJustSent, saveCodeSentAt } from "@/app/(auth)/code-sent-at";
 import {
   type CheckSignupEmailInput,
   checkSignupEmailSchema,
@@ -34,7 +36,6 @@ const SignupForm = ({ defaultEmail = "" }: SignupFormProps) => {
     register,
     handleSubmit,
     control,
-    setError,
     setValue,
     setFocus,
     clearErrors,
@@ -47,11 +48,14 @@ const SignupForm = ({ defaultEmail = "" }: SignupFormProps) => {
 
   // watch() 대신 useWatch: React Compiler와 함께 써도 값 변경이 반영됨
   const email = useWatch({ control, name: "email" });
+  // setError로 넣으면 isValid가 false가 되어 같은 이메일로 다시 못 누름 → 서버 에러는 따로 둠
+  const [serverError, setServerError] = useState<string | null>(null);
 
   // × 지우기: 값·에러를 비우고 다시 입력할 수 있게 포커스
   const clearEmail = () => {
     setValue("email", "");
     clearErrors("email");
+    setServerError(null);
     setFocus("email");
   };
 
@@ -62,9 +66,10 @@ const SignupForm = ({ defaultEmail = "" }: SignupFormProps) => {
 
   // [다음]: 형식·중복 확인 → 통과하면 약관 시트
   const onSubmit = async ({ email }: CheckSignupEmailOutput) => {
-    const result = await checkSignupEmail({ email });
+    setServerError(null);
+    const result = await callAction(() => checkSignupEmail({ email }));
     if (result.error) {
-      setError("email", { message: result.error });
+      setServerError(result.error);
       return;
     }
     setCheckedEmail(email);
@@ -73,19 +78,30 @@ const SignupForm = ({ defaultEmail = "" }: SignupFormProps) => {
   // 약관 시트 [동의하고 인증번호 받기]: 인증번호 발송 → 토스트 → /signup/verify
   const handleAgree = async (agreements: Agreements) => {
     // 시트가 필수 항목이 모두 체크됐을 때만 호출하지만, 타입을 true로 좁히기 위해 한 번 더 확인
-    if (!checkedEmail || !agreements.terms || !agreements.privacy) {
+    const { age, terms, privacy, marketing } = agreements;
+    if (!checkedEmail || !age || !terms || !privacy) {
       return;
     }
 
+    const params = new URLSearchParams({ email: checkedEmail });
+    if (marketing) {
+      params.set("marketing", "1");
+    }
+    const verifyPath = `/signup/verify?${params}`;
+
     setSending(true);
-    const result = await sendSignupCode({
-      email: checkedEmail,
-      agreements: {
-        terms: agreements.terms,
-        privacy: agreements.privacy,
-        marketing: agreements.marketing,
-      },
-    });
+    // 인증 화면에서 돌아와 같은 이메일로 다시 누르면 60초 동안은 못 보냄 -> 받은 번호를 넣을 화면으로 바로
+    if (isCodeJustSent("signup", checkedEmail)) {
+      router.push(verifyPath);
+      return;
+    }
+
+    const result = await callAction(() =>
+      sendSignupCode({
+        email: checkedEmail,
+        agreements: { age, terms, privacy, marketing },
+      }),
+    );
 
     if (result.error) {
       setSending(false);
@@ -94,14 +110,9 @@ const SignupForm = ({ defaultEmail = "" }: SignupFormProps) => {
       return;
     }
 
+    saveCodeSentAt("signup", checkedEmail);
     setToastMessage("인증번호를 보냈어요.");
-    const params = new URLSearchParams({ email: checkedEmail });
-    if (agreements.marketing) {
-      params.set("marketing", "1");
-    }
-    setTimeout(() => {
-      router.push(`/signup/verify?${params.toString()}`);
-    }, TOAST_DELAY_MS);
+    setTimeout(() => router.push(verifyPath), TOAST_DELAY_MS);
     // 이동할 때까지 sending을 유지해 시트를 닫거나 다시 누르지 못하게 함
   };
 
@@ -130,8 +141,8 @@ const SignupForm = ({ defaultEmail = "" }: SignupFormProps) => {
             autoComplete="email"
             placeholder="abc@email.com"
             labelText="이메일(아이디)"
-            {...register("email")}
-            error={errors.email?.message}
+            {...register("email", { onChange: () => setServerError(null) })}
+            error={errors.email?.message ?? serverError ?? undefined}
             onClear={email ? clearEmail : undefined}
           />
         </div>

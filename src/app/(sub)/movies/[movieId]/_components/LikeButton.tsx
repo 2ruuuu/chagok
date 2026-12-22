@@ -13,7 +13,7 @@ interface LikeButtonProps {
 }
 
 /**
- * 관람평 공감 (하트 + "공감 1,814"). 누르면 바로 바뀌고(낙관적), 저장에 실패하면 되돌림.
+ * 관람 리뷰 공감 (하트 + "공감 1,814"). 누르면 바로 바뀌고(낙관적), 저장에 실패하면 되돌림.
  * 비로그인이면 서버 액션이 로그인 화면으로 보냄
  */
 const LikeButton = ({ reviewId, liked, count }: LikeButtonProps) => {
@@ -39,7 +39,7 @@ const LikeButton = ({ reviewId, liked, count }: LikeButtonProps) => {
       aria-pressed={state.liked}
       disabled={isPending}
       onClick={handleClick}
-      className="flex cursor-pointer items-center gap-1 rounded-xs text-caption1 text-label-alternative outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
+      className="flex cursor-pointer items-center gap-1 rounded-xs text-label3 font-medium text-neutral-50 outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
     >
       <Image
         src={state.liked ? HeartRedIcon : HeartEmptyIcon}

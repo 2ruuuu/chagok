@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import ChevronRightIcon from "@/assets/icons/chevron-right-gray.svg";
+import ChevronRightIcon from "@/assets/icons/chevron-right-white.svg";
 import PencilFilledIcon from "@/assets/icons/pencil-filled.svg";
 import SettingIcon from "@/assets/icons/setting-white.svg";
 import Avatar from "@/components/avatar/Avatar";
@@ -16,6 +16,31 @@ import { mockProfile } from "@/mocks/profile";
 
 const ICON_LINK_CLASS =
   "flex size-6 items-center justify-center rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-primary-40";
+
+interface MenuLinkProps {
+  href: string;
+  label: string;
+  /** 오른쪽 회색 설명 */
+  description?: string;
+}
+
+/** 메뉴 한 줄 상자 (테두리 포함 48) */
+const MenuLink = ({ href, label, description }: MenuLinkProps) => (
+  <Link
+    href={href}
+    className="flex h-12 items-center gap-1 rounded-lg border border-line-normal bg-common-0/10 px-3.75 outline-none transition-colors hover:bg-common-0/15 focus-visible:outline-2 focus-visible:outline-primary-40 md:h-14 md:px-5"
+  >
+    <span className="flex-1 text-label2 font-medium text-label-normal md:text-body1">
+      {label}
+    </span>
+    {description && (
+      <span className="text-label3 font-medium text-neutral-30 md:text-body2">
+        {description}
+      </span>
+    )}
+    <Image src={ChevronRightIcon} alt="" aria-hidden className="size-4" />
+  </Link>
+);
 
 const MyPage = async () => {
   const supabase = await createClient();
@@ -110,18 +135,23 @@ const MyPage = async () => {
         ))}
       </dl>
 
-      <Link
-        href="/my/records"
-        className="mt-6 flex h-12 items-center gap-1 rounded-lg border border-line-normal bg-common-0/10 px-3.75 outline-none transition-colors hover:bg-common-0/15 focus-visible:outline-2 focus-visible:outline-primary-40 md:h-14 md:px-5"
-      >
-        <span className="flex-1 text-label2 font-medium text-label-normal md:text-body1">
-          나의 기록
-        </span>
-        <span className="text-label3 font-medium text-neutral-30 md:text-body2">
-          감상과 관람 리뷰
-        </span>
-        <Image src={ChevronRightIcon} alt="" aria-hidden className="size-4" />
-      </Link>
+      <div className="mt-6">
+        <MenuLink
+          href="/my/records"
+          label="나의 기록"
+          description="감상과 관람 리뷰"
+        />
+      </div>
+
+      <section aria-labelledby="my-etc" className="mt-5 md:mt-8">
+        <h2
+          id="my-etc"
+          className="mb-5 px-2.5 text-body1 font-semibold text-neutral-15 md:text-heading3"
+        >
+          기타
+        </h2>
+        <MenuLink href="/notices" label="공지사항" />
+      </section>
 
       <p className="mt-5 text-center text-caption1 text-neutral-40 md:mt-8">
         차곡 v{APP_VERSION}.

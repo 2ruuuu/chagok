@@ -63,7 +63,7 @@ const deleteAccount = async (userId: string) => {
     .in("status", ["holding", "pending"]);
   if (releaseError) throw releaseError;
 
-  // 3. 계정: 프로필 · 카드 · 관람평 · 공감 · 알림 · 문의 · 랭킹은 cascade로 같이 지워짐
+  // 3. 계정: 프로필 · 카드 · 관람 리뷰 · 공감 · 알림 · 문의 · 랭킹은 cascade로 같이 지워짐
   const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
   if (deleteError) throw deleteError;
 };

@@ -1,13 +1,17 @@
 import {
-  getMovieInfo,
+  getMovieInfoOrThrow,
   type KobisMovieListItem,
-  searchMovieList,
+  searchMovieListOrThrow,
 } from "@/lib/movies/kobis";
-import { getMovieCredits, posterUrl, searchMovie } from "@/lib/movies/tmdb";
+import {
+  getMovieCredits,
+  posterUrl,
+  searchMovieOrThrow,
+} from "@/lib/movies/tmdb";
 
 /**
  * 티켓에 적힌 제목 + 관람일로 영화를 찾음 (4번 화면 영화 정보 + 대조)
- * 제목은 공백 · 기호를 빼고 정확히 같아야 함 (오독한 제목을 비슷한 영화로 잘못 붙이지 않게, 못 찾으면 검수)
+ * 제목은 상영 표기("(디지털)" · "(2D자막)")를 떼고, 공백 · 기호를 빼고 정확히 같아야 함 (오독한 제목을 비슷한 영화로 잘못 붙이지 않게, 못 찾으면 검수)
  * 제작연도 · 등급 · 장르 · 국가 · 러닝타임은 KOBIS, 포스터 · 감독 · 출연은 TMDB (ticket-verify.md 4번 화면)
  */
 
@@ -18,6 +22,30 @@ const CAST_COUNT = 3;
 
 const normalizeTitle = (title: string) =>
   title.toLowerCase().replace(/[\s\p{P}\p{S}]/gu, "");
+
+// 제목 앞뒤 괄호에 붙는 상영 표기. 괄호 안이 전부 이 말들일 때만 뗌 (제목의 일부인 괄호는 그대로)
+const FORMAT_WORDS =
+  /디지털|DIGITAL|2D|3D|4DX|MX4D|SUPER4D|수퍼4D|IMAX|아이맥스|SCREENX|스크린X|DOLBYCINEMA|DOLBYVISION|DOLBYATMOS|DOLBY|돌비시네마|돌비비전|돌비애트모스|돌비|ATMOS|애트모스|LASER|레이저|LED|SCREEN|HFR|4K|자막|더빙|우리말|한글|영어|무대인사|시네마톡|GV|재개봉|SUB|DUB/g;
+
+/** 괄호 안이 상영 표기뿐인지 */
+const isFormatLabel = (text: string) =>
+  text
+    .toUpperCase()
+    .replace(/[\s\p{P}\p{S}]/gu, "")
+    .replace(FORMAT_WORDS, "") === "";
+
+/** "오디세이(디지털)" -> "오디세이", "[IMAX] 호프 (자막)" -> "호프". 뗄 게 없으면 그대로 */
+export const stripFormatLabels = (title: string) => {
+  const stripped = title
+    // 메가박스 "[025] 반짝이는 박수 소리"의 번호
+    .replace(/^\s*\[\d{3}\]/, "")
+    .replace(/\(([^()]*)\)|\[([^[\]]*)\]/g, (whole, round, square) =>
+      isFormatLabel(round ?? square) ? " " : whole,
+    )
+    .replace(/\s+/g, " ")
+    .trim();
+  return stripped || title;
+};
 
 /** YYYYMMDD -> YYYY-MM-DD */
 const toIsoDate = (value: string) =>
@@ -65,25 +93,30 @@ const pickCandidate = (
     .sort((a, b) => b.openDate.localeCompare(a.openDate))[0];
 };
 
-/** 못 찾으면 null -> 검수 */
+/** 못 찾으면 null -> 검수. KOBIS · TMDB 요청이 실패하면 throw -> 다시 시도 (있는 영화를 "없음"으로 처리하지 않게) */
 export const findMovie = async (
   title: string,
   watchedDate: string,
 ): Promise<MatchedMovie | null> => {
-  const candidate = pickCandidate(
-    await searchMovieList(title),
-    title,
-    watchedDate,
-  );
+  // 적힌 그대로 먼저 찾고, 없으면 상영 표기를 떼고 한 번 더
+  const names = new Set([title, stripFormatLabels(title)]);
+  let candidate: ReturnType<typeof pickCandidate> | undefined;
+  for (const name of names) {
+    candidate = pickCandidate(
+      await searchMovieListOrThrow(name),
+      name,
+      watchedDate,
+    );
+    if (candidate) break;
+  }
   if (!candidate) return null;
 
-  const info = await getMovieInfo(candidate.movie.movieCd);
-  if (!info) return null;
+  const info = await getMovieInfoOrThrow(candidate.movie.movieCd);
 
   const year = candidate.openDate.slice(0, 4);
   const tmdb =
-    (await searchMovie(info.movieNm, year)) ??
-    (info.movieNmEn ? await searchMovie(info.movieNmEn, year) : null);
+    (await searchMovieOrThrow(info.movieNm, year)) ??
+    (info.movieNmEn ? await searchMovieOrThrow(info.movieNmEn, year) : null);
   const credits = tmdb ? await getMovieCredits(tmdb.id) : null;
 
   const runtime = Number(info.showTm);

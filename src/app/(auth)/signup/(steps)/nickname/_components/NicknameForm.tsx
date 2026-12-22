@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { agreeToTerms, updateNickname } from "@/app/(auth)/actions";
+import { callAction } from "@/app/(auth)/call-action";
 import {
   MAX_NICKNAME_LENGTH,
   MIN_NICKNAME_LENGTH,
@@ -65,21 +66,18 @@ const NicknameForm = ({ needsAgreement }: NicknameFormProps) => {
   // 약관 시트 [동의하고 계속하기]: 동의 내역 저장 → 시트 닫고 닉네임 입력
   const handleAgree = async (agreements: Agreements) => {
     // 시트가 필수 항목이 모두 체크됐을 때만 호출하지만, 타입을 true로 좁히기 위해 한 번 더 확인
-    if (!agreements.terms || !agreements.privacy) {
+    const { age, terms, privacy, marketing } = agreements;
+    if (!age || !terms || !privacy) {
       return;
     }
 
     setAgreeing(true);
-    const result = await agreeToTerms({
-      agreements: {
-        terms: agreements.terms,
-        privacy: agreements.privacy,
-        marketing: agreements.marketing,
-      },
-    });
+    const result = await callAction(() =>
+      agreeToTerms({ agreements: { age, terms, privacy, marketing } }),
+    );
     setAgreeing(false);
 
-    if (result.error) {
+    if (result?.error) {
       showToast(result.error);
       return;
     }
@@ -94,7 +92,7 @@ const NicknameForm = ({ needsAgreement }: NicknameFormProps) => {
       setSheetOpen(true);
       return;
     }
-    const result = await updateNickname(values);
+    const result = await callAction(() => updateNickname(values));
     if (result?.error) {
       // 중복 닉네임 등 서버 에러도 입력창 아래에 표시
       setError("nickname", { type: "server", message: result.error });

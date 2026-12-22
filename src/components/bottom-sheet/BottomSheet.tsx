@@ -16,6 +16,24 @@ const TRANSITION_MS = 300;
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+// 뒤 페이지 스크롤 잠금: 시트가 겹칠 수 있어서(카드 메뉴가 내려가는 동안 공유 시트가 올라옴) 열린 수를 셈.
+// 시트마다 "이전 값"을 기억해 되돌리면 겹쳤을 때 hidden이 남아 다른 화면까지 스크롤이 안 됨
+let lockCount = 0;
+let overflowBeforeLock = "";
+
+const lockScroll = () => {
+  if (lockCount === 0) {
+    overflowBeforeLock = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+  }
+  lockCount += 1;
+
+  return () => {
+    lockCount -= 1;
+    if (lockCount === 0) document.body.style.overflow = overflowBeforeLock;
+  };
+};
+
 interface BottomSheetProps {
   open: boolean;
   onClose: () => void;
@@ -78,11 +96,7 @@ const BottomSheet = ({
   // 뒤 페이지 스크롤 잠금
   useEffect(() => {
     if (!rendered) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
+    return lockScroll();
   }, [rendered]);
 
   useEffect(() => {

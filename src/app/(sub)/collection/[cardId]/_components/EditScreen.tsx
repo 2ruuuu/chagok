@@ -11,7 +11,7 @@ import LeaveEditDialog from "./LeaveEditDialog";
 interface EditScreenProps {
   title: string;
   card: CollectionCard;
-  /** 관람일 아래 (관람평 수정의 별점) */
+  /** 관람일 아래 (관람 리뷰 수정의 별점) */
   summary?: ReactNode;
   /** 글 상자 */
   children: ReactNode;
@@ -19,13 +19,15 @@ interface EditScreenProps {
   changed: boolean;
   /** false면 [저장하기]가 꺼짐 */
   canSubmit: boolean;
+  /** 저장하는 중이면 뒤로가기를 막음 (저장됐는지 모른 채 나가지 않게) */
+  isSaving: boolean;
   onSubmit: FormEventHandler<HTMLFormElement>;
   onLeave: () => void;
   toastMessage: string | null;
 }
 
 /**
- * 관람평 · 나의 감상 수정 공통 틀: 헤더, 작은 카드 + 제목 · 관람일, 글 상자, [저장하기]
+ * 관람 리뷰 · 나의 감상 수정 공통 틀: 헤더, 작은 카드 + 제목 · 관람일, 글 상자, [저장하기]
  * 반응형 (시안 없이 만든 것): (sub) 가운데 한 열, md부터 카드 · 글자 한 단계 크게,
  * 데스크톱은 [저장하기]를 화면 맨 아래 대신 글 상자 바로 아래에
  */
@@ -36,6 +38,7 @@ const EditScreen = ({
   children,
   changed,
   canSubmit,
+  isSaving,
   onSubmit,
   onLeave,
   toastMessage,
@@ -43,6 +46,7 @@ const EditScreen = ({
   const [leaveOpen, setLeaveOpen] = useState(false);
 
   const handleBack = () => {
+    if (isSaving) return;
     if (changed) {
       setLeaveOpen(true);
     } else {
@@ -69,10 +73,10 @@ const EditScreen = ({
             className="card-mini-shadow h-21 w-15 md:h-28 md:w-20"
           />
           <div className="flex min-w-0 flex-1 flex-col">
-            <h2 className="truncate px-0.5 text-body2 font-medium text-label-alternative md:text-body1">
+            <h2 className="truncate px-0.5 text-body2 font-medium text-neutral-30 md:text-body1">
               {card.title}
             </h2>
-            <p className="mt-0.5 px-0.5 text-caption1 text-label-alternative md:text-body2">
+            <p className="mt-0.5 px-0.5 text-caption1 text-neutral-40 md:text-body2">
               {card.watchedAt} 관람
             </p>
             {summary}

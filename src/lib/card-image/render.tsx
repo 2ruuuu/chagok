@@ -152,10 +152,32 @@ export type CardImageData = {
 const tmdbSize = (url: string, size: string) =>
   url.replace(/\/(w\d+|original)\//, `/${size}/`);
 
+const POSTER_TIMEOUT_MS = 10_000;
+
+/**
+ * 포스터를 미리 받아 data URL로. 실패하면 throw (주소가 500으로 응답 -> 화면에 실패 안내)
+ * 주소를 img에 그대로 넘기면 next/og가 실패해도 포스터만 빠진 이미지를 200으로 만들고, 그게 브라우저에 1시간 캐시됨
+ */
+const loadPoster = async (url: string) => {
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(POSTER_TIMEOUT_MS),
+  });
+  const type = response.headers.get("content-type") ?? "";
+  if (!response.ok || !type.startsWith("image/")) {
+    throw new Error(`포스터를 받지 못했어요: ${url} (${response.status})`);
+  }
+  const base64 = Buffer.from(await response.arrayBuffer()).toString("base64");
+  return `data:${type};base64,${base64}`;
+};
+
 const CARD_SHADOW = "0 40px 100px rgba(0,0,0,0.55)";
 
 export const renderCardImage = async (data: CardImageData) => {
-  const fonts = await loadCardImageFonts();
+  const [fonts, posterSrc, backgroundSrc] = await Promise.all([
+    loadCardImageFonts(),
+    data.posterUrl ? loadPoster(tmdbSize(data.posterUrl, "w780")) : null,
+    data.posterUrl ? loadPoster(tmdbSize(data.posterUrl, "w92")) : null,
+  ]);
   const meta = [data.releasedAt, data.country, data.genres.join(", ")].filter(
     Boolean,
   );
@@ -184,10 +206,10 @@ export const renderCardImage = async (data: CardImageData) => {
   const posterHeight = frame
     ? CARD_HEIGHT - FRAME_BORDER - FRAME_BOTTOM
     : CARD_HEIGHT;
-  const poster = data.posterUrl && (
+  const poster = posterSrc && (
     // biome-ignore lint/performance/noImgElement: next/og는 img만 씀
     <img
-      src={tmdbSize(data.posterUrl, "w780")}
+      src={posterSrc}
       alt=""
       width={posterWidth}
       height={posterHeight}
@@ -209,10 +231,10 @@ export const renderCardImage = async (data: CardImageData) => {
         fontFamily: "Pretendard",
       }}
     >
-      {data.posterUrl && (
+      {backgroundSrc && (
         // biome-ignore lint/performance/noImgElement: next/og는 img만 씀
         <img
-          src={tmdbSize(data.posterUrl, "w92")}
+          src={backgroundSrc}
           alt=""
           width={BACKGROUND_WIDTH}
           height={BACKGROUND_HEIGHT}

@@ -8,7 +8,18 @@ import {
   useState,
 } from "react";
 import type { AuthActionResult } from "@/app/(auth)/actions";
-import { EMAIL_CODE_EXPIRES_IN, EMAIL_CODE_LENGTH } from "@/app/(auth)/schemas";
+import { callAction } from "@/app/(auth)/call-action";
+import {
+  type CodePurpose,
+  clearCodeSentAt,
+  readCodeSentAt,
+  saveCodeSentAt,
+} from "@/app/(auth)/code-sent-at";
+import {
+  EMAIL_CODE_EXPIRES_IN,
+  EMAIL_CODE_LENGTH,
+  EMAIL_CODE_RESEND_COOLDOWN,
+} from "@/app/(auth)/schemas";
 import BottomCta from "@/components/bottom-cta/BottomCta";
 import Button from "@/components/button/Button";
 import TextInput from "@/components/text-input/TextInput";
@@ -18,12 +29,11 @@ import CodeHelpSheet from "./CodeHelpSheet";
 
 const CODE_INPUT_ID = "code";
 
-/** 재전송 최소 간격(초). Supabase 이메일 발송 최소 간격(기본 60초)에 맞춤 */
-const RESEND_COOLDOWN = 60;
 const TOAST_DURATION_MS = 2000;
 const RESEND_LABEL = "인증번호 재전송";
 
 interface CodeFormProps {
+  purpose: CodePurpose;
   /** 인증번호를 보낸 이메일 */
   email: string;
   title: ReactNode;
@@ -40,6 +50,7 @@ interface CodeFormProps {
 
 /** 이메일로 받은 인증번호 입력 (가입 /signup/verify · 재설정 /find-password/verify 공통) */
 const CodeForm = ({
+  purpose,
   email,
   title,
   description,
@@ -58,9 +69,10 @@ const CodeForm = ({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // 화면에 들어온 순간(= 직전에 발송됨)부터 유효시간·재전송 대기시간을 셈
-  const expiry = useCountdown(EMAIL_CODE_EXPIRES_IN);
-  const cooldown = useCountdown(RESEND_COOLDOWN);
+  // 번호를 보낸 시각부터 유효시간·재전송 대기시간을 셈 (기록이 없으면 화면에 들어온 순간부터)
+  const getSentAt = () => readCodeSentAt(purpose, email);
+  const expiry = useCountdown(EMAIL_CODE_EXPIRES_IN, getSentAt);
+  const cooldown = useCountdown(EMAIL_CODE_RESEND_COOLDOWN, getSentAt);
 
   const isComplete = code.length === EMAIL_CODE_LENGTH;
   const canSubmit = isComplete && !expiry.isExpired && !verifying && !verified;
@@ -89,13 +101,14 @@ const CodeForm = ({
     }
 
     setVerifying(true);
-    const result = await verify(code);
+    const result = await callAction(() => verify(code));
     if (result.error) {
       setError(result.error);
       setVerifying(false);
       return;
     }
 
+    clearCodeSentAt(purpose, email);
     setVerified(true);
     onVerified();
   };
@@ -107,7 +120,7 @@ const CodeForm = ({
     }
 
     setResending(true);
-    const result = await resend();
+    const result = await callAction(resend);
     setResending(false);
 
     if (result.error) {
@@ -115,6 +128,7 @@ const CodeForm = ({
       return;
     }
 
+    saveCodeSentAt(purpose, email);
     expiry.restart();
     cooldown.restart();
     setCode("");
@@ -156,7 +170,7 @@ const CodeForm = ({
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     pattern="\d*"
-                    maxLength={EMAIL_CODE_LENGTH}
+                    // maxLength를 쓰면 "123 456"을 붙여넣을 때 뒤가 잘림 -> 숫자만 남기고 자르는 건 handleChange에서
                     placeholder={`${EMAIL_CODE_LENGTH}자리 입력`}
                     value={code}
                     onChange={handleChange}

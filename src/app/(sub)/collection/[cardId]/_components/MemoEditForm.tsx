@@ -13,9 +13,10 @@ interface MemoEditFormProps {
   card: CollectionCard;
 }
 
-/** 나의 감상(카드 메모) 수정: 선택이라 비우고 저장하면 메모가 지워짐 */
+/** 나의 감상(카드 메모) 수정: 선택이라 비우고 저장하면 메모가 지워짐. 처음 쓰는 카드면 제목 · 안내만 "남기기"로 */
 const MemoEditForm = ({ card }: MemoEditFormProps) => {
   const savedMemo = card.comment ?? "";
+  const isFirst = !savedMemo;
   const {
     register,
     handleSubmit,
@@ -30,7 +31,7 @@ const MemoEditForm = ({ card }: MemoEditFormProps) => {
   });
   const { toastMessage, leave, save, isSaving } = useSaveEdit(
     card.id,
-    "메모를 수정했어요.",
+    isFirst ? "감상을 남겼어요." : "메모를 수정했어요.",
   );
 
   const memo = useWatch({ control, name: "memo" });
@@ -40,10 +41,11 @@ const MemoEditForm = ({ card }: MemoEditFormProps) => {
 
   return (
     <EditScreen
-      title="나의 감상 수정"
+      title={isFirst ? "나의 감상 남기기" : "나의 감상 수정"}
       card={card}
       changed={changed}
       canSubmit={canSubmit}
+      isSaving={isSaving}
       onSubmit={handleSubmit((values) =>
         save(() => updateMemo(card.id, values)),
       )}
@@ -57,6 +59,7 @@ const MemoEditForm = ({ card }: MemoEditFormProps) => {
         placeholder="나만 볼 수 있어요."
         length={memo.length}
         error={errors.memo?.message}
+        readOnly={isSaving}
         field={register("memo", { onChange: () => clearErrors("memo") })}
       />
     </EditScreen>

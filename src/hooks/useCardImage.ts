@@ -98,7 +98,8 @@ export const useCardImage = (cardId: string | null, certificateId: string) => {
     /** 이미지 공유가 되는 브라우저인지 (아니면 공유하기 숨김) */
     canShare,
     busy,
-    toastMessage,
+    /** 화면 아래 토스트. 공유 시트가 열려 있으면 시트가 보여줌 (sheet.toastMessage) */
+    toastMessage: sheetOpen ? null : toastMessage,
     save,
     openShare,
     /** ShareCardSheet에 그대로 넘김 */
@@ -108,6 +109,7 @@ export const useCardImage = (cardId: string | null, certificateId: string) => {
       previewUrl,
       sharing: busy,
       onShare: share,
+      toastMessage: sheetOpen ? toastMessage : null,
     },
   };
 };

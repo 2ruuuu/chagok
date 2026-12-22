@@ -10,7 +10,7 @@ interface ExpandableTextProps {
 }
 
 /**
- * 3줄에서 자르고, 잘렸을 때만 [더보기] -> 펼치면 [접기] (줄거리 · 실관람평 본문).
+ * 3줄에서 자르고, 잘렸을 때만 [더보기] -> 펼치면 [접기] (줄거리 · 실관람 리뷰 본문).
  * 잘렸는지는 화면에서 재서 판단 (글자 수가 아니라 폭에 따라 달라서), 폭이 바뀌면 다시 잼
  */
 const ExpandableText = ({ children, className }: ExpandableTextProps) => {
@@ -33,7 +33,7 @@ const ExpandableText = ({ children, className }: ExpandableTextProps) => {
   }, [expanded]);
 
   return (
-    <div className="flex w-full min-w-0 flex-col items-start gap-2">
+    <div className="flex w-full min-w-0 flex-col items-start gap-2.5">
       <p
         ref={textRef}
         id={textId}
@@ -52,7 +52,7 @@ const ExpandableText = ({ children, className }: ExpandableTextProps) => {
           aria-expanded={expanded}
           aria-controls={textId}
           onClick={() => setExpanded((value) => !value)}
-          className="cursor-pointer rounded-xs text-label2 text-label-alternative outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
+          className="cursor-pointer rounded-xs text-label2 text-neutral-50 outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
         >
           {expanded ? "접기" : "더보기"}
         </button>

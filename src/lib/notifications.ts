@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import type { RecognizedTicket } from "@/app/verify/_stores/useVerifyStore";
+import { getNotices } from "@/lib/notices";
 import { createClient } from "@/lib/supabase/server";
 import {
   getTicketCard,
@@ -12,18 +13,18 @@ import {
 // 알림 · 공지 조회와 규칙 (/notifications 목록, 종 빨간 점). 서버 전용
 
 /**
- * 알림 탭: 검수 대상 티켓의 확인 결과만 (product.md 알림)
+ * 알림: 검수 대상 티켓의 확인 결과만 (product.md 알림)
  * 카드 발급 알림은 안 보냄 (발급 화면을 바로 보니까)
  */
 export const ALERT_TYPES = ["ticket_approved", "ticket_rejected"] as const;
 
-/** 알림 탭에 보여주는 최대 개수 (최근 것부터) */
-const ALERT_LIMIT = 50;
+/** 알림 화면에 보여주는 최대 개수 (알림 · 공지 합쳐서 최근 것부터) */
+const LIST_LIMIT = 50;
 
 /**
  * 알림을 누르면 갈 곳
  * - resume: 승인된 티켓을 별점부터 이어 씀 (홈 "확인 중인 티켓"과 같음)
- * - link: 이미 받은 카드 상세, 또는 다시 인증하러 /verify
+ * - link: 이미 받은 카드 상세, 다시 인증하러 /verify, 공지사항
  */
 export type NotificationTarget =
   | { type: "resume"; ticket: RecognizedTicket }
@@ -31,6 +32,8 @@ export type NotificationTarget =
 
 export type AppNotification = {
   id: string;
+  /** alert: 나에게 온 알림(빨간 종), notice: 모두에게 올린 공지사항(회색 확성기) */
+  kind: "alert" | "notice";
   message: string;
   createdAt: string;
   read: boolean;
@@ -62,8 +65,8 @@ const getTarget = ({
   return resumeTicket ? { type: "resume", ticket: resumeTicket } : null;
 };
 
-/** 알림 탭 목록 (최근 것부터). 조회 실패하면 빈 배열 */
-export const getMyNotifications = async (
+/** 나에게 온 알림 (최근 것부터). 조회 실패하면 throw (에러 화면) */
+const getMyAlerts = async (
   supabase: SupabaseClient,
   userId: string,
 ): Promise<AppNotification[]> => {
@@ -75,16 +78,14 @@ export const getMyNotifications = async (
     .eq("user_id", userId)
     .in("type", ALERT_TYPES)
     .order("created_at", { ascending: false })
-    .limit(ALERT_LIMIT)
+    .limit(LIST_LIMIT)
     .overrideTypes<NotificationRow[], { merge: false }>();
 
-  if (error) {
-    console.error("[notifications] 알림 조회 실패", error);
-    return [];
-  }
+  if (error) throw new Error(`알림 조회 실패: ${error.message}`);
 
   return data.map((row) => ({
     id: row.id,
+    kind: "alert",
     message: row.body,
     createdAt: row.created_at,
     read: row.read_at !== null,
@@ -92,35 +93,43 @@ export const getMyNotifications = async (
   }));
 };
 
-/**
- * 공지 탭 (TODO: 저장할 테이블을 정하면 연결, 지금은 항상 빈 목록)
- * - info: 점검 · 업데이트 · 장애 안내 (서비스 정보, 모두에게)
- * - promotion: 이벤트 · 프로모션 · 신규 카드 홍보 (광고성, 마케팅 수신 동의한 사람만)
- */
-export type NoticeCategory = "info" | "promotion";
+/** 알림 화면에 섞어 보여줄 공지: 가입한 뒤에 올라온 것만 */
+const getNoticeItems = async (
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<AppNotification[]> => {
+  const notices = await getNotices(supabase, userId, LIST_LIMIT);
 
-export type Notice = {
-  id: string;
-  category: NoticeCategory;
-  title: string;
-  createdAt: string;
-  read: boolean;
+  return notices
+    .filter((notice) => !notice.beforeSignup)
+    .map((notice) => ({
+      id: notice.id,
+      kind: "notice",
+      message: notice.title,
+      createdAt: notice.createdAt,
+      read: notice.read,
+      target: { type: "link", href: `/notices/${notice.id}` },
+    }));
 };
 
-/** 마케팅 수신 동의를 안 했으면 광고성(promotion) 공지는 빼고 보여줌 */
-export const getVisibleNotices = (
-  notices: Notice[],
-  marketingAgreed: boolean,
-) =>
-  marketingAgreed
-    ? notices
-    : notices.filter((notice) => notice.category !== "promotion");
+/** 알림 화면 목록: 알림 + 공지사항을 한 줄로 이어 최근 것부터 */
+export const getMyNotifications = async (
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<AppNotification[]> => {
+  const [alerts, notices] = await Promise.all([
+    getMyAlerts(supabase, userId),
+    getNoticeItems(supabase, userId),
+  ]);
+  return [...alerts, ...notices]
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+    .slice(0, LIST_LIMIT);
+};
 
 /**
- * 종 빨간 점: 안 읽은 알림이 있는지 (홈 · 마이 · 데스크톱 상단 헤더). 비로그인 · 조회 실패면 false
+ * 종 빨간 점: 안 읽은 알림 · 공지가 있는지 (홈 · 마이 · 데스크톱 상단 헤더). 비로그인 · 조회 실패면 false
  * - 레이아웃과 페이지가 같이 불러서 cache로 요청 한 번에 한 번만 조회
- * - 레이아웃(TopNav)은 탭 이동 때 다시 안 그려짐 -> 읽음 처리 후 router.refresh() (MarkNotificationsRead)
- * TODO: 공지가 생기면 안 읽은 공지도 (광고성 공지는 마케팅 동의한 사람만 셈)
+ * - 레이아웃(TopNav)은 탭 이동 때 다시 안 그려짐 -> 읽음 처리 후 router.refresh() (MarkAsRead)
  */
 export const getHasUnreadNotifications = cache(async (): Promise<boolean> => {
   const supabase = await createClient();
@@ -128,16 +137,23 @@ export const getHasUnreadNotifications = cache(async (): Promise<boolean> => {
   const userId = claimsData?.claims.sub;
   if (!userId) return false;
 
-  const { data, error } = await supabase
-    .from("notifications")
-    .select("id")
-    .eq("user_id", userId)
-    .in("type", ALERT_TYPES)
-    .is("read_at", null)
-    .limit(1);
-  if (error) {
-    console.error("[notifications] 안 읽은 알림 조회 실패", error);
-    return false;
-  }
-  return data.length > 0;
+  const [{ data, error }, latestNotices] = await Promise.all([
+    supabase
+      .from("notifications")
+      .select("id")
+      .eq("user_id", userId)
+      .in("type", ALERT_TYPES)
+      .is("read_at", null)
+      .limit(1),
+    // 레이아웃에서도 부르니까 빨간 점 때문에 화면 전체가 에러가 되지 않게
+    getNotices(supabase, userId, 1).catch((noticeError) => {
+      console.error("[notifications] 최근 공지 조회 실패", noticeError);
+      return [];
+    }),
+  ]);
+  if (error) console.error("[notifications] 안 읽은 알림 조회 실패", error);
+
+  return (
+    (data?.length ?? 0) > 0 || latestNotices.some((notice) => !notice.read)
+  );
 });

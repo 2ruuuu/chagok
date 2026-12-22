@@ -16,7 +16,7 @@ type EditResult = { error: string | null };
 const SAVE_ERROR = "저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
 
 /**
- * 관람평 · 메모 수정 공통: 로그인 확인 -> RPC (본인 카드만, 휴지통 카드는 안 됨).
+ * 관람 리뷰 · 메모 수정 공통: 로그인 확인 -> RPC (본인 카드만, 휴지통 카드는 안 됨).
  * 다른 액션과 달리 redirect 안 함: 카드 상세로 "뒤로" 가야 방문 기록에 같은 화면이 안 쌓임 (useSaveEdit)
  */
 const runEditRpc = async (
@@ -44,12 +44,12 @@ const runEditRpc = async (
     return { error: "삭제했거나 없는 카드예요." };
   }
 
-  // 카드 상세 · 컬렉션 별점 · 영화 상세 실관람평 · 마이 나의 감상 개수가 바뀜
+  // 카드 상세 · 컬렉션 별점 · 영화 상세 실관람 리뷰 · 마이 나의 감상 개수가 바뀜
   revalidatePath("/", "layout");
   return { error: null };
 };
 
-/** 관람평(별점 · 관람 리뷰) 수정. 영화 상세의 평점 · 실관람평에도 바로 반영됨 */
+/** 관람 리뷰(별점 · 관람 리뷰) 수정. 영화 상세의 평점 · 실관람 리뷰에도 바로 반영됨 */
 export const updateReview = async (
   cardId: string,
   input: ReviewEditValues,

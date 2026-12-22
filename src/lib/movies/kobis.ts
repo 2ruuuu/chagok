@@ -72,6 +72,34 @@ export type KobisMovieInfo = z.infer<
   typeof movieInfoSchema
 >["movieInfoResult"]["movieInfo"];
 
+/** KOBIS 요청. 실패(연결 · 응답 오류 · 형식 다름)는 throw */
+const kobisRequest = async <T extends z.ZodType>(
+  path: string,
+  params: Record<string, string>,
+  schema: T,
+  revalidate: number,
+): Promise<z.output<T>> => {
+  const key = requireEnv(process.env.KOBIS_API_KEY, "KOBIS_API_KEY");
+  const url = `${BASE_URL}${path}?${new URLSearchParams({ key, ...params })}`;
+  const load = async (init: RequestInit) => {
+    const res = await fetch(url, init);
+    if (!res.ok) throw new Error(`[kobis] 응답 실패: ${path} ${res.status}`);
+    const json: unknown = await res.json();
+    return { json, parsed: schema.safeParse(json) };
+  };
+
+  let { json, parsed } = await load({ next: { revalidate } });
+  // 키 오류 · 호출 한도 등은 200에 { faultInfo: { message } }로 와서 그대로 캐시됨 -> 캐시 없이 한 번 더
+  if (!parsed.success) ({ json, parsed } = await load({ cache: "no-store" }));
+  if (!parsed.success) {
+    throw new Error(
+      `[kobis] 응답 형식이 다름: ${path} ${JSON.stringify(json).slice(0, 300)}`,
+    );
+  }
+  return parsed.data;
+};
+
+/** 곁들이는 내용용: 실패해도(키 없음 포함) 홈 전체가 깨지지 않게 null (섹션만 비고 로그 남김) */
 const kobisFetch = async <T extends z.ZodType>(
   path: string,
   params: Record<string, string>,
@@ -79,28 +107,7 @@ const kobisFetch = async <T extends z.ZodType>(
   revalidate: number,
 ): Promise<z.output<T> | null> => {
   try {
-    // 키가 없어도 홈 전체가 깨지지 않게 try 안에서 (섹션만 비고 로그 남김)
-    const key = requireEnv(process.env.KOBIS_API_KEY, "KOBIS_API_KEY");
-    const query = new URLSearchParams({ key, ...params });
-    const res = await fetch(`${BASE_URL}${path}?${query}`, {
-      next: { revalidate },
-    });
-    if (!res.ok) {
-      console.error("[kobis] 응답 실패:", path, res.status);
-      return null;
-    }
-    const json: unknown = await res.json();
-    const parsed = schema.safeParse(json);
-    if (!parsed.success) {
-      // 키 오류 등은 { faultInfo: { message } }로 옴
-      console.error(
-        "[kobis] 응답 형식이 다름:",
-        path,
-        JSON.stringify(json).slice(0, 300),
-      );
-      return null;
-    }
-    return parsed.data;
+    return await kobisRequest(path, params, schema, revalidate);
   } catch (error) {
     console.error("[kobis] 요청 실패:", path, error);
     return null;
@@ -130,13 +137,24 @@ export const getMovieInfo = async (movieCd: string) => {
   return data?.movieInfoResult.movieInfo ?? null;
 };
 
-/** 제목으로 영화 목록 검색 (티켓 인증 영화 대조). 하루 캐시 */
-export const searchMovieList = async (movieNm: string) => {
-  const data = await kobisFetch(
+/** 티켓 인증 영화 대조용 영화 상세: 요청 실패는 throw ("영화 없음"과 구분) */
+export const getMovieInfoOrThrow = async (movieCd: string) => {
+  const data = await kobisRequest(
+    "/movie/searchMovieInfo.json",
+    { movieCd },
+    movieInfoSchema,
+    7 * DAY,
+  );
+  return data.movieInfoResult.movieInfo;
+};
+
+/** 제목으로 영화 목록 검색 (티켓 인증 영화 대조). 하루 캐시. 결과가 없으면 빈 배열, 요청 실패는 throw */
+export const searchMovieListOrThrow = async (movieNm: string) => {
+  const data = await kobisRequest(
     "/movie/searchMovieList.json",
     { movieNm, itemPerPage: "20" },
     movieListSchema,
     DAY,
   );
-  return data?.movieListResult.movieList ?? [];
+  return data.movieListResult.movieList;
 };

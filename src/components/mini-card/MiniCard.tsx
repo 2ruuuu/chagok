@@ -20,7 +20,7 @@ interface MiniCardProps {
 
 /**
  * 80×112 작은 관람 인증 카드 (포스터 + 고정 홀로그램). 앞면 VERIFIED 배지는 없앰 (2026-12-06)
- * 카드 묶음(CardStack), 컬렉션, 최근 남긴 관람평에서 같이 씀. 등급 카드는 프레임(CardFrame) 안에
+ * 카드 묶음(CardStack), 컬렉션, 최근 남긴 관람 리뷰에서 같이 씀. 등급 카드는 프레임(CardFrame) 안에
  */
 const MiniCard = ({
   poster,

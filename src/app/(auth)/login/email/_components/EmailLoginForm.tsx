@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { signIn } from "@/app/(auth)/actions";
+import { callAction } from "@/app/(auth)/call-action";
 import { type SignInInput, signInSchema } from "@/app/(auth)/schemas";
 import Button from "@/components/button/Button";
 import PasswordInput from "@/components/password-input/PasswordInput";
@@ -48,7 +49,7 @@ const EmailLoginForm = () => {
   // 성공하면 액션이 / 로 redirect → 돌아오는 값이 없을 수 있음
   const onSubmit = async (values: SignInOutput) => {
     setServerError(null);
-    const result = await signIn(values);
+    const result = await callAction(() => signIn(values));
     if (result?.error) {
       setServerError(result.error);
     }

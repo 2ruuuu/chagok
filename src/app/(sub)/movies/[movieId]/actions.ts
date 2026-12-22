@@ -13,7 +13,7 @@ import {
 const likeSchema = z.object({ reviewId: z.uuid(), liked: z.boolean() });
 
 /**
- * 관람평 공감 켜기 · 끄기 (liked = 바꾼 뒤 상태). 비로그인이면 로그인 화면으로.
+ * 관람 리뷰 공감 켜기 · 끄기 (liked = 바꾼 뒤 상태). 비로그인이면 로그인 화면으로.
  * 이미 켜져 있는데 또 켜거나(23505) 없는 걸 지워도 결과는 같아서 에러로 안 봄
  */
 export const toggleReviewLike = async (
@@ -28,7 +28,7 @@ export const toggleReviewLike = async (
   const userId = claimsData?.claims.sub;
   if (!userId) redirect("/login");
 
-  // 목데이터 관람평은 DB에 없어서 저장 없이 성공으로 (하트가 바뀌는 것만 확인)
+  // 목데이터 관람 리뷰는 DB에 없어서 저장 없이 성공으로 (하트가 바뀌는 것만 확인)
   if (
     MOCK_REVIEWS_ENABLED &&
     input.data.reviewId.startsWith(MOCK_REVIEW_ID_PREFIX)
@@ -58,7 +58,7 @@ const moreSchema = z.object({
   offset: z.number().int().min(0),
 });
 
-/** 실관람평 전체보기: 스크롤 끝에서 다음 20개 */
+/** 실관람 리뷰 전체보기: 스크롤 끝에서 다음 20개 */
 export const loadMoreReviews = async (
   tmdbId: number,
   sort: string,

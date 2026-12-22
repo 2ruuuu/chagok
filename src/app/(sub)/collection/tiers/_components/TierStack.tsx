@@ -11,16 +11,16 @@ const SWIPE_THRESHOLD = 40;
 const COUNT = GUIDE_TIERS.length;
 
 /**
- * 가운데에서 떨어진 칸별 위치 · 크기 · 어둡기 (시안 375 기준: 카드 196px, 가까운 카드 ±44px · 90%, 먼 카드 ±86px · 82%)
+ * 가운데에서 떨어진 칸별 위치 · 크기 · 어둡기 (시안 375 기준: 카드 196px, 가까운 카드 ±44px · 90%, 먼 카드 ±88px · 80%)
  * 옮기는 거리는 카드 폭 대비 %라 태블릿 · 데스크톱에서 카드가 커져도 같은 비율
  * 6장이라 가운데 반대편 한 장은 뒤에 숨김
  */
 const SLOT_CLASS = {
   center: "z-30",
   right1: "z-20 translate-x-[22.5%] scale-90",
-  right2: "z-10 translate-x-[44%] scale-[0.82]",
+  right2: "z-10 translate-x-[45%] scale-80",
   hidden: "z-0 scale-75 opacity-0",
-  left2: "z-10 -translate-x-[44%] scale-[0.82]",
+  left2: "z-10 -translate-x-[45%] scale-80",
   left1: "z-20 -translate-x-[22.5%] scale-90",
 } as const;
 
@@ -37,11 +37,11 @@ const SLOTS = [
 /** 뒤 카드일수록 어둡게 (카드 위 검은 막) */
 const DIM_CLASS = {
   center: "opacity-0",
-  right1: "opacity-35",
-  right2: "opacity-55",
+  right1: "opacity-25",
+  right2: "opacity-50",
   hidden: "opacity-0",
-  left2: "opacity-55",
-  left1: "opacity-35",
+  left2: "opacity-50",
+  left1: "opacity-25",
 } as const;
 
 interface TierStackProps {
@@ -88,7 +88,8 @@ const TierStack = ({
         startXRef.current = null;
       }}
       // 세로 스크롤은 브라우저에 두고 가로 밀기만 받음, 이미지 끌기 · 글자 선택 막음
-      className="flex w-full touch-pan-y justify-center select-none [&_img]:pointer-events-none"
+      // isolate: 카드 z-index가 밖으로 안 나가게 (스크롤할 때 헤더를 덮지 않게)
+      className="isolate flex w-full touch-pan-y justify-center select-none [&_img]:pointer-events-none"
     >
       <div className="relative aspect-5/7 w-49 md:w-60">
         {GUIDE_TIERS.map((tier, index) => {

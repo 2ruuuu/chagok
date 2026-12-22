@@ -29,7 +29,7 @@ const TOAST_DURATION_MS = 2000;
  */
 const ConfirmView = () => {
   const router = useRouter();
-  const reset = useVerifyStore((state) => state.reset);
+  const discard = useVerifyStore((state) => state.discard);
   const setSeat = useVerifyStore((state) => state.setSeat);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [requesting, startRequest] = useTransition();
@@ -50,7 +50,7 @@ const ConfirmView = () => {
   const backToStart = () => {
     const ticketId = useVerifyStore.getState().ticket?.ticketId;
     if (ticketId && ticketId !== MOCK_TICKET_ID) void releaseTicket(ticketId);
-    reset();
+    discard();
     router.replace("/verify");
   };
 
@@ -114,7 +114,7 @@ const ConfirmView = () => {
               </div>
 
               <div className="mt-10 flex flex-col gap-5">
-                <section className="flex gap-5 rounded-lg border border-line-normal bg-common-0/10 p-5">
+                <section className="flex min-h-45.75 gap-5 rounded-lg border border-line-normal bg-common-0/10 p-4.75">
                   <MiniCard
                     poster={ticket.poster}
                     sizes="100px"
@@ -138,9 +138,12 @@ const ConfirmView = () => {
                   </div>
                 </section>
 
-                <dl className="divide-y divide-line-normal rounded-lg border border-line-normal bg-common-0/10 p-5 text-caption1">
+                <dl className="rounded-lg border border-line-normal bg-common-0/10 p-4.75 text-caption1">
                   {info.map(([label, value]) => (
-                    <div key={label} className="flex gap-10 py-2 first:pt-0">
+                    <div
+                      key={label}
+                      className="flex gap-10 border-b border-line-normal pb-1.75 not-first:pt-2"
+                    >
                       <dt className="w-16 shrink-0 text-neutral-20">{label}</dt>
                       <dd className="text-neutral-5">{value}</dd>
                     </div>

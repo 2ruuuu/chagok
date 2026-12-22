@@ -38,8 +38,8 @@ const DetailSection = ({ title, children }: DetailSectionProps) => {
 
 /**
  * 영화 상세 (/movies/[TMDB id]). 검색 결과 · 인기 영화 전체 보기 · 곧 개봉 전체 보기 포스터에서 들어옴
- * 위에서부터 포스터 · 제목 · 정보 / 박스 오피스 · 누적 관객 · 관람객 평점 / 줄거리(더보기) / 감독 / 출연 / 실관람평 3개 / 하단 고정 [티켓 인증하고 리뷰 쓰기]
- * 반응형: (sub) 가운데 한 열 그대로, 태블릿(md)부터 포스터 168 -> 200(xl 220) · 글자 한 단계 크게. 실관람평 정렬은 ?sort= (전체보기로 이어짐)
+ * 위에서부터 포스터 · 제목 · 정보 / 박스 오피스 · 누적 관객 · 관람객 평점 / 줄거리(더보기) / 감독 / 출연 / 실관람 리뷰 3개 / 하단 고정 [티켓 인증하고 리뷰 쓰기]
+ * 반응형: (sub) 가운데 한 열 그대로, 태블릿(md)부터 포스터 160 -> 200(xl 220) · 글자 한 단계 크게. 실관람 리뷰 정렬은 ?sort= (전체보기로 이어짐)
  */
 const MovieDetailPage = async ({
   params,
@@ -77,24 +77,22 @@ const MovieDetailPage = async ({
     <>
       <MovieDetailHeader />
 
-      <div className="flex flex-col items-center gap-4 pt-2 text-center">
+      <div className="flex flex-col items-center gap-5 pt-5 text-center">
         {/* 아래 제목 글자가 영화 이름을 알려줘서 포스터는 꾸밈용 */}
         <MoviePosterImage
           poster={movie.poster}
-          sizes="(min-width: 1440px) 220px, (min-width: 768px) 200px, 168px"
-          className="aspect-5/7 w-42 rounded-lg md:w-50 xl:w-55"
+          sizes="(min-width: 1440px) 220px, (min-width: 768px) 200px, 160px"
+          className="aspect-5/7 w-40 rounded-lg md:w-50 xl:w-55"
         />
-        <div className="flex flex-col items-center gap-1">
+        <div className="flex flex-col items-center gap-0.5 md:gap-1">
           <h1 className="text-heading3 font-semibold text-label-normal md:text-heading2">
             {movie.title}
           </h1>
           {info && (
-            <p className="text-body2 text-label-neutral md:text-body1">
-              {info}
-            </p>
+            <p className="text-body2 text-neutral-30 md:text-body1">{info}</p>
           )}
           {(age || release) && (
-            <p className="flex items-center gap-1.5 text-body2 text-label-neutral md:text-body1">
+            <p className="flex items-center gap-1.5 text-body2 text-neutral-30 md:text-body1">
               {age && (
                 <Image
                   src={age.icon}
@@ -120,28 +118,28 @@ const MovieDetailPage = async ({
       <div className="mt-8 flex flex-col gap-8">
         {movie.overview && (
           <DetailSection title="줄거리">
-            <ExpandableText className="text-body2 text-label-neutral md:text-body1">
+            <ExpandableText className="text-body2 text-neutral-10 md:text-body1">
               {movie.overview}
             </ExpandableText>
           </DetailSection>
         )}
         {movie.directors.length > 0 && (
           <DetailSection title="감독">
-            <p className="text-body2 text-label-neutral md:text-body1">
+            <p className="text-body2 text-neutral-10 md:text-body1">
               {movie.directors.join("·")}
             </p>
           </DetailSection>
         )}
         {movie.cast.length > 0 && (
           <DetailSection title="출연">
-            <p className="text-body2 text-label-neutral md:text-body1">
+            <p className="text-body2 text-neutral-10 md:text-body1">
               {movie.cast.slice(0, CAST_COUNT).join("·")}
             </p>
           </DetailSection>
         )}
       </div>
 
-      <div className="mt-10">
+      <div className="mt-8">
         <MovieReviewsSection
           movieId={movieId}
           sort={sort}

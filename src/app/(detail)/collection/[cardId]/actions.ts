@@ -1,12 +1,13 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { RedirectType, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * 카드 삭제 = 휴지통으로 (trash_card, 30일 뒤 완전 삭제). 성공하면 컬렉션으로 replace (뒤로가기로 지운 카드에 안 돌아오게)
+ * 카드 삭제 = 휴지통으로 (trash_card, 30일 뒤 완전 삭제)
+ * 다른 액션과 달리 redirect · revalidatePath 안 함: 보던 목록(연도 · 정렬)으로 "뒤로" 가야 해서 이동과 새로고침은 화면이 함
+ * (DeleteCardDialog). 여기서 revalidatePath 하면 지운 카드 화면이 먼저 404로 바뀜
  * 휴지통 카드는 컬렉션 · 홈 · 마이 장수에서 바로 빠짐
  */
 export const trashCard = async (
@@ -31,6 +32,5 @@ export const trashCard = async (
     return { error: "이미 삭제했거나 없는 카드예요." };
   }
 
-  revalidatePath("/", "layout");
-  redirect("/collection", RedirectType.replace);
+  return { error: null };
 };

@@ -78,7 +78,7 @@ const CardMenuSheet = ({
   triggerRef,
 }: CardMenuSheetProps) => {
   const actions: MenuAction[] = [
-    { icon: PencilIcon, label: "관람평 수정", onSelect: onEditReview },
+    { icon: PencilIcon, label: "관람 리뷰 수정", onSelect: onEditReview },
     { icon: MemoIcon, label: "메모 수정", onSelect: onEditMemo },
     { icon: ImageSaveIcon, label: "이미지로 저장", onSelect: onSaveImage },
     ...(onShare

@@ -6,6 +6,8 @@ import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { sendPasswordResetCode } from "@/app/(auth)/actions";
+import { callAction } from "@/app/(auth)/call-action";
+import { isCodeJustSent, saveCodeSentAt } from "@/app/(auth)/code-sent-at";
 import {
   type SendPasswordResetCodeInput,
   sendPasswordResetCodeSchema,
@@ -61,17 +63,23 @@ const FindPasswordForm = ({ defaultEmail }: FindPasswordFormProps) => {
   // [인증번호 전송]: 발송 → 토스트 → /find-password/verify
   const onSubmit = async (values: SendPasswordResetCodeOutput) => {
     setServerError(null);
-    const result = await sendPasswordResetCode(values);
+    const verifyPath = `/find-password/verify?${new URLSearchParams(values)}`;
+    // 인증 화면에서 돌아와 같은 이메일로 다시 누르면 60초 동안은 못 보냄 -> 받은 번호를 넣을 화면으로 바로
+    if (isCodeJustSent("reset", values.email)) {
+      router.push(verifyPath);
+      return;
+    }
+
+    const result = await callAction(() => sendPasswordResetCode(values));
     if (result.error) {
       setServerError(result.error);
       return;
     }
+    saveCodeSentAt("reset", values.email);
 
     // 이동할 때까지 sent를 유지해 다시 누르지 못하게 함
     setSent(true);
-    setTimeout(() => {
-      router.push(`/find-password/verify?${new URLSearchParams(values)}`);
-    }, TOAST_DELAY_MS);
+    setTimeout(() => router.push(verifyPath), TOAST_DELAY_MS);
   };
 
   // 지운 직후에는 isValid가 갱신되기 전일 수 있어서 빈 값도 직접 막음

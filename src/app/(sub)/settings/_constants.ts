@@ -1,4 +1,4 @@
-/** 설정 화면 메뉴. 카드 내보내기는 아직 "준비 중이에요" 빈 화면 */
+/** 설정 화면 메뉴 */
 export const SETTINGS_SECTIONS = [
   {
     title: "계정",
@@ -13,10 +13,7 @@ export const SETTINGS_SECTIONS = [
   },
   {
     title: "기록 관리",
-    items: [
-      { label: "휴지통", href: "/settings/trash" },
-      { label: "카드 내보내기", href: "/settings/export" },
-    ],
+    items: [{ label: "휴지통", href: "/settings/trash" }],
   },
   {
     title: "도움말",

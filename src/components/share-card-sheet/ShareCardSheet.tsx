@@ -3,6 +3,7 @@
 import Image from "next/image";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import Button from "@/components/button/Button";
+import Toast from "@/components/toast/Toast";
 
 const TITLE_ID = "share-card-title";
 
@@ -13,6 +14,8 @@ interface ShareCardSheetProps {
   previewUrl: string | null;
   sharing: boolean;
   onShare: () => void;
+  /** 공유 실패 안내. 화면 아래 토스트는 시트에 가려져서 시트 위에 띄움 */
+  toastMessage: string | null;
 }
 
 /**
@@ -26,12 +29,14 @@ const ShareCardSheet = ({
   previewUrl,
   sharing,
   onShare,
+  toastMessage,
 }: ShareCardSheetProps) => {
   return (
     <BottomSheet
       open={open}
       onClose={onClose}
       labelledBy={TITLE_ID}
+      above={<Toast message={toastMessage} />}
       className="bg-neutral-80 px-5 text-static-white"
     >
       <h2 id={TITLE_ID} className="mt-6 text-heading2 font-semibold">

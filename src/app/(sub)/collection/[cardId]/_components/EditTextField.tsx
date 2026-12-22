@@ -12,6 +12,8 @@ interface EditTextFieldProps {
   /** 지금 글자 수 */
   length: number;
   error?: string;
+  /** 저장하는 중이면 더 못 쓰게 (그때 쓴 글은 저장이 안 됨) */
+  readOnly?: boolean;
   /** react-hook-form register 결과 */
   field: UseFormRegisterReturn;
 }
@@ -24,6 +26,7 @@ const EditTextField = ({
   placeholder,
   length,
   error,
+  readOnly,
   field,
 }: EditTextFieldProps) => {
   const errorId = `${id}-error`;
@@ -38,13 +41,14 @@ const EditTextField = ({
           "relative mt-1 h-50 rounded-lg border bg-common-0/10 md:mt-2 md:h-60",
           error
             ? "border-status-danger"
-            : "border-line-alternative focus-within:border-label-normal",
+            : "border-line-normal focus-within:border-label-normal",
         )}
       >
         {/* maxLength: 최대 글자 수를 넘으면 입력이 막힘 */}
         <textarea
           id={id}
           maxLength={TEXT_MAX_LENGTH}
+          readOnly={readOnly}
           placeholder={placeholder}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
@@ -53,7 +57,7 @@ const EditTextField = ({
         />
         <p
           aria-hidden
-          className="pointer-events-none absolute right-4 bottom-4 text-caption2 text-label-alternative"
+          className="pointer-events-none absolute right-4 bottom-4 text-caption2 text-neutral-20"
         >
           {length}/{TEXT_MAX_LENGTH}
         </p>

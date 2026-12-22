@@ -37,11 +37,11 @@ const CardTiersPage = async ({
         title="카드 테두리 가이드"
         back={{ fallback: "/collection" }}
       />
-      <div className="mt-2 flex flex-col gap-1.5 xl:mt-4">
-        <p className="text-heading3 font-bold text-label-normal md:text-heading2">
+      <div className="mt-5 flex flex-col gap-1">
+        <p className="text-heading3 text-static-white md:text-heading2">
           상영관에 따라 카드 테두리가 달라져요
         </p>
-        <p className="text-body3 text-label-alternative md:text-body2">
+        <p className="text-body2 text-neutral-20 md:text-body1">
           특별한 상영관에서 볼수록 귀한 테두리를 받아요!
         </p>
       </div>

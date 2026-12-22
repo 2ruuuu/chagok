@@ -465,7 +465,9 @@ export const CLOSED_THEATERS: Record<AutoChain, string[]> = {
  * 예: lotte: { 명동: "에비뉴엘(명동)" }
  */
 export const THEATER_ALIASES: Record<AutoChain, Record<string, string>> = {
-  cgv: {},
+  cgv: {
+    용산: "용산아이파크몰", // 예전 이름 (샘플 종이 티켓)
+  },
   lotte: {},
   megabox: {},
 };

@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import type { RecognizeResult } from "@/app/verify/_stores/useVerifyStore";
 import { createAdminClient } from "@/lib/supabase/admin-client";
@@ -9,7 +10,7 @@ import {
   type ImageMediaType,
   isAcceptedScreen,
 } from "@/lib/ticket/extract";
-import { findMovie } from "@/lib/ticket/movie";
+import { findMovie, type MatchedMovie } from "@/lib/ticket/movie";
 import {
   expandSeat,
   isAutoChain,
@@ -49,7 +50,65 @@ const errorResponse = (status: number, error: string) =>
 
 const result = (body: RecognizeResult) => NextResponse.json(body);
 
+/**
+ * 중복으로 막힌 티켓이 아직 카드를 안 받은 내 티켓이면 그 상태 (안내 문구가 달라짐).
+ * 조회가 실패하면 일반 중복 안내로
+ */
+const findMyOpenTicket = async (
+  admin: SupabaseClient,
+  userId: string,
+  ticket: {
+    chain: string | null;
+    theater: string | null;
+    screenedAt: Date | null;
+    seats: string[];
+    bookingNumber: string | null;
+  },
+): Promise<"pending" | "approved" | undefined> => {
+  const { data, error } = await admin
+    .from("tickets")
+    .select(
+      "status, theater, screened_at, booking_number, cards(id), reviews(id)",
+    )
+    .eq("user_id", userId)
+    .in("status", ["pending", "verified"])
+    .eq("chain", ticket.chain ?? "")
+    .in("seat", ticket.seats)
+    .overrideTypes<
+      {
+        status: "pending" | "verified";
+        theater: string | null;
+        screened_at: string | null;
+        booking_number: string | null;
+        cards: { id: string } | { id: string }[] | null;
+        reviews: { id: string } | { id: string }[] | null;
+      }[],
+      { merge: false }
+    >();
+  if (error) {
+    console.error("[verify/recognize] 내 티켓 조회 실패", error);
+    return undefined;
+  }
+
+  const isEmpty = (value: unknown) =>
+    value === null || (Array.isArray(value) && value.length === 0);
+  const mine = data.filter(
+    (row) =>
+      (row.theater === ticket.theater &&
+        row.screened_at !== null &&
+        Date.parse(row.screened_at) === ticket.screenedAt?.getTime()) ||
+      (ticket.bookingNumber !== null &&
+        row.booking_number === ticket.bookingNumber),
+  );
+  if (mine.some((row) => row.status === "pending")) return "pending";
+  return mine.some((row) => isEmpty(row.cards) && isEmpty(row.reviews))
+    ? "approved"
+    : undefined;
+};
+
 export async function POST(request: Request) {
+  // 인식 순서의 기준 (created_at으로 저장). 취소한 요청이 늦게 끝나도 뒤에 시작한 인식을 풀지 않게
+  const startedAt = new Date();
   const supabase = await createClient();
   const {
     data: { user },
@@ -76,6 +135,9 @@ export async function POST(request: Request) {
     console.error("[verify/recognize] 추출 실패", error);
     return errorResponse(502, "티켓을 읽지 못했어요.");
   }
+
+  // 읽는 동안 취소했으면 기록을 남기지 않음 (받을 화면이 없음)
+  if (request.signal.aborted) return errorResponse(499, "취소된 요청이에요.");
 
   // 티켓이 아님 (예매 상세 · 결제 내역 화면도 여기, 인정 안 함: ticket-verify.md "LLM 추출") · 여러 장
   if (!isAcceptedScreen(extracted)) {
@@ -109,10 +171,16 @@ export async function POST(request: Request) {
   const seat = seats.length === 1 ? seats[0] : null;
   const bookingNumber = normalizeBookingNumber(extracted.reservation_number);
 
-  let movie =
-    showtime && extracted.movie_title
-      ? await findMovie(extracted.movie_title, showtime.date)
-      : null;
+  let movie: MatchedMovie | null = null;
+  if (showtime && extracted.movie_title) {
+    try {
+      movie = await findMovie(extracted.movie_title, showtime.date);
+    } catch (error) {
+      // KOBIS · TMDB가 잠깐 안 되는 것 -> "영화 없음"으로 검수에 넘기지 않고 다시 시도하게
+      console.error("[verify/recognize] 영화 대조 실패", error);
+      return errorResponse(503, "잠시 후 다시 시도해 주세요.");
+    }
+  }
   // 연도 없는 모바일 티켓은 영화 개봉일로 해를 다시 고름 ("돈" 2019년 3/23(토)가 2024년으로 잡히던 문제)
   let yearReason: string | null = null;
   if (movie && showtime) {
@@ -143,7 +211,7 @@ export async function POST(request: Request) {
   const admin = createAdminClient();
   const now = new Date();
 
-  // 영화는 movies에 1행씩 (카드 · 관람평이 참조). 이미 있으면 최신 정보로 덮어씀
+  // 영화는 movies에 1행씩 (카드 · 관람 리뷰가 참조). 이미 있으면 최신 정보로 덮어씀
   let movieId: string | null = null;
   if (movie) {
     const { data, error } = await admin
@@ -176,6 +244,21 @@ export async function POST(request: Request) {
     movieId = data.id;
   }
 
+  // 이 요청보다 늦게 시작한 인식이 이미 티켓을 잡았으면 멈춤 (취소하고 바로 다시 찍은 경우)
+  const newer = await admin
+    .from("tickets")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "holding")
+    .eq("user_id", user.id)
+    .gt("created_at", startedAt.toISOString());
+  if (newer.error) {
+    console.error("[verify/recognize] 임시 상태 확인 실패", newer.error);
+    return errorResponse(500, "잠시 후 다시 시도해 주세요.");
+  }
+  if ((newer.count ?? 0) > 0) {
+    return errorResponse(409, "다른 인증을 진행하고 있어요.");
+  }
+
   // 지문 정리: 내 임시 상태(다시 올렸을 때 자기 자신 때문에 막히지 않게) + 만료된 임시 상태
   const releaseMine = await admin
     .from("tickets")
@@ -195,6 +278,18 @@ export async function POST(request: Request) {
     return errorResponse(500, "잠시 후 다시 시도해 주세요.");
   }
 
+  const duplicateResult = async () =>
+    result({
+      status: "duplicate",
+      mine: await findMyOpenTicket(admin, user.id, {
+        chain,
+        theater,
+        screenedAt: showtime?.screenedAt ?? null,
+        seats,
+        bookingNumber,
+      }),
+    });
+
   // 좌석이 여러 개면 좌석을 고를 때 지문을 잡음. 남은 좌석이 하나도 없으면 지금 막음
   if (seats.length > 1 && chain && theater && showtime) {
     const { count, error } = await admin
@@ -209,7 +304,7 @@ export async function POST(request: Request) {
       console.error("[verify/recognize] 좌석 중복 확인 실패", error);
       return errorResponse(500, "잠시 후 다시 시도해 주세요.");
     }
-    if ((count ?? 0) >= seats.length) return result({ status: "duplicate" });
+    if ((count ?? 0) >= seats.length) return duplicateResult();
   }
 
   // 원본은 검수 · 이의 제기 근거로 보관 (보관 기한은 ticket-verify.md "업로드")
@@ -239,18 +334,25 @@ export async function POST(request: Request) {
     image_path: imagePath,
     extracted,
     review_reason: reviewReasons.join(",") || null,
+    created_at: startedAt.toISOString(),
     hold_expires_at: new Date(now.getTime() + HOLD_MS).toISOString(),
   });
   if (insert.error) {
     await admin.storage.from(BUCKET).remove([imagePath]);
     // 지문 unique에 걸림 = 누가 이미 인증했거나 인증 중인 티켓 (동시 요청 포함)
-    if (insert.error.code === "23505") return result({ status: "duplicate" });
+    if (insert.error.code === "23505") return duplicateResult();
     console.error("[verify/recognize] tickets 기록 실패", insert.error);
     return errorResponse(500, "잠시 후 다시 시도해 주세요.");
   }
 
   // 영화 정보를 보여줄 수 없으면 사진만 접수 (자동 인증이 어려운 티켓 화면)
-  if (!movie || !showtime) return result({ status: "unsupported", ticketId });
+  if (!movie || !showtime) {
+    return result({
+      status: "unsupported",
+      ticketId,
+      autoChain: autoChain !== null,
+    });
+  }
 
   const ticket = buildRecognizedTicket({
     ticketId,

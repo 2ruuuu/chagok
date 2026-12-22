@@ -52,10 +52,8 @@ export const getTrashedCards = async (
     .order("deleted_at", { ascending: true })
     .overrideTypes<TrashRow[], { merge: false }>();
 
-  if (error) {
-    console.error("[cards] 휴지통 조회 실패", error);
-    return [];
-  }
+  // 잠깐 실패한 걸 "휴지통이 비어있어요"로 보이지 않게 에러 화면으로
+  if (error) throw new Error(`휴지통 조회 실패: ${error.message}`);
 
   const now = Date.now();
   return data.map((row) => {

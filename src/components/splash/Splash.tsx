@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
+import { isInstalledApp } from "@/lib/installed-app";
 import { SPLASH_LOGO_DATA_URL } from "./logoDataUrl";
 
 /** 로고 연출을 시작한 뒤 사라지기 시작할 때까지 (ms). 연출(약 0.9초)이 끝나고 잠깐 머무름 */
@@ -9,14 +10,9 @@ const PLAY_MS = 1800;
 /** 사라지는 시간 (className의 duration-400과 맞춤) */
 const FADE_MS = 400;
 
-/** 홈 화면 앱(PWA)으로 열었는지. iOS 예전 버전은 navigator.standalone만 있음 */
-const isStandalone = () =>
-  window.matchMedia("(display-mode: standalone)").matches ||
-  ("standalone" in navigator && navigator.standalone === true);
-
 /**
  * 스플래시 화면 (검은 배경 + 가운데 로고). 홈 화면 앱(PWA)으로 열 때만 나옴.
- * - 웹사이트(브라우저)로 열면 CSS로 처음부터 숨김 ([@media(display-mode:standalone)]:flex)
+ * - 웹사이트(브라우저)로 열면 CSS로 처음부터 숨김 ([@media(display-mode:standalone)]:flex, 데스크톱 앱은 minimal-ui)
  * - 서버 HTML에 처음부터 들어 있어서 JS가 뜨기 전에도 보임 -> 검은 iOS 시작 이미지(public/splash)에서 바로 이어짐
  * - 로고 연출: chagok 로고가 살짝 아래에서 커지며 떠오름 (card-effects.css splash-logo-in)
  * - 연출은 화면이 붙은 뒤(data-playing)에 시작: CSS만으로 바로 돌리면 iOS가 앱 화면을 보여주기 전에
@@ -37,7 +33,7 @@ const Splash = () => {
       setPhase("done");
     };
 
-    if (root.dataset.splash === "off" || !isStandalone()) {
+    if (root.dataset.splash === "off" || !isInstalledApp()) {
       finish();
       return;
     }
@@ -68,7 +64,7 @@ const Splash = () => {
     <div
       aria-hidden
       className={cn(
-        "fixed inset-0 z-100 hidden items-center justify-center bg-static-black transition-opacity duration-400 motion-reduce:transition-none [@media(display-mode:standalone)]:flex [html[data-splash=off]_&]:hidden",
+        "fixed inset-0 z-100 hidden items-center justify-center bg-static-black transition-opacity duration-400 motion-reduce:transition-none [@media(display-mode:standalone)]:flex [@media(display-mode:minimal-ui)]:flex [html[data-splash=off]_&]:hidden",
         phase === "leaving" && "pointer-events-none opacity-0",
       )}
     >

@@ -144,7 +144,7 @@ const ISSUE_ERRORS: Record<string, string> = {
 };
 
 /**
- * 카드 발급: 티켓 확정(verified) + 관람평(별점 · 리뷰) + 카드(메모 · 인증번호)를 issue_card 한 트랜잭션으로.
+ * 카드 발급: 티켓 확정(verified) + 관람 리뷰(별점 · 리뷰) + 카드(메모 · 인증번호)를 issue_card 한 트랜잭션으로.
  * 다른 액션과 달리 redirect하지 않고 인증번호를 돌려줌 -> 화면이 진행 상태에 넣고 발급 완료로 이동
  */
 export async function issueCard(input: {
@@ -154,7 +154,8 @@ export async function issueCard(input: {
   review: string;
   memo: string;
 }): Promise<
-  { error: string } | { error: null; certificateId: string; cardId: string }
+  | { error: string; expired?: boolean }
+  | { error: null; certificateId: string; cardId: string }
 > {
   const parsed = issueSchema.safeParse(input);
   if (!parsed.success) return { error: "입력값을 확인해 주세요." };
@@ -197,7 +198,8 @@ export async function issueCard(input: {
       }
     }
     const message = ISSUE_ERRORS[error.message];
-    if (message) return { error: message };
+    // expired: 화면이 쓰던 글을 남겨 두고 시작 화면으로 보냄
+    if (message) return { error: message, expired: message === EXPIRED_ERROR };
     console.error("[issueCard] 발급 실패", error);
     return { error: "잠시 후 다시 시도해 주세요." };
   }

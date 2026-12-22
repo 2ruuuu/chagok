@@ -2,7 +2,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getMockRating, MOCK_REVIEWS_ENABLED } from "@/mocks/movie-reviews";
 import { getBoxOffice, toAgeRating } from "./home";
-import { getMovieDetail, posterUrl } from "./tmdb";
+import { getMovieDetailOrThrow, posterUrl } from "./tmdb";
 import type { MovieDetail, MovieRating } from "./types";
 
 /** get_movie_rating 결과 한 행 (DB 타입 생성 안 해서 직접 확인). avg는 numeric이라 문자열로 올 수 있음 */
@@ -35,13 +35,13 @@ const toYear = (date: string | null | undefined) => {
 /**
  * 영화 상세: TMDB 상세(+감독 · 출연 · 한국 개봉 정보, 하루 캐시) + 어제 박스오피스 순위 · 누적 관객.
  * 박스오피스는 홈과 같은 데이터(KOBIS 1~10위)에서 TMDB id가 같은 영화를 찾음 -> 순위 밖이면 null.
- * TMDB에 없는 id면 null (화면에서 404)
+ * TMDB에 없는 id면 null (화면에서 404), 요청 실패면 throw (불러오기 실패 화면)
  */
 export const getMovieDetailPage = async (
   tmdbId: number,
 ): Promise<MovieDetail | null> => {
   const [detail, boxOffice] = await Promise.all([
-    getMovieDetail(tmdbId),
+    getMovieDetailOrThrow(tmdbId),
     getBoxOffice(),
   ]);
   if (!detail) return null;
@@ -70,7 +70,7 @@ export const getMovieDetailPage = async (
   };
 };
 
-/** 관람객 평점: 차곡 관람평 별점 평균 (get_movie_rating). 실패하면 평균 없음으로 ("-") */
+/** 관람객 평점: 차곡 관람 리뷰 별점 평균 (get_movie_rating). 실패하면 평균 없음으로 ("-") */
 export const getMovieRating = async (tmdbId: number): Promise<MovieRating> => {
   const supabase = await createClient();
   const { data, error } = await supabase

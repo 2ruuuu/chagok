@@ -28,7 +28,7 @@ interface PageHeaderProps {
   hideBackOnDesktop?: boolean;
   /**
    * 데스크톱(xl)에서도 제목을 가운데에 (기본은 왼쪽 heading1).
-   * 제목이 화면 이름이 아니라 내용 이름일 때 (실관람평 전체보기의 영화 제목)
+   * 제목이 화면 이름이 아니라 내용 이름일 때 (실관람 리뷰 전체보기의 영화 제목)
    */
   centerTitleOnDesktop?: boolean;
 }

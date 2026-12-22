@@ -8,7 +8,7 @@ import Button from "@/components/button/Button";
 const TITLE_ID = "info-mismatch-title";
 
 const ROW_CLASS =
-  "flex w-full cursor-pointer items-center gap-3 py-3 text-left outline-none focus-visible:outline-2 focus-visible:outline-primary-40";
+  "flex w-full cursor-pointer flex-col gap-1 rounded-md px-2 py-1 text-left outline-none focus-visible:outline-2 focus-visible:outline-primary-40";
 
 interface InfoMismatchSheetProps {
   open: boolean;
@@ -29,27 +29,27 @@ const InfoMismatchSheet = ({
   return (
     <BottomSheet open={open} onClose={onClose} labelledBy={TITLE_ID}>
       <div className="px-5">
-        <h2 id={TITLE_ID} className="mt-6 text-heading2 font-semibold">
+        <h2
+          id={TITLE_ID}
+          className="px-2 pt-7.5 pb-5 text-heading2 text-neutral-80"
+        >
           관람 정보가 다른가요?
         </h2>
-        <ul className="mt-3">
+        <ul className="flex flex-col gap-2">
           <li>
             <button type="button" className={ROW_CLASS} onClick={onRetake}>
-              <span className="flex-1">
-                <span className="block text-body2 font-medium">
-                  📷 티켓을 다시 찍어보세요
-                </span>
-                <span className="mt-1 block text-caption1 text-label-alternative">
-                  티켓 전체가 보이게, 빛 반사 없이 찍으면 대부분 정확하게
-                  읽혀요.
-                </span>
+              <span className="flex items-center justify-between text-label2 font-medium text-neutral-80">
+                📷 티켓을 다시 찍어보세요
+                <Image
+                  src={ChevronIcon}
+                  alt=""
+                  aria-hidden
+                  className="size-4 rotate-180"
+                />
               </span>
-              <Image
-                src={ChevronIcon}
-                alt=""
-                aria-hidden
-                className="size-5 rotate-180"
-              />
+              <span className="text-label3 font-medium text-cool-neutral-60">
+                티켓 전체가 보이게, 빛 반사 없이 찍으면 대부분 정확하게 읽혀요.
+              </span>
             </button>
           </li>
           <li>
@@ -58,24 +58,22 @@ const InfoMismatchSheet = ({
               className={ROW_CLASS}
               onClick={onRequestReview}
             >
-              <span className="flex-1">
-                <span className="block text-body2 font-medium">
-                  💬 그래도 다르다면 알려주세요
-                </span>
-                <span className="mt-1 block text-caption1 text-label-alternative">
-                  찍은 사진과 함께 접수하면 확인 후 카드를 발급해 드려요.
-                </span>
+              <span className="flex items-center justify-between text-label2 font-medium text-neutral-80">
+                💬 그래도 다르다면 알려주세요
+                <Image
+                  src={ChevronIcon}
+                  alt=""
+                  aria-hidden
+                  className="size-4 rotate-180"
+                />
               </span>
-              <Image
-                src={ChevronIcon}
-                alt=""
-                aria-hidden
-                className="size-5 rotate-180"
-              />
+              <span className="text-label3 font-medium text-cool-neutral-60">
+                찍은 사진과 함께 접수하면 확인 후 카드를 발급해 드려요.
+              </span>
             </button>
           </li>
         </ul>
-        <Button type="button" className="mt-4" onClick={onClose}>
+        <Button type="button" className="mt-5" onClick={onClose}>
           닫기
         </Button>
       </div>

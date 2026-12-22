@@ -12,6 +12,8 @@ interface StarRatingProps {
   /** 고른 별점 (1~5), 아직 안 골랐으면 0 */
   value: number;
   onChange: (value: number) => void;
+  /** 저장하는 중처럼 못 바꾸게 할 때 */
+  disabled?: boolean;
   /** 안내 문구 요소의 id */
   describedBy?: string;
   /** 별 하나의 크기 (기본 40) */
@@ -19,10 +21,11 @@ interface StarRatingProps {
   className?: string;
 }
 
-/** 별점 고르기: 1~5 정수, 누른 별까지 빨간 별 (티켓 인증 · 관람평 수정) */
+/** 별점 고르기: 1~5 정수, 누른 별까지 빨간 별 (티켓 인증 · 관람 리뷰 수정) */
 const StarRating = ({
   value,
   onChange,
+  disabled,
   describedBy,
   starClassName,
   className,
@@ -42,9 +45,10 @@ const StarRating = ({
           role="radio"
           aria-checked={star === value}
           aria-label={`${star}점`}
+          disabled={disabled}
           onClick={() => onChange(star)}
           className={cn(
-            "flex size-10 cursor-pointer items-center justify-center outline-none focus-visible:outline-2 focus-visible:outline-primary-40",
+            "flex size-10 cursor-pointer items-center justify-center outline-none focus-visible:outline-2 focus-visible:outline-primary-40 disabled:cursor-default",
             starClassName,
           )}
         >

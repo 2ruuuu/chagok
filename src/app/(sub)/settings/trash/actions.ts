@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
-const idsSchema = z.array(z.uuid()).min(1).max(200);
+// 휴지통 조회가 한 번에 최대 1000장이라(Supabase API 기본값) 전체 선택해도 이 안
+const idsSchema = z.array(z.uuid()).min(1).max(1000);
 
 type TrashActionResult = { error: string | null; count: number };
 
@@ -41,7 +42,7 @@ export const restoreCards = async (cardIds: string[]) =>
     "복구하지 못했어요. 잠시 후 다시 시도해 주세요.",
   );
 
-/** 휴지통 카드 영구 삭제 (관람평 · 티켓 지문은 남음) */
+/** 휴지통 카드 영구 삭제 (관람 리뷰 · 티켓 지문은 남음) */
 export const purgeCards = async (cardIds: string[]) =>
   runTrashRpc(
     "purge_cards",

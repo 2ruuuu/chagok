@@ -24,6 +24,7 @@ const MemoView = () => {
   const memo = useVerifyStore((state) => state.memo);
   const setMemo = useVerifyStore((state) => state.setMemo);
   const issue = useVerifyStore((state) => state.issue);
+  const expire = useVerifyStore((state) => state.expire);
   const [issuing, startIssue] = useTransition();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -55,6 +56,11 @@ const MemoView = () => {
           memo,
         });
         if (result.error !== null) {
+          // 티켓이 없어지면 단계 가드가 시작 화면으로 보내고, 거기서 안내함
+          if (result.expired) {
+            expire();
+            return;
+          }
           showToast(result.error);
           return;
         }
