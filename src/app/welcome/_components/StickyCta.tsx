@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { buttonVariants } from "@/components/button/Button";
 import { cn } from "@/lib/cn";
 import {
   CTA_LABEL,
@@ -10,6 +9,7 @@ import {
   HERO_CTA_ID,
   START_HREF,
 } from "../_constants";
+import { landingButton } from "./landing-button";
 
 /** 상단 헤더(h-14) 아래로 들어간 버튼은 안 보이는 것으로 봄 */
 const HEADER_OFFSET = "-56px 0px 0px 0px";
@@ -60,10 +60,7 @@ const StickyCta = () => {
         visible ? "translate-y-0 opacity-100" : "translate-y-full opacity-0",
       )}
     >
-      <Link
-        href={START_HREF}
-        className={cn(buttonVariants(), "mx-auto max-w-97.5")}
-      >
+      <Link href={START_HREF} className={cn(landingButton(), "mx-auto flex")}>
         {CTA_LABEL}
       </Link>
     </div>
