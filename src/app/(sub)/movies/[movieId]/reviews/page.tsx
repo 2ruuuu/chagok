@@ -7,7 +7,7 @@ import {
 } from "@/constants/review-sort";
 import { getMovieRating } from "@/lib/movies/detail";
 import { getMovieReviews } from "@/lib/movies/reviews";
-import { getMovieDetail } from "@/lib/movies/tmdb";
+import { getMovieDetailOrThrow } from "@/lib/movies/tmdb";
 import MovieDetailCta from "../_components/MovieDetailCta";
 import ReviewSortButton from "../_components/ReviewSortButton";
 import ReviewList from "./_components/ReviewList";
@@ -29,7 +29,7 @@ const MovieReviewsPage = async ({
   const sort = isReviewSortValue(sortParam) ? sortParam : DEFAULT_REVIEW_SORT;
 
   const [movie, rating, reviews] = await Promise.all([
-    getMovieDetail(tmdbId),
+    getMovieDetailOrThrow(tmdbId),
     getMovieRating(tmdbId),
     getMovieReviews({ tmdbId, sort, limit: REVIEW_PAGE_SIZE }),
   ]);

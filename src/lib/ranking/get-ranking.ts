@@ -110,10 +110,8 @@ export const getRanking = async (
   ]);
 
   const error = run.error ?? list.error ?? mine.error;
-  if (error) {
-    console.error("[ranking] 조회 실패", error);
-    return EMPTY;
-  }
+  // 잠깐 실패한 걸 "집계 전"으로 보이지 않게 에러 화면으로
+  if (error) throw new Error(`랭킹 조회 실패: ${error.message}`);
   if (!run.data) return EMPTY;
 
   const { watchedAt, showtime } = showtimeParts(

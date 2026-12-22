@@ -72,6 +72,31 @@ const movieDetailSchema = z.object({
 
 export type TmdbMovie = z.infer<typeof movieListSchema>["results"][number];
 
+/** TMDB 요청. 없는 id(404)면 null, 그 밖의 실패(연결 · 응답 오류 · 형식 다름)는 throw */
+const tmdbRequest = async <T extends z.ZodType>(
+  path: string,
+  params: Record<string, string>,
+  schema: T,
+  revalidate: number,
+): Promise<z.output<T> | null> => {
+  const token = requireEnv(process.env.TMDB_ACCESS_TOKEN, "TMDB_ACCESS_TOKEN");
+  const query = new URLSearchParams({ language: "ko-KR", ...params });
+  const res = await fetch(`${BASE_URL}${path}?${query}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    next: { revalidate },
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`[tmdb] 응답 실패: ${path} ${res.status}`);
+  const parsed = schema.safeParse(await res.json());
+  if (!parsed.success) {
+    throw new Error(`[tmdb] 응답 형식이 다름: ${path}`, {
+      cause: parsed.error.issues[0],
+    });
+  }
+  return parsed.data;
+};
+
+/** 곁들이는 내용용: 실패해도 화면 전체가 깨지지 않게 null (그 부분만 비고 로그 남김) */
 const tmdbFetch = async <T extends z.ZodType>(
   path: string,
   params: Record<string, string>,
@@ -79,26 +104,7 @@ const tmdbFetch = async <T extends z.ZodType>(
   revalidate: number,
 ): Promise<z.output<T> | null> => {
   try {
-    // 토큰이 없어도 홈 전체가 깨지지 않게 try 안에서 (섹션만 비고 로그 남김)
-    const token = requireEnv(
-      process.env.TMDB_ACCESS_TOKEN,
-      "TMDB_ACCESS_TOKEN",
-    );
-    const query = new URLSearchParams({ language: "ko-KR", ...params });
-    const res = await fetch(`${BASE_URL}${path}?${query}`, {
-      headers: { Authorization: `Bearer ${token}` },
-      next: { revalidate },
-    });
-    if (!res.ok) {
-      console.error("[tmdb] 응답 실패:", path, res.status);
-      return null;
-    }
-    const parsed = schema.safeParse(await res.json());
-    if (!parsed.success) {
-      console.error("[tmdb] 응답 형식이 다름:", path, parsed.error.issues[0]);
-      return null;
-    }
-    return parsed.data;
+    return await tmdbRequest(path, params, schema, revalidate);
   } catch (error) {
     console.error("[tmdb] 요청 실패:", path, error);
     return null;
@@ -244,28 +250,43 @@ export const discoverAllKoreanReleases = async (
     });
 };
 
+const toMovieDetail = (data: z.output<typeof movieDetailSchema>) => ({
+  title: data.title,
+  posterPath: data.poster_path,
+  overview: data.overview?.trim() || null,
+  runtime: data.runtime || null,
+  genres: data.genres.map((genre) => genre.name),
+  ...(data.credits ? toPeople(data.credits) : { directors: [], cast: [] }),
+  release: koreanRelease(data.release_dates),
+  releaseDate: data.release_date || null,
+  /** 제작 국가 코드 (KR, US 등) */
+  countries: data.production_countries.map((country) => country.iso_3166_1),
+});
+
+/** 상세(장르 · 러닝타임 · 줄거리) + 감독 · 출연 + 한국 개봉일 · 관람등급을 한 번에 */
+const MOVIE_DETAIL_PARAMS = { append_to_response: "credits,release_dates" };
+
 /**
- * 영화 정보 (곧 개봉하는 영화 페이지 · 검색 · 영화 상세): 상세(장르 · 러닝타임 · 줄거리) + 감독 · 출연 + 한국 개봉일 · 관람등급을 한 번에.
+ * 영화 정보 (곧 개봉하는 영화 페이지 · 검색): 여러 편 중 한 편이 실패해도 목록은 나오게 null.
  * 개봉 전이라 정보가 바뀔 수 있어서 하루 캐시
  */
 export const getMovieDetail = async (movieId: number) => {
   const data = await tmdbFetch(
     `/movie/${movieId}`,
-    { append_to_response: "credits,release_dates" },
+    MOVIE_DETAIL_PARAMS,
     movieDetailSchema,
     DAY,
   );
-  if (!data) return null;
-  return {
-    title: data.title,
-    posterPath: data.poster_path,
-    overview: data.overview?.trim() || null,
-    runtime: data.runtime || null,
-    genres: data.genres.map((genre) => genre.name),
-    ...(data.credits ? toPeople(data.credits) : { directors: [], cast: [] }),
-    release: koreanRelease(data.release_dates),
-    releaseDate: data.release_date || null,
-    /** 제작 국가 코드 (KR, US 등) */
-    countries: data.production_countries.map((country) => country.iso_3166_1),
-  };
+  return data ? toMovieDetail(data) : null;
+};
+
+/** 영화 정보가 주 내용인 화면 (영화 상세 · 실관람 리뷰 전체보기): 없는 영화만 null(404), 요청 실패는 throw(error.tsx) */
+export const getMovieDetailOrThrow = async (movieId: number) => {
+  const data = await tmdbRequest(
+    `/movie/${movieId}`,
+    MOVIE_DETAIL_PARAMS,
+    movieDetailSchema,
+    DAY,
+  );
+  return data ? toMovieDetail(data) : null;
 };

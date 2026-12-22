@@ -22,7 +22,7 @@ export type NoticeDetail = {
   createdAt: string;
 };
 
-/** 공지사항 (최근 것부터). 조회 실패하면 빈 배열 */
+/** 공지사항 (최근 것부터). 조회 실패하면 throw (에러 화면) */
 export const getNotices = async (
   supabase: SupabaseClient,
   userId: string,
@@ -46,10 +46,8 @@ export const getNotices = async (
       .maybeSingle<{ created_at: string; notices_read_at: string }>(),
   ]);
   const error = notices.error ?? profile.error;
-  if (error || !notices.data || !profile.data) {
-    console.error("[notices] 공지 조회 실패", error);
-    return [];
-  }
+  if (error) throw new Error(`공지 목록 조회 실패: ${error.message}`);
+  if (!notices.data || !profile.data) return [];
 
   const signedUpAt = Date.parse(profile.data.created_at);
   const readAt = Date.parse(profile.data.notices_read_at);

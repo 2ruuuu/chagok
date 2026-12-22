@@ -519,7 +519,13 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
       <VerifyNotice
         icon={WifiOffIcon}
         title="연결이 불안정해요"
-        description="인터넷 연결을 확인한 뒤 다시 시도해 주세요."
+        description={
+          <>
+            인터넷 연결을 확인한 뒤 다시 시도해 주세요.
+            <br />
+            찍은 사진은 그대로 남아 있어요.
+          </>
+        }
         onBack={backToStart}
         actions={
           <>

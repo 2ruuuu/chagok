@@ -65,7 +65,7 @@ const getTarget = ({
   return resumeTicket ? { type: "resume", ticket: resumeTicket } : null;
 };
 
-/** 나에게 온 알림 (최근 것부터). 조회 실패하면 빈 배열 */
+/** 나에게 온 알림 (최근 것부터). 조회 실패하면 throw (에러 화면) */
 const getMyAlerts = async (
   supabase: SupabaseClient,
   userId: string,
@@ -81,10 +81,7 @@ const getMyAlerts = async (
     .limit(LIST_LIMIT)
     .overrideTypes<NotificationRow[], { merge: false }>();
 
-  if (error) {
-    console.error("[notifications] 알림 조회 실패", error);
-    return [];
-  }
+  if (error) throw new Error(`알림 조회 실패: ${error.message}`);
 
   return data.map((row) => ({
     id: row.id,
@@ -148,7 +145,11 @@ export const getHasUnreadNotifications = cache(async (): Promise<boolean> => {
       .in("type", ALERT_TYPES)
       .is("read_at", null)
       .limit(1),
-    getNotices(supabase, userId, 1),
+    // 레이아웃에서도 부르니까 빨간 점 때문에 화면 전체가 에러가 되지 않게
+    getNotices(supabase, userId, 1).catch((noticeError) => {
+      console.error("[notifications] 최근 공지 조회 실패", noticeError);
+      return [];
+    }),
   ]);
   if (error) console.error("[notifications] 안 읽은 알림 조회 실패", error);
 
