@@ -41,8 +41,16 @@ const IOS_STARTUP_IMAGES = [
  * iOS(홈 화면 추가)와 카카오톡 같은 링크 미리보기는 첫 HTML의 head만 읽기 때문
  */
 export const metadata: Metadata = {
-  title: SITE_NAME,
+  metadataBase: new URL(SITE_URL),
+  // 하위 화면은 title에 화면 이름만 적으면 "이름 | 차곡"이 됨
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
+  // 네이버 서치어드바이저 소유 확인 (공개 값, 지우면 확인이 풀림). 구글은 DNS로 해서 태그 없음
+  verification: {
+    other: {
+      "naver-site-verification": "cc74770074b427e129de3e14080f91d0e44f99e9",
+    },
+  },
 };
 
 /** 링크 공유 이미지 (public/og.jpg, 1200×630). 로고로 만든 임시 이미지, 시안이 오면 같은 이름으로 교체 */

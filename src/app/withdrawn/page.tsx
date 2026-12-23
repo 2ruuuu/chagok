@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/button/Button";
 import ThemedScreen from "@/components/themed-screen/ThemedScreen";
-import { SITE_NAME } from "@/constants/site";
 import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = {
-  title: `탈퇴 완료 - ${SITE_NAME}`,
+  title: "탈퇴 완료",
   robots: { index: false },
 };
 

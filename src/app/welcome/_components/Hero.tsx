@@ -1,12 +1,11 @@
 import type { StaticImageData } from "next/image";
-import Link from "next/link";
 import type { CardTier } from "@/lib/cards/tier";
 import { cn } from "@/lib/cn";
-import { HERO_CTA_ID, LANDING_CONTAINER, START_HREF } from "../_constants";
+import { HERO_CTA_ID, LANDING_CONTAINER } from "../_constants";
 import HeroCardRail from "./HeroCardRail";
 import HeroCardSync, { type HeroCardInfo } from "./HeroCardSync";
-import { landingButton } from "./landing-button";
 import PhoneMockup from "./PhoneMockup";
+import StartLink from "./StartLink";
 
 const TITLE_ID = "welcome-hero-title";
 
@@ -70,18 +69,15 @@ const Hero = ({ cards }: HeroProps) => {
           <br />그 영화가 카드로 남아요.
         </p>
         {/* 버튼은 문구 바로 아래: 노트북(1280×720)에서도 첫 화면 안에 들어오게. 폰은 그 아래로 넘쳐도 됨 */}
-        <Link
+        <StartLink
           id={HERO_CTA_ID}
-          href={START_HREF}
+          label={HERO_CTA_LABEL}
           className={cn(
-            landingButton(),
             "mt-8 md:mt-10",
             REVEAL,
             "delay-700 starting:translate-y-4",
           )}
-        >
-          {HERO_CTA_LABEL}
-        </Link>
+        />
       </div>
 
       {/* 무대: 폰은 가운데 고정, 카드 줄만 폰 앞에서 흐름 */}

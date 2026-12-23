@@ -5,11 +5,13 @@ import { getSupabaseEnv } from "@/lib/env";
 /** 로그인 없이 접근 가능한 경로 */
 const PUBLIC_PATHS = [
   "/login",
-  "/find-id",
   "/find-password",
   "/auth", // 소셜 로그인 콜백
   "/api/cron", // 랭킹 집계 cron
-  "", // 임시
+  "/welcome", // 랜딩 (탈퇴 완료 화면에서 여기로 보냄)
+  "/withdrawn", // 탈퇴 완료 (계정이 이미 없음)
+  // 임시: 개발 서버에서만 모든 화면을 로그인 없이 봄 (배포에는 안 들어감)
+  ...(process.env.NODE_ENV === "development" ? [""] : []),
 ];
 
 /**
@@ -53,7 +55,7 @@ const isPublicPath = (pathname: string) =>
 /**
  * proxy.ts에서 매 요청마다 호출.
  * 1. Supabase 세션 쿠키 갱신
- * 2. 비로그인 사용자 → /login
+ * 2. 비로그인 사용자 → /login (/는 주소 그대로 랜딩)
  * 3. 로그인했지만 가입 미완료(닉네임 또는 약관 동의 없음) 사용자 → 남은 가입 단계로
  * 4. 가입 완료 사용자가 /login, /signup 단계에 오면 → /
  */
@@ -83,20 +85,31 @@ export async function updateSession(request: NextRequest) {
   const claims = data?.claims;
   const { pathname } = request.nextUrl;
 
+  // 갱신된 세션 쿠키를 다른 응답에도 실어 보냄
+  const withSessionCookies = (nextResponse: NextResponse) => {
+    for (const cookie of response.cookies.getAll()) {
+      nextResponse.cookies.set(cookie);
+    }
+    return nextResponse;
+  };
+
   const redirectTo = (path: string) => {
     const url = request.nextUrl.clone();
     url.pathname = path;
     url.search = "";
-    const redirectResponse = NextResponse.redirect(url);
-    // 갱신된 세션 쿠키를 리다이렉트 응답에도 실어 보냄
-    for (const cookie of response.cookies.getAll()) {
-      redirectResponse.cookies.set(cookie);
-    }
-    return redirectResponse;
+    return withSessionCookies(NextResponse.redirect(url));
   };
 
   if (!claims) {
-    return isPublicPath(pathname) ? response : redirectTo("/login");
+    if (isPublicPath(pathname)) return response;
+    // 검색에 랜딩이 / 주소로 잡히게 리다이렉트 말고 rewrite (seo.md). 서버 액션(POST)은 로그인으로
+    const isRead = request.method === "GET" || request.method === "HEAD";
+    if (pathname === "/" && isRead) {
+      return withSessionCookies(
+        NextResponse.rewrite(new URL("/welcome", request.url), { request }),
+      );
+    }
+    return redirectTo("/login");
   }
 
   // OAuth 콜백·API·공개 문서는 가입 단계 검사 대상이 아님

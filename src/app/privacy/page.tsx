@@ -13,8 +13,9 @@ import PolicyBlockView from "./_components/PolicyBlockView";
 import PolicyRichText from "./_components/PolicyRichText";
 
 export const metadata: Metadata = {
-  title: `개인정보 처리방침 - ${SITE_NAME}`,
+  title: "개인정보 처리방침",
   description: `${SITE_NAME}이 처리하는 개인정보와 보유 기간, 회원의 권리를 알려드려요.`,
+  alternates: { canonical: "/privacy" },
 };
 
 const SECTION_TITLE_CLASS =
