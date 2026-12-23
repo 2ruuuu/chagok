@@ -112,13 +112,14 @@ const WithdrawForm = ({ cardCount, rank }: WithdrawFormProps) => {
 
           {reason === "etc" && (
             <div className="relative mt-2.5 h-32 rounded-lg border border-line-normal bg-common-0/10 focus-within:border-neutral-30">
+              {/* 아래 투명 테두리: 글이 길어져도 글자 수 자리까지 내려오지 않게 (padding은 글과 같이 스크롤됨) */}
               <textarea
                 aria-label="탈퇴하는 이유 직접 쓰기"
                 aria-describedby={REASON_HELP_ID}
                 maxLength={WITHDRAW_DETAIL_MAX_LENGTH}
                 placeholder="어떤 점이 아쉬웠나요? 이름이나 연락처는 적지 말아 주세요."
                 {...register("detail")}
-                className="size-full resize-none rounded-lg bg-transparent px-3.75 pt-3.75 pb-9 text-body2 text-label-normal outline-none placeholder:text-neutral-50 md:text-body1"
+                className="size-full resize-none rounded-lg bg-transparent px-3.75 border-b-36 border-transparent pt-3.75 text-body2 text-label-normal outline-none placeholder:text-neutral-50 md:text-body1"
               />
               <p
                 aria-hidden

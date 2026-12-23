@@ -45,7 +45,7 @@ const TextStep = ({
     <>
       <VerifyHeader />
       <form className="flex flex-1 flex-col" onSubmit={handleSubmit}>
-        <h1 className="mt-5 text-center text-heading2 font-semibold text-static-white md:text-heading1">
+        <h1 className="mt-5 text-center text-heading2 font-semibold break-keep text-static-white md:text-heading1">
           {title}
         </h1>
         <label
@@ -56,13 +56,14 @@ const TextStep = ({
         </label>
         <div className="relative mt-1 h-50 rounded-lg md:h-60 border border-line-normal bg-common-0/10 focus-within:border-neutral-30">
           {/* maxLength: 최대 글자 수를 넘으면 입력이 막힘 */}
+          {/* 아래 투명 테두리: 글이 길어져도 글자 수 자리까지 내려오지 않게 (padding은 글과 같이 스크롤됨) */}
           <textarea
             id={id}
             value={value}
             maxLength={TEXT_MAX_LENGTH}
             placeholder={placeholder}
             onChange={(event) => onChange(event.target.value)}
-            className="size-full resize-none rounded-lg bg-transparent px-3.75 pt-3.75 pb-10 text-body2 font-medium text-static-white outline-none placeholder:text-neutral-50"
+            className="size-full resize-none rounded-lg bg-transparent px-3.75 border-b-40 border-transparent pt-3.75 text-body2 font-medium text-static-white outline-none placeholder:text-neutral-50"
           />
           <p
             aria-hidden

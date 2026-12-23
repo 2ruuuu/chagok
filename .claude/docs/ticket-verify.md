@@ -112,7 +112,7 @@
 - 가이드: "티켓 전체가 나오게", "한 장씩"
 - 사진 찍기: input type=file accept=image/* capture=environment
 - 앨범에서 업로드: capture 없는 input
-- 데스크톱: 업로드만 (사진 찍기 숨김)
+- 데스크톱: 업로드만 (사진 찍기 숨김), 하나뿐이라 주 버튼 색 (2026-12-23)
 - 커스텀 카메라 · 자동 촬영 · 갤러리 화면 없음 (OS 기본 카메라가 셔터 · 플래시 · 다시 찍기 다 해줌)
 - 뒤로가기: 들어온 곳으로
 
@@ -331,7 +331,7 @@
 - 실패 · 안내 화면 공통 틀: _components/VerifyNotice.tsx (알아보지 못함 · 이미 인증 · 자동 인증 어려움 · 연결 오류 · 확인 요청 완료)
 - 해상도 검사: 사진 짧은 변이 MIN_IMAGE_SHORT_SIDE(400px) 미만이면 인식 요청 없이 "티켓을 알아보지 못했어요"
   - 목 인식이어도 작은 사진을 고르면 이 화면이 나옴
-- 좌석 선택: 확인 화면에서 좌석이 2개 이상이면 칩으로 고름, 고르기 전엔 버튼 비활성
+- 좌석 선택: 확인 화면에서 좌석이 2개 이상이면 칩(높이 36)으로 고름, 고르기 전엔 버튼 비활성
 - 리뷰 · 메모 공통 입력: _components/TextStep.tsx (BottomCta bottomSpace=44)
 - 홈 "확인 중인 티켓": (main)/_components/PendingTickets.tsx, 목은 (main)/_mocks/home.ts pendingTickets
   - 확인 완료 -> 별점부터 (관람 정보는 목), 확인 중 -> 토스트, 확인 실패 -> /verify

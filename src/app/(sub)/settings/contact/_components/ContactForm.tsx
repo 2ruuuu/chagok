@@ -171,6 +171,7 @@ const ContactForm = ({ defaultEmail }: ContactFormProps) => {
           )}
         >
           {/* maxLength: 최대 글자 수를 넘으면 입력이 막힘 */}
+          {/* 아래 투명 테두리: 글이 길어져도 글자 수 자리까지 내려오지 않게 (padding은 글과 같이 스크롤됨) */}
           <textarea
             id={BODY_ID}
             maxLength={INQUIRY_MAX_LENGTH}
@@ -178,7 +179,7 @@ const ContactForm = ({ defaultEmail }: ContactFormProps) => {
             aria-invalid={errors.body ? true : undefined}
             aria-describedby={errors.body ? `${BODY_ID}-error` : undefined}
             {...bodyField}
-            className="size-full resize-none rounded-lg bg-transparent px-3.75 pt-3.75 pb-9 text-label2 font-medium text-label-normal outline-none placeholder:text-neutral-50 md:text-body1 md:font-medium"
+            className="size-full resize-none rounded-lg bg-transparent px-3.75 border-b-36 border-transparent pt-3.75 text-label2 font-medium text-label-normal outline-none placeholder:text-neutral-50 md:text-body1 md:font-medium"
           />
           <p
             aria-hidden
