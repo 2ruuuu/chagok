@@ -6,6 +6,7 @@ import { signOut } from "@/app/(auth)/actions";
 import { useVerifyStore } from "@/app/verify/_stores/useVerifyStore";
 import Button from "@/components/button/Button";
 import Dialog from "@/components/dialog/Dialog";
+import { clearRecentSearches } from "@/hooks/useRecentSearches";
 
 const TITLE_ID = "logout-dialog-title";
 const DESC_ID = "logout-dialog-desc";
@@ -32,8 +33,9 @@ const LogoutButton = () => {
           // 성공하면 액션의 redirect가 에러로 옴 -> 그대로 넘겨야 이동함
           unstable_rethrow(caught);
         } catch (redirectError) {
-          // 작성 중이던 인증(리뷰 · 나만 보는 메모)이 같은 탭에서 로그인한 다른 사람에게 보이지 않게
+          // 작성 중이던 인증(리뷰 · 나만 보는 메모) · 최근 검색어가 같은 탭에서 로그인한 다른 사람에게 보이지 않게
           useVerifyStore.getState().reset();
+          clearRecentSearches();
           throw redirectError;
         }
         // 남는 건 연결 끊김 같은 진짜 실패 (쓰던 인증은 그대로 둠)

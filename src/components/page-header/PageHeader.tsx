@@ -89,7 +89,13 @@ const PageHeader = ({
             {icon}
           </button>
         )}
-        <h1 className="text-heading3 font-semibold text-label-normal xl:text-heading1 xl:font-bold">
+        <h1
+          className={cn(
+            "text-heading3 font-semibold text-label-normal xl:text-heading1 xl:font-bold",
+            // 영화 제목처럼 긴 제목은 뒤로가기(24) 옆에서 말줄임
+            centerTitleOnDesktop && "min-w-0 truncate px-8 xl:px-10",
+          )}
+        >
           {title}
         </h1>
         {right && (

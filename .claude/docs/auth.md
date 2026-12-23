@@ -72,7 +72,7 @@
 - 성공하면 / (가입 미완료면 proxy가 남은 단계로)
 - 로그아웃: 설정 맨 아래 [로그아웃] -> 확인 창 -> signOut -> /login (replace)
   - scope local: 이 기기만 로그아웃 (Supabase 기본값 global은 다른 기기까지 전부 로그아웃됨)
-  - 작성 중이던 인증(sessionStorage)도 비움 (로그아웃 · 탈퇴 모두 성공했을 때만), 최근 검색어(localStorage)는 기기에 남음
+  - 작성 중이던 인증(sessionStorage) · 최근 검색어(localStorage)도 비움 (로그아웃 · 탈퇴 모두 성공했을 때만)
 
 ## 비밀번호 재설정 (2026-12-15)
 

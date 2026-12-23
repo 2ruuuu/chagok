@@ -46,6 +46,7 @@ const MOCK_REVIEWS: MovieReview[] = Array.from({ length: 60 }, (_, index) => ({
   createdAt: new Date(Date.UTC(2026, 11, 12 - index)).toISOString(),
   likeCount: (index * 337) % 2000,
   liked: index % 4 === 1,
+  fetchedAt: 0,
 }));
 
 /** get_movie_reviews와 같은 정렬 (같은 값이면 최신순) */
@@ -61,7 +62,11 @@ export const getMockReviews = (
   sort: ReviewSortValue,
   limit: number,
   offset: number,
-) => [...MOCK_REVIEWS].sort(compare(sort)).slice(offset, offset + limit);
+) =>
+  [...MOCK_REVIEWS]
+    .sort(compare(sort))
+    .slice(offset, offset + limit)
+    .map((review) => ({ ...review, fetchedAt: Date.now() }));
 
 export const getMockRating = (): MovieRating => ({
   average:

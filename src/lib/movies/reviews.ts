@@ -33,6 +33,7 @@ export const getMovieReviews = async ({
   offset?: number;
 }): Promise<MovieReview[] | null> => {
   const supabase = await createClient();
+  const fetchedAt = Date.now();
   const { data, error } = await supabase.rpc("get_movie_reviews", {
     p_tmdb_id: tmdbId,
     p_sort: sort,
@@ -59,5 +60,6 @@ export const getMovieReviews = async ({
     createdAt: row.created_at,
     likeCount: row.like_count,
     liked: row.liked,
+    fetchedAt,
   }));
 };

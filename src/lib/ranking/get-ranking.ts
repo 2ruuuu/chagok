@@ -159,7 +159,8 @@ const getMyRank = async (
     .order("card_count")
     .limit(1)
     .maybeSingle();
-  if (error) console.error("[ranking] 위 순위 조회 실패", error);
+  // 실패를 "위 순위 없음 = 1위"로 보이지 않게 에러 화면으로
+  if (error) throw new Error(`위 순위 조회 실패: ${error.message}`);
 
   return {
     rank: mine.rank,

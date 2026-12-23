@@ -13,7 +13,8 @@ const CELL_CLASS =
 interface MovieStatsProps {
   boxOfficeRank: number | null;
   audienceTotal: number | null;
-  rating: MovieRating;
+  /** 불러오기 실패면 null */
+  rating: MovieRating | null;
 }
 
 /** 박스 오피스 · 누적 관객 · 관람객 평점 3칸 상자 (칸 사이 세로줄) */
@@ -45,7 +46,7 @@ const MovieStats = ({
           관람객 평점
         </dt>
         <dd className="flex items-center gap-0.5 text-body1 font-semibold text-label-normal md:text-heading3">
-          {rating.average !== null ? (
+          {rating && rating.average !== null ? (
             <>
               <Image src={StarRedIcon} alt="" aria-hidden className="size-4" />
               <span className="sr-only">별점 </span>

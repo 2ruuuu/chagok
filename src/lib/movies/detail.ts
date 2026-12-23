@@ -70,8 +70,10 @@ export const getMovieDetailPage = async (
   };
 };
 
-/** 관람객 평점: 차곡 관람 리뷰 별점 평균 (get_movie_rating). 실패하면 평균 없음으로 ("-") */
-export const getMovieRating = async (tmdbId: number): Promise<MovieRating> => {
+/** 관람객 평점: 차곡 관람 리뷰 별점 평균 (get_movie_rating). 실패하면 null (리뷰 0개와 구분) */
+export const getMovieRating = async (
+  tmdbId: number,
+): Promise<MovieRating | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .rpc("get_movie_rating", { p_tmdb_id: tmdbId })
@@ -80,9 +82,12 @@ export const getMovieRating = async (tmdbId: number): Promise<MovieRating> => {
     // 개발 서버 + db push 전: 화면 확인용 목데이터 (mocks/movie-reviews.ts)
     if (MOCK_REVIEWS_ENABLED) return getMockRating();
     console.error("[movie-rating] 평점 조회 실패:", error.message);
-    return { average: null, count: 0 };
+    return null;
   }
   const parsed = ratingRowSchema.safeParse(data);
-  if (!parsed.success) return { average: null, count: 0 };
+  if (!parsed.success) {
+    console.error("[movie-rating] 응답 형식이 다름:", parsed.error.issues[0]);
+    return null;
+  }
   return { average: parsed.data.average, count: parsed.data.review_count };
 };

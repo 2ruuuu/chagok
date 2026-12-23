@@ -72,7 +72,8 @@ const formatReleaseDay = (date: string) => {
  * - 반응형: 모바일 2열 / 태블릿(md) 3열 / 데스크톱(xl) 4열, 폭 · 좌우 여백은 (main)/layout.tsx
  */
 const UpcomingMoviesPage = async () => {
-  const months = groupByMonthAndDay(await getUpcomingMovieDetails());
+  const movies = await getUpcomingMovieDetails();
+  const months = groupByMonthAndDay(movies ?? []);
 
   return (
     <>
@@ -104,7 +105,9 @@ const UpcomingMoviesPage = async () => {
         </div>
       ) : (
         <p className="flex flex-1 items-center justify-center py-20 text-body2 text-neutral-40 md:text-body1">
-          30일 안에 개봉하는 영화 정보가 없어요.
+          {movies
+            ? "30일 안에 개봉하는 영화 정보가 없어요."
+            : "개봉 예정 영화를 불러오지 못했어요."}
         </p>
       )}
     </>

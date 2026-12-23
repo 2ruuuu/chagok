@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { addRecentSearch } from "@/hooks/useRecentSearches";
 import { cn } from "@/lib/cn";
-import { addRecentSearch } from "../_hooks/useRecentSearches";
 import { popularSearches } from "../_mocks/popular-searches";
 
 const TITLE_ID = "popular-searches-title";

@@ -38,6 +38,7 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
         reviewId={review.id}
         liked={review.liked}
         count={review.likeCount}
+        fetchedAt={review.fetchedAt}
       />
     </article>
   );

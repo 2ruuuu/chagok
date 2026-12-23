@@ -126,4 +126,6 @@ export type MovieReview = {
   likeCount: number;
   /** 내가 공감했는지 (비로그인이면 false) */
   liked: boolean;
+  /** 이 값을 조회한 시각 (ms). 그 뒤에 누른 공감이 있으면 그쪽을 보여줌 (LikeButton) */
+  fetchedAt: number;
 };

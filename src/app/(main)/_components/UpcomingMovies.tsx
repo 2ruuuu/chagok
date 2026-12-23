@@ -11,7 +11,8 @@ const TITLE_ID = "upcoming-movies-title";
 const URGENT_DAYS = 7;
 
 interface UpcomingMoviesProps {
-  movies: UpcomingMovie[];
+  /** 불러오기 실패면 null */
+  movies: UpcomingMovie[] | null;
 }
 
 /**
@@ -26,7 +27,7 @@ const UpcomingMovies = ({ movies }: UpcomingMoviesProps) => {
         title="곧 개봉해요 🎬"
         href={UPCOMING_MOVIES_HREF}
       />
-      {movies.length > 0 ? (
+      {movies && movies.length > 0 ? (
         <HorizontalScroll
           aria-label="곧 개봉해요"
           className="gap-4 xl:grid xl:grid-cols-5 xl:gap-y-6 xl:overflow-visible"
@@ -59,7 +60,9 @@ const UpcomingMovies = ({ movies }: UpcomingMoviesProps) => {
         </HorizontalScroll>
       ) : (
         <p className="text-body2 text-neutral-30">
-          30일 안에 개봉하는 영화 정보가 없어요.
+          {movies
+            ? "30일 안에 개봉하는 영화 정보가 없어요."
+            : "개봉 예정 영화를 불러오지 못했어요."}
         </p>
       )}
     </section>

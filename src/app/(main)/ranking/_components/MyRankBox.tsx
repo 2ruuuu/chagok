@@ -5,6 +5,7 @@ import TrophyGlowImage from "@/assets/imgs/trophy-glow.png";
 import { buttonVariants } from "@/components/button/Button";
 import { cn } from "@/lib/cn";
 import type { MyRank } from "@/lib/ranking/get-ranking";
+import MyRankButton from "./MyRankButton";
 import RankChangeBadge from "./RankChangeBadge";
 
 interface MyRankBoxProps {
@@ -108,15 +109,12 @@ const MyRankBox = ({ nickname, me, hasCards }: MyRankBoxProps) => {
         </>
       )}
       {me?.inList && (
-        <a
-          href="#my-rank"
+        <MyRankButton
           className={cn(
             buttonVariants({ variant: "outline" }),
             "mt-4 hidden h-11 xl:inline-flex",
           )}
-        >
-          내 순위로 이동
-        </a>
+        />
       )}
     </section>
   );
