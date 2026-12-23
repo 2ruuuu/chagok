@@ -641,7 +641,8 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
             나만의 카드로 발급 받을 수 있어요.
           </p>
         </div>
-        <div className="flex flex-1 items-center justify-center py-6">
+        {/* -mx-5 px-5 overflow-x-clip: 320 폭에서 옆 카드가 가로 스크롤을 만들지 않게 화면 끝에서 자름 */}
+        <div className="-mx-5 flex flex-1 items-center justify-center self-stretch overflow-x-clip px-5 py-6">
           <div className="relative top-1.75 isolate">
             <SampleCardCarousel posters={samplePosters} />
           </div>

@@ -1,12 +1,16 @@
 "use client";
 
 import { type FormEventHandler, type ReactNode, useState } from "react";
+import BottomCta from "@/components/bottom-cta/BottomCta";
 import Button from "@/components/button/Button";
 import MiniCard from "@/components/mini-card/MiniCard";
 import PageHeader from "@/components/page-header/PageHeader";
 import Toast from "@/components/toast/Toast";
 import type { CollectionCard } from "@/lib/cards/my-cards";
 import LeaveEditDialog from "./LeaveEditDialog";
+
+/** [저장하기] 아래 여백: (sub) 레이아웃 pb-10(40) + 폼 pb-1(4) */
+const EDIT_BOTTOM_SPACE = 44;
 
 interface EditScreenProps {
   title: string;
@@ -85,14 +89,18 @@ const EditScreen = ({
 
         {children}
 
-        <div className="mt-auto pt-10 xl:mt-0">
+        {/* 키보드가 열리면 키보드 위로 올라감 (글 상자를 덮게 되는 작은 화면에서는 그대로) */}
+        <BottomCta
+          bottomSpace={EDIT_BOTTOM_SPACE}
+          className="mt-auto pt-5 xl:mt-0 xl:pt-10"
+        >
           <Button
             variant={canSubmit ? "primary" : "disable"}
             disabled={!canSubmit}
           >
             저장하기
           </Button>
-        </div>
+        </BottomCta>
       </form>
 
       <LeaveEditDialog

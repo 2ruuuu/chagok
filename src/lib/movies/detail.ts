@@ -58,8 +58,9 @@ export const getMovieDetailPage = async (
     poster: posterUrl(detail.posterPath)?.replace("/w342/", "/w500/") ?? null,
     year: toYear(releaseDate),
     country: detail.countries[0] ? toCountryName(detail.countries[0]) : null,
-    genre: detail.genres[0] ?? null,
-    runtime: detail.runtime,
+    // 박스오피스에 있으면 홈 · 인기 영화와 같은 KOBIS 값 (TMDB와 장르 · 상영시간이 달라서)
+    genre: ranked?.genre ?? detail.genres[0] ?? null,
+    runtime: ranked?.runtime ?? detail.runtime,
     ageRating: toAgeRating(detail.release?.certification ?? ""),
     releaseDate,
     overview: detail.overview,

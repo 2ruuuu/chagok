@@ -100,7 +100,7 @@ const SearchBar = ({ query }: SearchBarProps) => {
             // 모바일 키보드의 엔터 키를 "검색"으로
             enterKeyHint="search"
             aria-label="영화 검색"
-            placeholder="영화 검색해서 리뷰보러가기"
+            placeholder="영화 검색해서 리뷰 보러 가기"
             value={value}
             onChange={(event) => setValue(event.target.value)}
             // text-body1(16px): iOS는 16px보다 작은 입력창에 포커스하면 화면을 확대함
