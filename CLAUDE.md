@@ -134,7 +134,7 @@ npm test (vitest run)
   - 영화 상세: 리뷰 상세 · 스포일러 가리기 · 목데이터(mocks/movie-reviews.ts) 지우기
   - 별 아이콘 (관람 리뷰 · 컬렉션 별점, 지금은 자리 비움 / "별점" 글자)
   - 본격 배포 전 Amplitude · Sentry · Speed Insights 붙이기 (monitoring.md)
-  - SEO: 코드는 끝, 남은 건 옛 주소 리다이렉트 · 첫 화면 문구 · 검색엔진 등록 (seo.md)
+  - SEO: 코드 · 도메인은 끝, 남은 건 검색에 나오는지 확인 (seo.md)
   - 인기 영화 전체 보기: 홈 섹션이랑 내용 겹침 -> 디자이너랑 방향 정하기 (design-system.md 열린 질문)
   - 카드 등급: 1차 구현 끝(/card-demo에서 확인) · 등급 안내(/collection/tiers) · 공유 이미지 테두리, 디자이너 확인 · 보조 배지(음향 · 좌석)는 아직 (product.md 카드 등급)
 
