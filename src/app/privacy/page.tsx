@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import PageHeader from "@/components/page-header/PageHeader";
 import ThemedScreen from "@/components/themed-screen/ThemedScreen";
 import {
@@ -12,8 +13,9 @@ import PolicyBlockView from "./_components/PolicyBlockView";
 import PolicyRichText from "./_components/PolicyRichText";
 
 export const metadata: Metadata = {
-  title: `개인정보 처리방침 - ${SITE_NAME}`,
+  title: "개인정보 처리방침",
   description: `${SITE_NAME}이 처리하는 개인정보와 보유 기간, 회원의 권리를 알려드려요.`,
+  alternates: { canonical: "/privacy" },
 };
 
 const SECTION_TITLE_CLASS =
@@ -67,12 +69,14 @@ const PrivacyPolicyPage = () => {
             <ol className="mt-2 grid gap-y-2 md:grid-cols-2 md:gap-x-6">
               {PRIVACY_POLICY_SECTIONS.map((section, index) => (
                 <li key={section.id}>
-                  <a
+                  {/* replace: 목차를 누른 만큼 뒤로가기를 더 눌러야 나가지는 일이 없게 */}
+                  <Link
                     href={`#${section.id}`}
+                    replace
                     className="rounded-xs text-body2 break-keep text-neutral-20 underline-offset-2 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-primary-40 md:text-body1"
                   >
                     {index + 1}. {section.title}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ol>

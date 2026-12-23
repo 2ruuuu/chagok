@@ -14,12 +14,13 @@ const likeSchema = z.object({ reviewId: z.uuid(), liked: z.boolean() });
 
 /**
  * 관람 리뷰 공감 켜기 · 끄기 (liked = 바꾼 뒤 상태). 비로그인이면 로그인 화면으로.
+ * 성공하면 저장한 시각(savedAt)도 돌려줌 -> 화면이 조회한 값과 어느 쪽이 나중인지 비교 (LikeButton)
  * 이미 켜져 있는데 또 켜거나(23505) 없는 걸 지워도 결과는 같아서 에러로 안 봄
  */
 export const toggleReviewLike = async (
   reviewId: string,
   liked: boolean,
-): Promise<{ error: string | null }> => {
+): Promise<{ error: string | null; savedAt?: number }> => {
   const input = likeSchema.safeParse({ reviewId, liked });
   if (!input.success) return { error: "잠시 후 다시 시도해 주세요." };
 
@@ -33,7 +34,7 @@ export const toggleReviewLike = async (
     MOCK_REVIEWS_ENABLED &&
     input.data.reviewId.startsWith(MOCK_REVIEW_ID_PREFIX)
   ) {
-    return { error: null };
+    return { error: null, savedAt: Date.now() };
   }
 
   const { error } = input.data.liked
@@ -50,7 +51,7 @@ export const toggleReviewLike = async (
     console.error("[review-like] 공감 저장 실패:", error.message);
     return { error: "잠시 후 다시 시도해 주세요." };
   }
-  return { error: null };
+  return { error: null, savedAt: Date.now() };
 };
 
 const moreSchema = z.object({

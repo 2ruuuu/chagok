@@ -11,6 +11,10 @@ const BASE_URL = "https://www.kobis.or.kr/kobisopenapi/webservice/rest";
 
 const DAY = 60 * 60 * 24;
 
+/** 응답을 기다리는 시간. 곁들이는 내용은 짧게 (늦으면 홈 · 영화 상세 전체가 같이 기다려서), 꼭 필요한 조회는 길게 */
+const SIDE_TIMEOUT_MS = 4_000;
+const MAIN_TIMEOUT_MS = 10_000;
+
 const dailyBoxOfficeSchema = z.object({
   boxOfficeResult: z.object({
     dailyBoxOfficeList: z.array(
@@ -72,17 +76,21 @@ export type KobisMovieInfo = z.infer<
   typeof movieInfoSchema
 >["movieInfoResult"]["movieInfo"];
 
-/** KOBIS 요청. 실패(연결 · 응답 오류 · 형식 다름)는 throw */
+/** KOBIS 요청. 실패(연결 · 시간 초과 · 응답 오류 · 형식 다름)는 throw */
 const kobisRequest = async <T extends z.ZodType>(
   path: string,
   params: Record<string, string>,
   schema: T,
   revalidate: number,
+  timeoutMs = MAIN_TIMEOUT_MS,
 ): Promise<z.output<T>> => {
   const key = requireEnv(process.env.KOBIS_API_KEY, "KOBIS_API_KEY");
   const url = `${BASE_URL}${path}?${new URLSearchParams({ key, ...params })}`;
   const load = async (init: RequestInit) => {
-    const res = await fetch(url, init);
+    const res = await fetch(url, {
+      ...init,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
     if (!res.ok) throw new Error(`[kobis] 응답 실패: ${path} ${res.status}`);
     const json: unknown = await res.json();
     return { json, parsed: schema.safeParse(json) };
@@ -107,7 +115,13 @@ const kobisFetch = async <T extends z.ZodType>(
   revalidate: number,
 ): Promise<z.output<T> | null> => {
   try {
-    return await kobisRequest(path, params, schema, revalidate);
+    return await kobisRequest(
+      path,
+      params,
+      schema,
+      revalidate,
+      SIDE_TIMEOUT_MS,
+    );
   } catch (error) {
     console.error("[kobis] 요청 실패:", path, error);
     return null;

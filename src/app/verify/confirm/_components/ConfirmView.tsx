@@ -149,7 +149,12 @@ const ConfirmView = () => {
                     </div>
                   ))}
                   <div className="flex gap-10 pt-2">
-                    <dt className="w-16 shrink-0 text-neutral-20">
+                    <dt
+                      className={cn(
+                        "w-16 shrink-0 text-neutral-20",
+                        hasSeatChoice && "pt-2.5", // 첫 줄 칩(36) 가운데에 맞춤
+                      )}
+                    >
                       {hasSeatChoice ? "내 좌석" : "좌석"}
                     </dt>
                     <dd className="text-neutral-5">
@@ -169,7 +174,7 @@ const ConfirmView = () => {
                               aria-checked={ticket.seat === seat}
                               onClick={() => setSeat(seat)}
                               className={cn(
-                                "cursor-pointer rounded-full border px-3 py-1 font-semibold outline-none focus-visible:outline-2 focus-visible:outline-primary-40",
+                                "flex h-9 cursor-pointer items-center rounded-full border px-4 font-semibold outline-none focus-visible:outline-2 focus-visible:outline-primary-40",
                                 ticket.seat === seat
                                   ? "border-primary-40 bg-primary-40 text-static-white"
                                   : "border-line-normal text-neutral-10",

@@ -104,6 +104,7 @@ export const VALUE_REVIEWS = [
     createdAt: "2024-03-16T13:00:00.000Z",
     likeCount: 1284,
     liked: false,
+    fetchedAt: 0,
   },
   {
     id: "landing-review-2",
@@ -114,6 +115,7 @@ export const VALUE_REVIEWS = [
     createdAt: "2024-03-10T13:00:00.000Z",
     likeCount: 862,
     liked: false,
+    fetchedAt: 0,
   },
   {
     id: "landing-review-3",
@@ -124,6 +126,7 @@ export const VALUE_REVIEWS = [
     createdAt: "2024-03-03T13:00:00.000Z",
     likeCount: 415,
     liked: false,
+    fetchedAt: 0,
   },
   {
     id: "landing-review-4",
@@ -134,5 +137,6 @@ export const VALUE_REVIEWS = [
     createdAt: "2024-03-01T13:00:00.000Z",
     likeCount: 297,
     liked: false,
+    fetchedAt: 0,
   },
 ] as const satisfies readonly MovieReview[];

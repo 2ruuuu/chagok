@@ -45,7 +45,7 @@ const MovieReviewsPage = async ({
 
       <div className="mt-5 flex items-center justify-between">
         <h2 className="text-body1 font-semibold text-label-normal md:text-heading3">
-          실관람 리뷰 {rating.count.toLocaleString("ko-KR")}
+          실관람 리뷰{rating && ` ${rating.count.toLocaleString("ko-KR")}`}
         </h2>
         {reviews && reviews.length > 0 && <ReviewSortButton sort={sort} />}
       </div>

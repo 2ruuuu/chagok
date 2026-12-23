@@ -27,6 +27,9 @@ export const resizeAvatar = async (file: File): Promise<File | null> => {
     bitmap.close();
     return null;
   }
+  // jpeg는 투명을 못 담아서 그대로 두면 투명한 곳이 검정이 됨 -> 흰 바탕 먼저
+  context.fillStyle = "white";
+  context.fillRect(0, 0, size, size);
   context.drawImage(bitmap, sx, sy, side, side, 0, 0, size, size);
   bitmap.close();
 

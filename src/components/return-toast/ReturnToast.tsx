@@ -12,7 +12,7 @@ interface ReturnToastProps {
   className?: string;
 }
 
-/** 리뷰 · 메모 저장이나 카드 삭제 뒤 목록으로 돌아왔을 때 안내 (컬렉션 · 나의 기록 · 알림) */
+/** 리뷰 · 메모 저장, 카드 삭제, 문의 보내기 뒤 돌아왔을 때 안내 (컬렉션 · 나의 기록 · 알림 · 설정 · 티켓 인증) */
 const ReturnToast = ({ className }: ReturnToastProps) => {
   const [message, setMessage] = useState<string | null>(null);
 

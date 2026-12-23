@@ -1,13 +1,18 @@
 /**
- * 관람 리뷰 · 메모 저장, 카드 삭제 뒤 돌아간 화면에서 보여줄 안내 (브라우저에서만 씀).
+ * 관람 리뷰 · 메모 저장, 카드 삭제, 문의 보내기 뒤 돌아간 화면에서 보여줄 안내 (브라우저에서만 씀).
  * 주소(?edited=)로 넘기면 카드 상세가 방문 기록에 두 번 쌓여서 X를 눌러도 같은 카드가 또 나옴 -> 메모리로 넘김
  */
-let pending: { cardId: string; message: string; leftAt: number } | null = null;
+let pending: {
+  /** 카드와 상관없는 안내(문의)면 null */
+  cardId: string | null;
+  message: string;
+  leftAt: number;
+} | null = null;
 
 /** 이보다 늦게 꺼내면 버림: 안내를 보여주지 않는 화면으로 돌아갔을 때 나중에 엉뚱한 곳에서 뜨지 않게 */
 const EXPIRES_MS = 5000;
 
-export const leaveEditToast = (cardId: string, message: string) => {
+export const leaveEditToast = (cardId: string | null, message: string) => {
   pending = { cardId, message, leftAt: Date.now() };
 };
 

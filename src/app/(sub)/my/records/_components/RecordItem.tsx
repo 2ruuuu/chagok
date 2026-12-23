@@ -33,7 +33,7 @@ const RecordItem = ({ card, text, href }: RecordItemProps) => {
               {card.watchedAt} 관람
             </p>
           </div>
-          <p className="line-clamp-3 text-body2 wrap-break-word whitespace-pre-line text-neutral-10 md:text-body1">
+          <p className="line-clamp-3 text-body2 break-keep wrap-break-word whitespace-pre-line text-neutral-10 md:text-body1">
             {text}
           </p>
         </div>

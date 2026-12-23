@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import chagokLogo from "@/assets/imgs/chagok-logo.png";
+import { SITE_NAME } from "@/constants/site";
 import { cn } from "@/lib/cn";
+import { isSiteOpen } from "@/lib/prelaunch";
 import { LANDING_CONTAINER, START_HREF } from "../_constants";
 import { landingButton } from "./landing-button";
 
@@ -29,32 +31,34 @@ const LandingHeader = () => {
         >
           <Image
             src={chagokLogo}
-            alt=""
-            aria-hidden
+            alt={SITE_NAME}
             preload
             className="h-7 w-auto xl:h-8"
           />
         </Link>
-        <nav aria-label="계정" className="flex items-center gap-3 md:gap-4">
-          <Link
-            href={START_HREF}
-            className={cn(
-              "rounded-xs px-1 text-label2 text-label-alternative transition-colors hover:text-label-normal md:text-body2 md:font-semibold",
-              FOCUS_CLASS,
-            )}
-          >
-            로그인
-          </Link>
-          <Link
-            href={START_HREF}
-            className={cn(
-              landingButton({ size: "sm" }),
-              "hidden md:inline-flex",
-            )}
-          >
-            시작하기
-          </Link>
-        </nav>
+        {/* 출시 전엔 로그인 화면이 막혀 있어서 숨김 */}
+        {isSiteOpen() && (
+          <nav aria-label="계정" className="flex items-center gap-3 md:gap-4">
+            <Link
+              href={START_HREF}
+              className={cn(
+                "rounded-xs px-1 text-label2 text-label-alternative transition-colors hover:text-label-normal md:text-body2 md:font-semibold",
+                FOCUS_CLASS,
+              )}
+            >
+              로그인
+            </Link>
+            <Link
+              href={START_HREF}
+              className={cn(
+                landingButton({ size: "sm" }),
+                "hidden md:inline-flex",
+              )}
+            >
+              시작하기
+            </Link>
+          </nav>
+        )}
       </div>
     </header>
   );

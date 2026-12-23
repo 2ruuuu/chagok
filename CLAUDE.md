@@ -17,8 +17,11 @@ npm run build
 npm run lint(biome check)
 npm run format(biome check --write, 포맷 + import 정렬)
 npx tsc --noEmit
+npm test (vitest run)
 
-- Biome만 씀 (ESLint, Prettier 없음). 테스트 아직 없음
+- Biome만 씀 (ESLint, Prettier 없음)
+- 테스트는 Vitest, 티켓 판정 코드(티켓 글자 정리 · 지점 대조 · 영화 대조 · 카드 등급)와 출시 전 접근 막기. 코드 옆에 xxx.test.ts로 두고, 외부 API는 fetch를 가짜로 바꿔서 실제로 안 부름
+- lib/ticket · lib/cards/tier.ts · constants/theaters.ts를 고치면 npm test 돌리기 (hook은 테스트를 안 돌림)
 - Stop hook(.claude/hooks/check.sh)이 끝낼 때 Biome 자동 수정 후 tsc · lint 검사, 실패하면 고치고 다시 끝내기
 - git pre-commit hook(.githooks/pre-commit)이 커밋할 때 스테이징된 파일을 Biome으로 자동 수정, 못 고치는 에러면 커밋 막음 (npm install 때 prepare가 core.hooksPath 설정)
 
@@ -102,7 +105,7 @@ npx tsc --noEmit
 - 화면 · 컴포넌트 · Figma: .claude/docs/design-system.md (랜딩 /welcome 포함)
 - DB: .claude/docs/supabase.md
 - 로그인 · 회원가입: .claude/docs/auth.md
-- 환경 변수 · 배포 · cron: .claude/docs/infra.md
+- 환경 변수 · 배포 · cron · 출시 전 접근 막기(lib/prelaunch.ts): .claude/docs/infra.md
 - 분석 · 에러 · 성능 도구 (Amplitude · Sentry · Speed Insights): .claude/docs/monitoring.md
 - 검색 노출 (SEO · 도메인 · 검색엔진 등록): .claude/docs/seo.md
 - 개인정보 처리방침 · 보유 기간 자동 파기: .claude/docs/privacy.md
@@ -124,14 +127,14 @@ npx tsc --noEmit
 
 - 끝: 이메일 가입/로그인, 티켓 카드 · 캐러셀 · 카드 묶음, 홈(내 카드 · 이번 달 수집 현황 cards 실데이터), 하단 바 아이콘, 랭킹(매일 00:00 집계 · 순위 변화 · 반응형), 컬렉션 · 카드 상세(cards 실데이터, 이미지로 저장 · 공유), 마이 · 프로필 편집(닉네임 · 사진) · 설정 다크 테마(ThemedScreen) · 반응형(가운데 한 열), 알림(검수 결과 + 공지사항 한 목록 · 읽음 처리 · 종 빨간 점), 공지사항(/notices 목록 · 읽는 화면, 알림 · 마이에서 들어옴), 홈 인기 영화(KOBIS) · 곧 개봉(TMDB) 실데이터, 인기 영화 전체 보기(/movies/popular), 곧 개봉 전체 보기(/movies/upcoming, 30일 안 전부 · 관람 등급 아이콘), 카드 등급 테두리(노테두리 · 브론즈 · 실버 · 골드 · 다이아 · 레드, product.md 카드 등급), 전체 화면 반응형(로그인 · 가입 · 카드 상세 포함), 티켓 인증 서버(인식 · 3사 지점 대조 · 확인 요청 · 카드 발급 · 검수 승인/반려, ticket-verify.md 구현 상태), 랜딩(/welcome, 로그인 전 소개 · 반응형, design-system.md 랜딩), 개인정보 처리방침(/privacy 공개 · 보유 기간 매일 자동 파기, privacy.md), 검색(/search, 반응형 · TMDB 제목 검색 상위 10편 · 최근 검색어는 기기 localStorage · 인기 검색어는 목데이터), 영화 상세(/movies/[TMDB id] · 실관람 리뷰 전체보기 /reviews, 반응형 · 실관람 리뷰 정렬 · 공감 실제 저장, design-system.md 영화 상세), 설정 로그아웃 · 연결된 계정(보기 · 반응형) · 탈퇴(안내 · 이유 익명 저장 · 완료 화면 · 반응형) · 서비스 알림(설정값 저장 · 반응형) · 휴지통(카드 상세 삭제 -> 휴지통 30일 · 복구 · 영구 삭제 · 반응형) · 문의하기(inquiries + 디스코드 알림 · 반응형), 관람 리뷰 · 메모 수정(카드 상세 ⋮ 메뉴 · 나의 기록 -> /collection/[cardId]/review · /memo, 반응형), 나의 기록(/my/records, 나의 감상 · 관람 리뷰 탭 · 감상 없는 카드 목록, 반응형), 404 화면(없는 주소 · 카드 · 영화 · 공지, 반응형), 불러오기 실패 화면(다시 시도, 반응형)
 - 남음 (auth.md 할 일 참고)
-  - 랜딩 연결: proxy에서 비로그인 → /welcome(/에서는 rewrite, seo.md) · /welcome 공개 경로, 첫 카드 직후 홈 화면 추가 안내 (product.md 랜딩)
+  - 랜딩: 로그인한 사람이 /welcome에 오면 /로, 첫 카드 직후 홈 화면 추가 안내 (product.md 랜딩)
   - 소셜 로그인 실제 테스트 (코드 연결 · 약관 동의 · 가입 완료 기준 변경은 끝)
   - 비밀번호 재설정: 화면 · 서버 코드는 끝, 남은 건 메일 템플릿 · 실제 메일 테스트 (auth.md 할 일)
   - 검색: 인기 검색어 실제 집계
   - 영화 상세: 리뷰 상세 · 스포일러 가리기 · 목데이터(mocks/movie-reviews.ts) 지우기
   - 별 아이콘 (관람 리뷰 · 컬렉션 별점, 지금은 자리 비움 / "별점" 글자)
   - 본격 배포 전 Amplitude · Sentry · Speed Insights 붙이기 (monitoring.md)
-  - SEO: 출시 전엔 도메인 · 랜딩 연결만 맞춰 하고, 나머지는 출시 직후 (seo.md)
+  - SEO: 코드는 끝, 남은 건 옛 주소 리다이렉트 · 첫 화면 문구 · 검색엔진 등록 (seo.md)
   - 인기 영화 전체 보기: 홈 섹션이랑 내용 겹침 -> 디자이너랑 방향 정하기 (design-system.md 열린 질문)
   - 카드 등급: 1차 구현 끝(/card-demo에서 확인) · 등급 안내(/collection/tiers) · 공유 이미지 테두리, 디자이너 확인 · 보조 배지(음향 · 좌석)는 아직 (product.md 카드 등급)
 

@@ -6,6 +6,7 @@ import {
 } from "@/lib/ranking/get-ranking";
 import { createClient } from "@/lib/supabase/server";
 import MyRankBox from "./_components/MyRankBox";
+import MyRankButton from "./_components/MyRankButton";
 import Podium from "./_components/Podium";
 import RankingGuide from "./_components/RankingGuide";
 import RankingList from "./_components/RankingList";
@@ -37,6 +38,13 @@ const RankingPage = async () => {
           .is("deleted_at", null)
       : null,
   ]);
+
+  // 잠깐 실패한 걸 "순위 없음"(카드 0장)으로 보이지 않게 에러 화면으로. head 요청은 message가 비어 있을 수 있어서 상태 코드도 같이
+  if (myCards?.error) {
+    throw new Error(
+      `카드 개수 조회 실패: ${myCards.status} ${myCards.error.message}`,
+    );
+  }
 
   return (
     <RankingView
@@ -71,14 +79,9 @@ const RankingView = ({ ranking, nickname, hasCards }: RankingViewProps) => {
             {countedUntil} 기준
           </p>
         )}
-        {/* 모바일 · 태블릿: 내 줄이 목록에 있으면 이동 링크 (데스크톱은 내 순위 패널 안 버튼) */}
+        {/* 모바일 · 태블릿: 내 줄이 목록에 있으면 이동 버튼 (데스크톱은 내 순위 패널 안 버튼) */}
         {me?.inList && (
-          <a
-            href="#my-rank"
-            className="ml-auto text-caption1 font-semibold text-neutral-15 xl:hidden"
-          >
-            내 순위로 이동
-          </a>
+          <MyRankButton className="ml-auto text-caption1 font-semibold text-neutral-15 xl:hidden" />
         )}
       </div>
       {/* 데스크톱(xl): 왼쪽 360 내 순위 패널(따라 내려옴) · 오른쪽 시상대 + 목록 (홈 아래 2단과 같은 비율) */}

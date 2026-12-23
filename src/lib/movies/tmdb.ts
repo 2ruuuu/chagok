@@ -11,6 +11,10 @@ const IMAGE_BASE_URL = "https://image.tmdb.org/t/p";
 
 const DAY = 60 * 60 * 24;
 
+/** 응답을 기다리는 시간. 곁들이는 내용은 짧게 (늦으면 화면 전체가 같이 기다려서), 꼭 필요한 조회는 길게 */
+const SIDE_TIMEOUT_MS = 4_000;
+const MAIN_TIMEOUT_MS = 10_000;
+
 const movieListSchema = z.object({
   results: z.array(
     z.object({
@@ -72,18 +76,20 @@ const movieDetailSchema = z.object({
 
 export type TmdbMovie = z.infer<typeof movieListSchema>["results"][number];
 
-/** TMDB 요청. 없는 id(404)면 null, 그 밖의 실패(연결 · 응답 오류 · 형식 다름)는 throw */
+/** TMDB 요청. 없는 id(404)면 null, 그 밖의 실패(연결 · 시간 초과 · 응답 오류 · 형식 다름)는 throw */
 const tmdbRequest = async <T extends z.ZodType>(
   path: string,
   params: Record<string, string>,
   schema: T,
   revalidate: number,
+  timeoutMs = MAIN_TIMEOUT_MS,
 ): Promise<z.output<T> | null> => {
   const token = requireEnv(process.env.TMDB_ACCESS_TOKEN, "TMDB_ACCESS_TOKEN");
   const query = new URLSearchParams({ language: "ko-KR", ...params });
   const res = await fetch(`${BASE_URL}${path}?${query}`, {
     headers: { Authorization: `Bearer ${token}` },
     next: { revalidate },
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`[tmdb] 응답 실패: ${path} ${res.status}`);
@@ -104,7 +110,7 @@ const tmdbFetch = async <T extends z.ZodType>(
   revalidate: number,
 ): Promise<z.output<T> | null> => {
   try {
-    return await tmdbRequest(path, params, schema, revalidate);
+    return await tmdbRequest(path, params, schema, revalidate, SIDE_TIMEOUT_MS);
   } catch (error) {
     console.error("[tmdb] 요청 실패:", path, error);
     return null;
@@ -126,7 +132,18 @@ export const searchMovieOrThrow = async (title: string, year?: string) => {
   return data?.results.find((movie) => movie.poster_path) ?? null;
 };
 
-/** 제목(+연도)으로 검색. 요청이 실패해도 null (홈 포스터 등 곁들이는 내용) */
+/** 제목(+연도)으로 검색한 결과 중 포스터 있는 것 전부 (박스오피스 연결: 제목 · 연도는 쓰는 쪽에서 대조). 요청 실패면 null */
+export const searchPosterMovies = async (title: string, year?: string) => {
+  const data = await tmdbFetch(
+    "/search/movie",
+    { query: title, region: "KR", ...(year ? { year } : {}) },
+    movieListSchema,
+    DAY,
+  );
+  return data?.results.filter((movie) => movie.poster_path) ?? null;
+};
+
+/** 제목(+연도)으로 검색. 요청이 실패해도 null (랜딩 포스터 등 곁들이는 내용) */
 export const searchMovie = async (title: string, year?: string) => {
   try {
     return await searchMovieOrThrow(title, year);
@@ -147,7 +164,7 @@ export const searchMovies = async (query: string) => {
   return data?.results ?? null;
 };
 
-/** 한국 극장 개봉일이 from~to(YYYY-MM-DD) 사이인 영화, 인기순 20편 */
+/** 한국 극장 개봉일이 from~to(YYYY-MM-DD) 사이인 영화, 인기순 20편. 요청 실패면 null */
 export const discoverKoreanReleases = async (from: string, to: string) => {
   const data = await tmdbFetch(
     "/discover/movie",
@@ -162,7 +179,7 @@ export const discoverKoreanReleases = async (from: string, to: string) => {
     movieListSchema,
     6 * 60 * 60,
   );
-  return data?.results ?? [];
+  return data?.results ?? null;
 };
 
 /**
@@ -186,7 +203,7 @@ const koreanRelease = (
   return { date: release.release_date.slice(0, 10), certification };
 };
 
-/** 한국 극장 개봉일 YYYY-MM-DD (극장 개봉 → 제한 상영 순으로 찾음). 없으면 null */
+/** 한국 극장 개봉일 YYYY-MM-DD (극장 개봉 → 제한 상영 순으로 찾음). 없으면 null, 요청 실패면 undefined */
 export const getKoreanReleaseDate = async (movieId: number) => {
   const data = await tmdbFetch(
     `/movie/${movieId}/release_dates`,
@@ -194,7 +211,7 @@ export const getKoreanReleaseDate = async (movieId: number) => {
     releaseDatesSchema,
     DAY,
   );
-  return koreanRelease(data)?.date ?? null;
+  return data ? (koreanRelease(data)?.date ?? null) : undefined;
 };
 
 /** 크레딧 -> 감독 · 출연 (출연은 크레딧 순서대로) */
@@ -220,7 +237,7 @@ export const getMovieCredits = async (movieId: number) => {
 
 /**
  * 한국 극장 개봉일이 from~to(YYYY-MM-DD) 사이인 영화 전부 (곧 개봉하는 영화 페이지).
- * discover는 한 번에 20편이라 마지막 페이지까지 받되 최대 maxPages까지 (인기순이라 뒤쪽은 거의 안 알려진 영화)
+ * discover는 한 번에 20편이라 마지막 페이지까지 받되 최대 maxPages까지 (인기순이라 뒤쪽은 거의 안 알려진 영화). 첫 페이지부터 실패하면 null
  */
 export const discoverAllKoreanReleases = async (
   from: string,
@@ -244,7 +261,7 @@ export const discoverAllKoreanReleases = async (
     );
 
   const first = await fetchPage(1);
-  if (!first) return [];
+  if (!first) return null;
   const lastPage = Math.min(first.total_pages, maxPages);
   const rest = await Promise.all(
     Array.from({ length: lastPage - 1 }, (_, index) => fetchPage(index + 2)),

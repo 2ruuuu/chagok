@@ -58,8 +58,9 @@ export const getMovieDetailPage = async (
     poster: posterUrl(detail.posterPath)?.replace("/w342/", "/w500/") ?? null,
     year: toYear(releaseDate),
     country: detail.countries[0] ? toCountryName(detail.countries[0]) : null,
-    genre: detail.genres[0] ?? null,
-    runtime: detail.runtime,
+    // 박스오피스에 있으면 홈 · 인기 영화와 같은 KOBIS 값 (TMDB와 장르 · 상영시간이 달라서)
+    genre: ranked?.genre ?? detail.genres[0] ?? null,
+    runtime: ranked?.runtime ?? detail.runtime,
     ageRating: toAgeRating(detail.release?.certification ?? ""),
     releaseDate,
     overview: detail.overview,
@@ -70,8 +71,10 @@ export const getMovieDetailPage = async (
   };
 };
 
-/** 관람객 평점: 차곡 관람 리뷰 별점 평균 (get_movie_rating). 실패하면 평균 없음으로 ("-") */
-export const getMovieRating = async (tmdbId: number): Promise<MovieRating> => {
+/** 관람객 평점: 차곡 관람 리뷰 별점 평균 (get_movie_rating). 실패하면 null (리뷰 0개와 구분) */
+export const getMovieRating = async (
+  tmdbId: number,
+): Promise<MovieRating | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .rpc("get_movie_rating", { p_tmdb_id: tmdbId })
@@ -80,9 +83,12 @@ export const getMovieRating = async (tmdbId: number): Promise<MovieRating> => {
     // 개발 서버 + db push 전: 화면 확인용 목데이터 (mocks/movie-reviews.ts)
     if (MOCK_REVIEWS_ENABLED) return getMockRating();
     console.error("[movie-rating] 평점 조회 실패:", error.message);
-    return { average: null, count: 0 };
+    return null;
   }
   const parsed = ratingRowSchema.safeParse(data);
-  if (!parsed.success) return { average: null, count: 0 };
+  if (!parsed.success) {
+    console.error("[movie-rating] 응답 형식이 다름:", parsed.error.issues[0]);
+    return null;
+  }
   return { average: parsed.data.average, count: parsed.data.review_count };
 };

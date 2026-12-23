@@ -40,11 +40,12 @@ const ReviewList = ({ tmdbId, sort, initialReviews }: ReviewListProps) => {
     loadingRef.current = true;
     setLoading(true);
     setFailed(false);
+    // 연결이 끊기면 액션이 에러를 던짐 -> 조회 실패(null)와 똑같이 [다시 시도]
     const { reviews: next } = await loadMoreReviews(
       tmdbId,
       sort,
       offsetRef.current,
-    );
+    ).catch(() => ({ reviews: null }));
     if (next === null) {
       setFailed(true);
     } else {

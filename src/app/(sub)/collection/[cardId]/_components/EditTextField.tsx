@@ -45,6 +45,7 @@ const EditTextField = ({
         )}
       >
         {/* maxLength: 최대 글자 수를 넘으면 입력이 막힘 */}
+        {/* 아래 투명 테두리: 글이 길어져도 글자 수 자리까지 내려오지 않게 (padding은 글과 같이 스크롤됨) */}
         <textarea
           id={id}
           maxLength={TEXT_MAX_LENGTH}
@@ -53,7 +54,7 @@ const EditTextField = ({
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           {...field}
-          className="size-full resize-none rounded-lg bg-transparent px-4 pt-4 pb-10 text-body2 font-medium text-label-normal outline-none placeholder:text-label-assistive md:text-body1"
+          className="size-full resize-none rounded-lg bg-transparent px-4 border-b-40 border-transparent pt-4 text-body2 font-medium text-label-normal outline-none placeholder:text-label-assistive md:text-body1"
         />
         <p
           aria-hidden

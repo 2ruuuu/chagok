@@ -144,7 +144,7 @@ const MovieDetailPage = async ({
           movieId={movieId}
           sort={sort}
           reviews={reviews}
-          totalCount={rating.count}
+          totalCount={rating?.count ?? null}
         />
       </div>
 

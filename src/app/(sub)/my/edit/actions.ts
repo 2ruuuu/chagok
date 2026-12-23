@@ -6,6 +6,7 @@ import {
   AVATAR_MAX_BYTES,
   AVATAR_MIME_TYPES,
 } from "@/lib/avatar";
+import { createAdminClient } from "@/lib/supabase/admin-client";
 import { createClient } from "@/lib/supabase/server";
 import { AVATAR_ACTIONS, type AvatarAction, profileSchema } from "./schemas";
 
@@ -99,8 +100,17 @@ export async function updateProfile(
     return { error: "프로필을 저장하지 못했어요." };
   }
 
-  // 3. 바뀐 사진이면 이전 사진 파일 정리 (실패해도 프로필은 저장됐으니 로그만)
+  // 3. 바뀐 사진이면 랭킹의 사진 경로도 맞추고 이전 파일 정리 (실패해도 프로필은 저장됐으니 로그만)
   if (profile.avatar_path && profile.avatar_path !== nextAvatarPath) {
+    // 랭킹은 집계 때 복사한 경로를 써서, 파일만 지우면 다음 집계까지 사진이 깨짐. rankings는 서버만 쓸 수 있음
+    const { error: rankingError } = await createAdminClient()
+      .from("rankings")
+      .update({ avatar_path: nextAvatarPath })
+      .eq("user_id", userId);
+    if (rankingError) {
+      console.error("[updateProfile] 랭킹 사진 갱신 실패:", rankingError);
+    }
+
     const { error: removeError } = await supabase.storage
       .from(AVATAR_BUCKET)
       .remove([profile.avatar_path]);

@@ -9,7 +9,7 @@ import {
   clearRecentSearches,
   removeRecentSearch,
   useRecentSearches,
-} from "../_hooks/useRecentSearches";
+} from "@/hooks/useRecentSearches";
 
 const TITLE_ID = "recent-searches-title";
 

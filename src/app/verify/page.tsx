@@ -1,6 +1,7 @@
 import sample1 from "@/assets/imgs/verify-sample-1.webp";
 import sample2 from "@/assets/imgs/verify-sample-2.webp";
 import sample3 from "@/assets/imgs/verify-sample-3.webp";
+import ReturnToast from "@/components/return-toast/ReturnToast";
 import { getPopularMovies } from "@/lib/movies/home";
 import VerifyStart from "./_components/VerifyStart";
 
@@ -25,7 +26,13 @@ const VerifyPage = async () => {
   const samplePosters =
     posters.length === SAMPLE_COUNT ? posters : FALLBACK_POSTERS;
 
-  return <VerifyStart samplePosters={samplePosters} />;
+  return (
+    <>
+      <VerifyStart samplePosters={samplePosters} />
+      {/* 이미 인증된 티켓 -> 문의하기로 갔다가 돌아왔을 때 (아래 버튼 두 개 위에) */}
+      <ReturnToast className="bottom-[calc(11.5rem+env(safe-area-inset-bottom))]" />
+    </>
+  );
 };
 
 export default VerifyPage;

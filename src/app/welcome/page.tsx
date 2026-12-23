@@ -12,19 +12,26 @@ import { getMovieDetailPage } from "@/lib/movies/detail";
 import { getBoxOffice } from "@/lib/movies/home";
 import { getMovieInfo } from "@/lib/movies/kobis";
 import { posterUrl, searchMovie } from "@/lib/movies/tmdb";
+import { isSiteOpen } from "@/lib/prelaunch";
 import ArchiveFeatures from "./_components/ArchiveFeatures";
 import CardFlowSection, { PAPER_TICKET } from "./_components/CardFlowSection";
 import FinalCta from "./_components/FinalCta";
 import Hero from "./_components/Hero";
+import InstalledAppRedirect from "./_components/InstalledAppRedirect";
 import LandingFaq from "./_components/LandingFaq";
 import LandingHeader from "./_components/LandingHeader";
+import SiteJsonLd from "./_components/SiteJsonLd";
 import StickyCta from "./_components/StickyCta";
 import TierShowcase from "./_components/TierShowcase";
 import ValueSection from "./_components/ValueSection";
 
 export const metadata: Metadata = {
-  title: `${SITE_NAME} - 티켓으로 인증하는 관람 기록`,
+  title: {
+    absolute: `${SITE_NAME}(chagok) - 영화 티켓으로 인증하는 관람 기록`,
+  },
   description: SITE_DESCRIPTION,
+  // 비로그인 /에도 이 화면이 떠서, 검색에는 / 하나로 잡히게 (seo.md)
+  alternates: { canonical: "/" },
 };
 
 /** 박스오피스를 못 불러오거나 포스터가 모자랄 때 쓰는 가상 포스터 (첫 번째는 "마지막 회차") */
@@ -116,7 +123,11 @@ const WelcomePage = async () => {
     comment: "모래벌레 장면에서 숨 참고 봤다. 아이맥스로 보길 잘했다",
   };
   const paperDetail = paperMovie
-    ? await getMovieDetailPage(paperMovie.id)
+    ? await getMovieDetailPage(paperMovie.id).catch((error) => {
+        // 곁들이는 정보라 못 받아도 랜딩은 떠야 함 (아래 예시 값으로 보임)
+        console.error("[welcome] 영화 상세 조회 실패", error);
+        return null;
+      })
     : null;
   const paperAge = paperDetail?.ageRating
     ? AGE_ICONS[paperDetail.ageRating]
@@ -154,6 +165,9 @@ const WelcomePage = async () => {
 
   return (
     <ThemedScreen>
+      <SiteJsonLd />
+      {/* 출시 전엔 로그인 화면이 다시 /로 돌려보내서 빼 둠 */}
+      {isSiteOpen() && <InstalledAppRedirect />}
       <LandingHeader />
       <main>
         <Hero cards={heroCards} />
@@ -188,7 +202,8 @@ const WelcomePage = async () => {
         <LandingFaq />
         <FinalCta photo={paperPoster} year={kstDate().slice(0, 4)} />
       </main>
-      <StickyCta />
+      {/* 출시 전엔 갈 곳이 없어서 하단 고정 버튼도 없음 */}
+      {isSiteOpen() && <StickyCta />}
     </ThemedScreen>
   );
 };

@@ -1,12 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRef, useState } from "react";
+import { unstable_rethrow, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import Button from "@/components/button/Button";
 import { chipVariants } from "@/components/chip/chipVariants";
 import FixedCta from "@/components/fixed-cta/FixedCta";
 import Toast from "@/components/toast/Toast";
+import { leaveEditToast } from "@/lib/cards/edit-toast";
 import { cn } from "@/lib/cn";
 import { sendInquiry } from "../actions";
 import {
@@ -18,6 +20,7 @@ import {
 } from "../schemas";
 
 const TOAST_DURATION_MS = 2000;
+const NETWORK_ERROR = "연결이 불안정해요. 잠시 후 다시 시도해 주세요.";
 const CATEGORY_LABEL_ID = "inquiry-category-label";
 const BODY_ID = "inquiry-body";
 const EMAIL_ID = "inquiry-email";
@@ -30,7 +33,7 @@ interface ContactFormProps {
 
 /**
  * 문의하기 폼: 유형(칩 4개, 하나만) · 내용(최대 500자) · 답변 받을 이메일 + 아래 고정 [보내기].
- * 내용 · 이메일이 다 맞아야 [보내기]가 켜짐, 보내면 설정으로 (서버 액션이 redirect)
+ * 내용 · 이메일이 다 맞아야 [보내기]가 켜짐, 보내면 들어온 화면(설정 · 티켓 인증)으로 돌아가고 안내는 거기서 (ReturnToast)
  */
 const ContactForm = ({ defaultEmail }: ContactFormProps) => {
   const {
@@ -48,6 +51,18 @@ const ContactForm = ({ defaultEmail }: ContactFormProps) => {
     defaultValues: { category: "usage", body: "", replyEmail: defaultEmail },
   });
 
+  const router = useRouter();
+  // 보낸 뒤 화면이 바뀌기 전에 한 번 더 보내지 않게
+  const [sent, setSent] = useState(false);
+  // 보내는 중에 뒤로가기로 나갔는지 (나갔으면 한 번 더 뒤로 가지 않게)
+  const isMounted = useRef(false);
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+
   const category = useWatch({ control, name: "category" });
   const body = useWatch({ control, name: "body" }) ?? "";
   const replyEmail = useWatch({ control, name: "replyEmail" }) ?? "";
@@ -55,7 +70,8 @@ const ContactForm = ({ defaultEmail }: ContactFormProps) => {
   const canSubmit =
     (isValid ||
       inquirySchema.safeParse({ category, body, replyEmail }).success) &&
-    !isSubmitting;
+    !isSubmitting &&
+    !sent;
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -69,9 +85,22 @@ const ContactForm = ({ defaultEmail }: ContactFormProps) => {
   };
 
   const onSubmit = async (values: InquiryOutput) => {
-    // 성공하면 서버 액션이 설정으로 redirect
-    const result = await sendInquiry(values);
-    if (result?.error) showToast(result.error);
+    try {
+      const { error } = await sendInquiry(values);
+      if (error) {
+        showToast(error);
+        return;
+      }
+      if (!isMounted.current) return;
+      setSent(true);
+      leaveEditToast(null, "문의를 보냈어요");
+      // 설정으로 replace하면 방문 기록에 설정이 두 번 남아서 뒤로가기를 두 번 눌러야 함
+      if (window.history.length > 1) router.back();
+      else router.replace("/settings");
+    } catch (caught) {
+      unstable_rethrow(caught); // 로그인이 풀렸으면 redirect가 에러로 옴
+      showToast(NETWORK_ERROR);
+    }
   };
 
   const bodyField = register("body", {
@@ -142,6 +171,7 @@ const ContactForm = ({ defaultEmail }: ContactFormProps) => {
           )}
         >
           {/* maxLength: 최대 글자 수를 넘으면 입력이 막힘 */}
+          {/* 아래 투명 테두리: 글이 길어져도 글자 수 자리까지 내려오지 않게 (padding은 글과 같이 스크롤됨) */}
           <textarea
             id={BODY_ID}
             maxLength={INQUIRY_MAX_LENGTH}
@@ -149,7 +179,7 @@ const ContactForm = ({ defaultEmail }: ContactFormProps) => {
             aria-invalid={errors.body ? true : undefined}
             aria-describedby={errors.body ? `${BODY_ID}-error` : undefined}
             {...bodyField}
-            className="size-full resize-none rounded-lg bg-transparent px-3.75 pt-3.75 pb-9 text-label2 font-medium text-label-normal outline-none placeholder:text-neutral-50 md:text-body1 md:font-medium"
+            className="size-full resize-none rounded-lg bg-transparent px-3.75 border-b-36 border-transparent pt-3.75 text-label2 font-medium text-label-normal outline-none placeholder:text-neutral-50 md:text-body1 md:font-medium"
           />
           <p
             aria-hidden

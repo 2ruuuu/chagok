@@ -89,7 +89,8 @@ const TierStack = ({
       }}
       // 세로 스크롤은 브라우저에 두고 가로 밀기만 받음, 이미지 끌기 · 글자 선택 막음
       // isolate: 카드 z-index가 밖으로 안 나가게 (스크롤할 때 헤더를 덮지 않게)
-      className="isolate flex w-full touch-pan-y justify-center select-none [&_img]:pointer-events-none"
+      // -mx-5 px-5 overflow-x-clip: 320 폭에서 옆 카드가 화면 밖으로 나가 가로 스크롤이 생기지 않게 화면 끝에서 자름
+      className="isolate -mx-5 flex touch-pan-y self-stretch overflow-x-clip px-5 justify-center select-none [&_img]:pointer-events-none"
     >
       <div className="relative aspect-5/7 w-49 md:w-60">
         {GUIDE_TIERS.map((tier, index) => {

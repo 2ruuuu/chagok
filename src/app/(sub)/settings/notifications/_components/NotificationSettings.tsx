@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import Toast from "@/components/toast/Toast";
 import type { NotificationSettingKey } from "../_constants";
@@ -10,6 +11,7 @@ import {
 import SettingSwitch from "./SettingSwitch";
 
 const TOAST_DURATION_MS = 2000;
+const NETWORK_ERROR = "연결이 불안정해요. 잠시 후 다시 시도해 주세요.";
 
 type SettingKey = NotificationSettingKey | "marketing";
 
@@ -95,26 +97,31 @@ const NotificationSettings = ({ initialValues }: NotificationSettingsProps) => {
   const handleChange = (key: SettingKey, checked: boolean) => {
     setValues((current) => ({ ...current, [key]: checked }));
     setPendingKey(key);
+    const revert = (message: string) => {
+      setValues((current) => ({ ...current, [key]: !checked }));
+      showToast(message);
+    };
     startTransition(async () => {
-      if (key === "marketing") {
-        const { error, updatedAt } = await updateMarketingAgreement(checked);
-        if (error) {
-          setValues((current) => ({ ...current, [key]: !checked }));
-          showToast(error);
+      try {
+        if (key === "marketing") {
+          const { error, updatedAt } = await updateMarketingAgreement(checked);
+          if (error) {
+            revert(error);
+          } else {
+            const date = formatKstDate(updatedAt ?? new Date().toISOString());
+            showToast(
+              checked
+                ? `${date} 광고성 정보 수신에 동의했어요`
+                : `${date} 광고성 정보 수신을 철회했어요`,
+            );
+          }
         } else {
-          const date = formatKstDate(updatedAt ?? new Date().toISOString());
-          showToast(
-            checked
-              ? `${date} 광고성 정보 수신에 동의했어요`
-              : `${date} 광고성 정보 수신을 철회했어요`,
-          );
+          const { error } = await updateNotificationSetting(key, checked);
+          if (error) revert(error);
         }
-      } else {
-        const { error } = await updateNotificationSetting(key, checked);
-        if (error) {
-          setValues((current) => ({ ...current, [key]: !checked }));
-          showToast(error);
-        }
+      } catch (caught) {
+        unstable_rethrow(caught); // 로그인이 풀렸으면 redirect가 에러로 옴
+        revert(NETWORK_ERROR);
       }
       setPendingKey(null);
     });

@@ -1,6 +1,6 @@
 "use server";
 
-import { RedirectType, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { notifyPendingTicket } from "@/lib/discord";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -10,7 +10,8 @@ import {
 } from "./schemas";
 
 /**
- * 문의 보내기: inquiries에 저장 -> 디스코드(검수 요청과 같은 채널)로 "새 문의 · 유형"만 알림 -> 설정으로 replace (?sent=contact로 토스트).
+ * 문의 보내기: inquiries에 저장 -> 디스코드(검수 요청과 같은 채널)로 "새 문의 · 유형"만 알림.
+ * 성공하면 { error: null } -> 화면이 들어온 곳으로 돌아가서 토스트 (ContactForm).
  * 디스코드 알림이 실패해도 문의는 저장됐으니 성공으로 처리 (notifyPendingTicket이 에러를 삼킴)
  */
 export const sendInquiry = async (
@@ -44,5 +45,5 @@ export const sendInquiry = async (
   // 내용은 Supabase inquiries에서 최신순으로 확인
   await notifyPendingTicket(`📮 새 문의: ${label}`);
 
-  redirect("/settings?sent=contact", RedirectType.replace);
+  return { error: null };
 };

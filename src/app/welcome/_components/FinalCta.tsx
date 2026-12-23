@@ -1,19 +1,18 @@
 import type { StaticImageData } from "next/image";
-import Link from "next/link";
 import { cn } from "@/lib/cn";
+import { isSiteOpen } from "@/lib/prelaunch";
 import {
   CTA_LABEL,
   FINAL_CTA_ID,
   LANDING_CONTAINER,
-  START_HREF,
   TWO_COLUMN,
 } from "../_constants";
 import HomeScreenAddedPreview from "./install/HomeScreenAddedPreview";
 import InstallGuide from "./install/InstallGuide";
 import LandingFooter from "./LandingFooter";
-import { landingButton } from "./landing-button";
 import PhoneMockup from "./PhoneMockup";
 import Reveal from "./Reveal";
+import StartLink from "./StartLink";
 
 const TITLE_ID = "welcome-final-title";
 
@@ -85,14 +84,8 @@ const FinalCta = ({ photo, year }: FinalCtaProps) => {
               "delay-200",
             )}
           >
-            <Link
-              id={FINAL_CTA_ID}
-              href={START_HREF}
-              className={landingButton()}
-            >
-              {CTA_LABEL}
-            </Link>
-            <InstallGuide />
+            <StartLink id={FINAL_CTA_ID} label={CTA_LABEL} />
+            {isSiteOpen() && <InstallGuide />}
           </div>
         </div>
 

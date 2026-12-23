@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import ClearIcon from "@/assets/icons/clear.svg";
 import SearchIcon from "@/assets/icons/search.svg";
 import BackButton from "@/components/back-button/BackButton";
+import { addRecentSearch } from "@/hooks/useRecentSearches";
 import { cn } from "@/lib/cn";
-import { addRecentSearch } from "../_hooks/useRecentSearches";
 
 interface SearchBarProps {
   /** 주소의 검색어 (?q=), 없으면 빈 문자열 */
@@ -29,6 +29,27 @@ const SearchBar = ({ query }: SearchBarProps) => {
     setPrevQuery(query);
     setValue(query);
   }
+
+  // 바로 앞 방문 기록이 검색어 없는 화면(/search)인지. 지울 때 /search를 또 쌓지 않으려고 기억해 둠
+  const isEmptyBehindRef = useRef(false);
+  const lastQueryRef = useRef(query);
+  const isPopRef = useRef(false);
+
+  useEffect(() => {
+    const handlePop = () => {
+      isPopRef.current = true;
+    };
+    window.addEventListener("popstate", handlePop);
+    return () => window.removeEventListener("popstate", handlePop);
+  }, []);
+
+  useEffect(() => {
+    if (query === lastQueryRef.current) return;
+    // 뒤로가기로 온 거면 바로 앞이 뭔지 알 수 없음
+    isEmptyBehindRef.current = lastQueryRef.current === "" && !isPopRef.current;
+    lastQueryRef.current = query;
+    isPopRef.current = false;
+  }, [query]);
 
   const goBack = () => {
     // 링크로 바로 들어와 이전 화면이 없으면 홈으로
@@ -53,7 +74,9 @@ const SearchBar = ({ query }: SearchBarProps) => {
     setValue("");
     inputRef.current?.focus();
     // 결과 화면이었으면 최근 · 인기 검색어 화면으로
-    if (query) router.replace("/search");
+    if (!query) return;
+    if (isEmptyBehindRef.current) router.back();
+    else router.replace("/search");
   };
 
   return (
@@ -77,7 +100,7 @@ const SearchBar = ({ query }: SearchBarProps) => {
             // 모바일 키보드의 엔터 키를 "검색"으로
             enterKeyHint="search"
             aria-label="영화 검색"
-            placeholder="영화 검색해서 리뷰보러가기"
+            placeholder="영화 검색해서 리뷰 보러 가기"
             value={value}
             onChange={(event) => setValue(event.target.value)}
             // text-body1(16px): iOS는 16px보다 작은 입력창에 포커스하면 화면을 확대함

@@ -6,7 +6,8 @@ import {
   getKoreanReleaseDate,
   getMovieDetail,
   posterUrl,
-  searchMovie,
+  searchPosterMovies,
+  type TmdbMovie,
 } from "./tmdb";
 import type {
   AgeRating,
@@ -35,16 +36,70 @@ const toDashedDate = (ymd: string) =>
     ? `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6)}`
     : null;
 
-/** KOBIS 영화 → TMDB 영화(포스터 · id). 한글 제목+연도 → 한글 제목 → 영문 제목 순으로 찾음 */
-const findTmdbMovie = async (title: string, titleEn: string, year: string) => {
-  const movie =
-    (year ? await searchMovie(title, year) : null) ??
-    (await searchMovie(title)) ??
-    (titleEn ? await searchMovie(titleEn, year || undefined) : null);
-  return {
-    poster: posterUrl(movie?.poster_path ?? null),
-    tmdbId: movie ? String(movie.id) : null,
-  };
+/** 공백 · 기호 차이는 무시 ("듄: 파트 3" = "듄 파트3") */
+const normalizeTitle = (title: string) =>
+  title.toLowerCase().replace(/[\s\p{P}\p{S}]/gu, "");
+
+/** 한쪽 제목이 다른 쪽에 들어 있으면 같은 제목으로 봄 (부제 · "극장판"이 한쪽에만 붙는 경우) */
+const isSameTitle = (a: string, b: string) => {
+  const [x, y] = [normalizeTitle(a), normalizeTitle(b)];
+  return x !== "" && y !== "" && (x.includes(y) || y.includes(x));
+};
+
+type KobisTitle = {
+  title: string;
+  titleEn: string;
+  /** 개봉 연도 · 제작 연도 (모르면 빈 문자열). 재개봉작은 둘이 많이 다름 */
+  openYear: string;
+  productionYear: string;
+};
+
+/** TMDB 검색 결과가 이 영화인지: 제목이 같고 연도 차이가 1년 이하 (나라마다 개봉이 해를 넘기기도 해서) */
+const isSameMovie = (movie: TmdbMovie, target: KobisTitle) => {
+  const sameTitle = [target.title, target.titleEn].some(
+    (title) =>
+      isSameTitle(movie.title, title) ||
+      isSameTitle(movie.original_title, title),
+  );
+  const movieYear = Number(movie.release_date.slice(0, 4));
+  const years = [target.openYear, target.productionYear]
+    .map(Number)
+    .filter((year) => year > 0);
+  if (!sameTitle) return false;
+  // 어느 쪽이든 연도를 모르면 제목만으로
+  if (!movieYear || years.length === 0) return true;
+  return years.some((year) => Math.abs(year - movieYear) <= 1);
+};
+
+/**
+ * KOBIS 영화 → TMDB 영화(포스터 · id). 한글 제목+연도 → 한글 제목 → 영문 제목 순으로 찾고,
+ * 제목 · 연도가 맞는 것만 (제목만 비슷한 다른 영화의 포스터 · 상세로 이어지지 않게). 못 찾으면 둘 다 null
+ */
+const findTmdbMovie = async (target: KobisTitle) => {
+  const { title, titleEn, openYear } = target;
+  const searches: [title: string, year?: string][] = [
+    ...(openYear ? [[title, openYear] as [string, string]] : []),
+    [title],
+    ...(titleEn ? [[titleEn] as [string]] : []),
+  ];
+  for (const [query, year] of searches) {
+    const results = await searchPosterMovies(query, year);
+    // 요청이 실패하면 더 찾지 않음 (늦은 응답을 여러 번 기다리지 않게)
+    if (!results) break;
+    const matches = results.filter((result) => isSameMovie(result, target));
+    // 제목이 똑같은 것 먼저 ("호프"를 찾을 때 "호프 스프링즈"보다 "호프")
+    const movie =
+      matches.find(
+        (match) => normalizeTitle(match.title) === normalizeTitle(title),
+      ) ?? matches[0];
+    if (movie) {
+      return {
+        poster: posterUrl(movie.poster_path),
+        tmdbId: String(movie.id),
+      };
+    }
+  }
+  return { poster: null, tmdbId: null };
 };
 
 /**
@@ -65,11 +120,12 @@ export const getBoxOffice = async (): Promise<BoxOffice> => {
       const info = await getMovieInfo(item.movieCd);
       const openDt = info?.openDt || item.openDt.replaceAll("-", "");
       const year = openDt.slice(0, 4) || info?.prdtYear || "";
-      const { poster, tmdbId } = await findTmdbMovie(
-        item.movieNm,
-        info?.movieNmEn ?? "",
-        year,
-      );
+      const { poster, tmdbId } = await findTmdbMovie({
+        title: item.movieNm,
+        titleEn: info?.movieNmEn ?? "",
+        openYear: openDt.slice(0, 4),
+        productionYear: info?.prdtYear ?? "",
+      });
 
       return {
         id: item.movieCd,
@@ -96,16 +152,19 @@ export const getPopularMovies = async (): Promise<PopularMovie[]> =>
 /**
  * 홈 "곧 개봉해요 🎬": 한국 개봉일이 오늘~30일 뒤인 영화, 개봉일 가까운 순 최대 10편.
  * discover는 인기순으로 받고, 정확한 한국 개봉일은 영화마다 다시 확인 (D-N 계산용)
+ * 불러오기 실패면 null (개봉작이 없는 것과 구분)
  */
-export const getUpcomingMovies = async (): Promise<UpcomingMovie[]> => {
+export const getUpcomingMovies = async (): Promise<UpcomingMovie[] | null> => {
   const today = kstDate();
-  const candidates = (
-    await discoverKoreanReleases(today, kstDate(UPCOMING_DAYS))
-  ).filter((movie) => movie.poster_path);
+  const releases = await discoverKoreanReleases(today, kstDate(UPCOMING_DAYS));
+  if (!releases) return null;
+  const candidates = releases.filter((movie) => movie.poster_path);
 
+  let failedCount = 0;
   const movies = await Promise.all(
     candidates.map(async (movie) => {
       const releaseDate = await getKoreanReleaseDate(movie.id);
+      if (releaseDate === undefined) failedCount += 1;
       if (!releaseDate) return null;
       const daysLeft = daysBetween(today, releaseDate);
       if (daysLeft < 0 || daysLeft > UPCOMING_DAYS) return null;
@@ -118,6 +177,8 @@ export const getUpcomingMovies = async (): Promise<UpcomingMovie[]> => {
       } satisfies UpcomingMovie;
     }),
   );
+
+  if (failedCount > 0 && failedCount === candidates.length) return null;
 
   return movies
     .filter((movie) => movie !== null)
@@ -143,15 +204,18 @@ export const toAgeRating = (certification: string): AgeRating | null => {
 /**
  * 곧 개봉하는 영화 페이지: 오늘~30일 안 한국 개봉작 전부 (홈은 10편), 개봉일 가까운 순 · 같은 날은 인기순.
  * 홈과 같은 기준 (포스터 없는 영화 빼고, 한국 개봉일은 영화마다 다시 확인) + 장르 · 러닝타임 · 감독 · 출연 · 줄거리 · 관람등급
- * TMDB 호출은 영화마다 한 번 (getMovieDetail, 하루 캐시)
+ * TMDB 호출은 영화마다 한 번 (getMovieDetail, 하루 캐시). 불러오기 실패면 null (개봉작이 없는 것과 구분)
  */
 export const getUpcomingMovieDetails = async (): Promise<
-  UpcomingMovieDetail[]
+  UpcomingMovieDetail[] | null
 > => {
   const today = kstDate();
-  const candidates = (
-    await discoverAllKoreanReleases(today, kstDate(UPCOMING_DAYS))
-  ).filter((movie) => movie.poster_path);
+  const releases = await discoverAllKoreanReleases(
+    today,
+    kstDate(UPCOMING_DAYS),
+  );
+  if (!releases) return null;
+  const candidates = releases.filter((movie) => movie.poster_path);
 
   // 캐시가 빌 때(빌드 · 하루 1번) 상세 요청이 최대 100개라 TMDB 초당 한도(약 50)를 안 넘게 나눠서 보냄
   const details: Awaited<ReturnType<typeof getMovieDetail>>[] = [];
@@ -160,6 +224,10 @@ export const getUpcomingMovieDetails = async (): Promise<
     details.push(
       ...(await Promise.all(batch.map((movie) => getMovieDetail(movie.id)))),
     );
+  }
+
+  if (details.length > 0 && details.every((detail) => detail === null)) {
+    return null;
   }
 
   const movies = candidates.map((candidate, index) => {

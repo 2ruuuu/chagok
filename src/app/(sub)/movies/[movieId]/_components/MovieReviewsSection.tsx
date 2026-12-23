@@ -17,8 +17,8 @@ interface MovieReviewsSectionProps {
   sort: ReviewSortValue;
   /** 정렬대로 앞에서 3개. 불러오기 실패면 null */
   reviews: MovieReview[] | null;
-  /** 실관람 리뷰 전체 개수 (get_movie_rating) */
-  totalCount: number;
+  /** 실관람 리뷰 전체 개수 (get_movie_rating). 불러오기 실패면 null */
+  totalCount: number | null;
 }
 
 /**
@@ -62,7 +62,10 @@ const MovieReviewsSection = ({
               </li>
             ))}
           </ul>
-          {totalCount > REVIEW_PREVIEW_COUNT && (
+          {/* 개수를 모르면 3개가 꽉 찼을 때 보여줌 */}
+          {(totalCount === null
+            ? reviews.length === REVIEW_PREVIEW_COUNT
+            : totalCount > REVIEW_PREVIEW_COUNT) && (
             <Link
               href={withReviewSort(`/movies/${movieId}/reviews`, sort)}
               className={cn(buttonVariants({ variant: "outline" }))}

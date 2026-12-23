@@ -1,5 +1,8 @@
 import { requireEnv } from "@/lib/env";
 
+/** 응답을 기다리는 시간. 문의 · 확인 요청은 이미 저장된 뒤라 알림 때문에 사용자를 오래 기다리게 하지 않음 */
+const TIMEOUT_MS = 3_000;
+
 /**
  * 새 검수 요청이 들어오면 디스코드 채널로 알림 (서버에서만 호출).
  * 웹훅 URL을 아는 사람은 누구나 채널에 글을 쓸 수 있어서 NEXT_PUBLIC_ 금지.
@@ -16,6 +19,7 @@ export const notifyPendingTicket = async (message: string) => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ content: message }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 
     if (!response.ok) {

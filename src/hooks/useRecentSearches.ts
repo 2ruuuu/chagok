@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * 최근 검색어: 이 기기(localStorage)에만 저장, 최근 것부터 최대 10개.
+ * 최근 검색어: 이 기기(localStorage)에만 저장, 최근 것부터 최대 10개. 로그아웃 · 탈퇴하면 지움
  * Safari 개인 정보 보호 모드처럼 저장소를 못 쓰면 저장 없이 빈 목록
  */
 const STORAGE_KEY = "chagok:recent-searches";

@@ -19,6 +19,7 @@ import WifiOffIcon from "@/assets/icons/wifi-off.svg";
 import ticketReading from "@/assets/imgs/ticket-reading.png";
 import Button from "@/components/button/Button";
 import Toast from "@/components/toast/Toast";
+import { cn } from "@/lib/cn";
 import { MIN_IMAGE_SHORT_SIDE, NETWORK_ERROR } from "../_constants";
 import {
   getMockRecognizeResult,
@@ -641,7 +642,8 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
             나만의 카드로 발급 받을 수 있어요.
           </p>
         </div>
-        <div className="flex flex-1 items-center justify-center py-6">
+        {/* -mx-5 px-5 overflow-x-clip: 320 폭에서 옆 카드가 가로 스크롤을 만들지 않게 화면 끝에서 자름 */}
+        <div className="-mx-5 flex flex-1 items-center justify-center self-stretch overflow-x-clip px-5 py-6">
           <div className="relative top-1.75 isolate">
             <SampleCardCarousel posters={samplePosters} />
           </div>
@@ -657,7 +659,7 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
       </main>
 
       <div className="mt-5 flex flex-col gap-2.5">
-        {/* 데스크톱은 카메라가 없어 업로드만 */}
+        {/* 데스크톱은 카메라가 없어 업로드만 (하나뿐이라 주 버튼 색) */}
         <Button
           type="button"
           className="gap-2 xl:hidden"
@@ -669,7 +671,10 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
         <Button
           type="button"
           variant="outline"
-          className={SUB_BUTTON_CLASS}
+          className={cn(
+            SUB_BUTTON_CLASS,
+            "xl:border-transparent xl:bg-primary-50 xl:hover:bg-primary-60 xl:active:bg-primary-70",
+          )}
           onClick={() => openPicker("album")}
         >
           <Image src={ImageIcon} alt="" aria-hidden className="size-6" />

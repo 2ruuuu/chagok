@@ -12,6 +12,8 @@
 - DISCORD_WEBHOOK_URL: 비공개, 새 검수 요청 알림용 디스코드 웹훅 (src/lib/discord.ts, 서버에서만), Vercel에도 넣어야 함
 - KOBIS_API_KEY: 비공개, 영화진흥위원회 오픈API 키 (kobis.or.kr/kobisopenapi), Vercel에도 넣어야 함
 - TMDB_ACCESS_TOKEN: 비공개, TMDB API Read Access Token (비상업 개인 용도로 발급), Vercel에도 넣어야 함
+- TEAM_ACCESS_KEY: 비공개, 출시 전 우리 팀 비밀 링크 키 (아래 "출시 전 접근 막기")
+- SITE_OPEN: 배포 환경에서 true면 모두에게 열림
 - ANTHROPIC_API_KEY: 비공개, 티켓 사진 인식용 Claude API 키 (src/lib/ticket/extract.ts, 서버에서만), Vercel에도 넣어야 함
 - NEXT_PUBLIC_ 붙은 건 빌드할 때 번들에 박힘 -> Vercel에서 값 바꾸면 재배포해야 적용
 - 코드에서 꺼낼 땐 src/lib/env.ts의 getSupabaseEnv() / requireEnv(process.env.XXX, "XXX") 사용 (`!` 금지)
@@ -19,9 +21,18 @@
 
 ## 배포
 
-- main에 push하면 Vercel Production으로 바로 배포 (chagok-eight.vercel.app)
+- main에 push하면 Vercel Production으로 바로 배포 (chagokmovie.site, 가비아에서 삼 · www는 여기로 리다이렉트)
 - Vercel Hobby 플랜
 - 함수 리전 icn1(서울): vercel.json regions. Supabase가 ap-northeast-2(서울)라 맞춤 (기본값 iad1이면 DB 조회마다 미국 왕복)
+
+## 출시 전 접근 막기 (2026-12-23)
+
+- 배포 환경은 기본이 닫힘: 랜딩(/ 에 rewrite · /welcome) · /privacy만 열리고, 나머지 화면은 /로, API · 서버 액션은 403 (src/lib/prelaunch.ts, proxy.ts에서 로그인 검사보다 먼저). cron은 통과
+- 개발 서버(NODE_ENV=development)는 항상 열림
+- 우리 팀: https://<주소>/team-access?key=<TEAM_ACCESS_KEY>를 한 번 열면 그 브라우저에서 90일 동안 앱을 씀 (로그인은 따로). 키를 바꾸고 재배포하면 예전 링크 · 쿠키는 못 씀
+- 배포하기 전에 Vercel에 TEAM_ACCESS_KEY를 넣어야 함 (없으면 우리도 못 들어감)
+- 출시: Vercel에 SITE_OPEN=true 넣고 재배포 (랜딩이 빌드 때 만들어져서 재배포해야 버튼이 바뀜)
+- 화면만 막는 것이라 Supabase 가입 API는 따로: 대시보드 Authentication에서 새 가입 끄기, 출시 때 다시 켜기
 
 ## 메일 (SMTP)
 

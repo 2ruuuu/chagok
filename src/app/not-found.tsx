@@ -4,7 +4,7 @@ import ThemedScreen from "@/components/themed-screen/ThemedScreen";
 import { SITE_NAME } from "@/constants/site";
 
 export const metadata: Metadata = {
-  title: `이용할 수 없는 페이지 - ${SITE_NAME}`,
+  title: { absolute: `이용할 수 없는 페이지 | ${SITE_NAME}` },
 };
 
 /**

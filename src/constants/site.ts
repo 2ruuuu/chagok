@@ -1,5 +1,5 @@
 /** 서비스 대표 주소 (공유 링크 · OG 이미지 절대 주소). 도메인이 바뀌면 여기만 수정 */
-export const SITE_URL = "https://chagok-eight.vercel.app";
+export const SITE_URL = "https://chagokmovie.site";
 
 export const SITE_NAME = "차곡";
 
