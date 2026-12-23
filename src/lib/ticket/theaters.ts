@@ -58,10 +58,26 @@ const INDEX: Record<AutoChain, Map<string, string | null>> = {
 
 // 지점 칸에 같이 읽힌 상영관 · 층 ("홍대입구 2관(8층)" · "코엑스 Dolby Cinema")
 const SCREEN_SUFFIX =
-  /[(\s]*(?:\d+관|\d+층|IMAX|아이맥스|4DX|MX4D|SCREENX|SUPER\s*PLEX|DOLBY|돌비).*$/i;
+  /[(\s]*((?:\d+관|\d+층|IMAX|아이맥스|4DX|MX4D|SCREENX|SUPER\s*PLEX|DOLBY|돌비).*)$/i;
 
 /** 적힌 그대로 먼저 찾고, 없으면 뒤에 붙은 상영관 · 층을 떼고 한 번 더 */
 export const findTheater = (chain: AutoChain, name: string): string | null =>
   INDEX[chain].get(toKey(name)) ??
   INDEX[chain].get(toKey(name.replace(SCREEN_SUFFIX, ""))) ??
   null;
+
+/**
+ * 지점 칸에 섞인 상영관 이름 ("코엑스 Dolby Cinema" -> "Dolby Cinema"). 없으면 null
+ * 상영관 칸이 비었을 때 대신 씀 (안 쓰면 돌비 시네마 · IMAX 카드가 노테두리가 됨)
+ * 티켓에 적힌 그대로가 지점 이름이면 상영관으로 보지 않음
+ */
+export const screenInTheater = (
+  chain: AutoChain,
+  name: string,
+): string | null => {
+  if (INDEX[chain].get(toKey(name))) return null;
+  const screen = name.match(SCREEN_SUFFIX)?.[1].trim();
+  if (!screen) return null;
+  // "코엑스(Dolby Cinema)"는 여는 괄호가 지점 쪽에서 떨어져서 닫는 괄호만 남음
+  return screen.includes("(") ? screen : screen.replace(/\)$/, "");
+};

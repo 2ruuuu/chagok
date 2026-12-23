@@ -20,7 +20,7 @@ import {
   pickShowtimeByRelease,
   resolveShowtime,
 } from "@/lib/ticket/normalize";
-import { findTheater } from "@/lib/ticket/theaters";
+import { findTheater, screenInTheater } from "@/lib/ticket/theaters";
 
 /**
  * 티켓 인식 (ticket-verify.md)
@@ -165,6 +165,12 @@ export async function POST(request: Request) {
   const standardTheater =
     autoChain && theaterName ? findTheater(autoChain, theaterName) : null;
   const theater = standardTheater ?? theaterName;
+  // 상영관이 지점 칸에 섞여 읽혔으면 거기서 꺼냄 (카드 등급을 상영관으로 정해서)
+  const screen =
+    extracted.screen ||
+    (autoChain && extracted.theater
+      ? screenInTheater(autoChain, extracted.theater)
+      : null);
   // 연속 좌석 표기("F열9-10번")는 펼침, 못 읽은 표기는 null
   const normalizedSeats = extracted.seats.map(expandSeat);
   const seats = [...new Set(normalizedSeats.flatMap((seat) => seat ?? []))];
@@ -324,7 +330,7 @@ export async function POST(request: Request) {
     status: "holding",
     chain,
     theater,
-    screen: extracted.screen,
+    screen,
     screened_at: showtime?.screenedAt.toISOString() ?? null,
     seats,
     seat,
@@ -361,7 +367,7 @@ export async function POST(request: Request) {
     chain,
     theater,
     rawTheater: extracted.theater,
-    screen: extracted.screen,
+    screen,
     screenedAt: showtime.screenedAt,
     seats,
     seat,
