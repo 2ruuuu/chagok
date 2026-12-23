@@ -10,12 +10,20 @@ import { cn } from "@/lib/cn";
 const BACK_CLASS =
   "absolute left-0 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-primary-40 xl:static";
 
+/** 앱 안의 링크가 새 탭으로 연 화면인지 (이전 화면은 원래 탭에 그대로 있음) */
+const isOpenedFromApp = () =>
+  document.referrer.startsWith(`${window.location.origin}/`);
+
+/** 탭 닫기가 막힌 브라우저인지 알아보려고 기다리는 시간 */
+const CLOSE_WAIT_MS = 200;
+
 interface PageHeaderProps {
   title: string;
   /**
    * 뒤로가기 동작.
    * - href: 그 경로로 이동 (마이 → 홈처럼 탭 화면)
    * - fallback: 이전 화면으로, 링크로 바로 들어와 이전 화면이 없으면 이 경로로 replace
+   *   (앱에서 새 탭으로 연 화면이면 탭을 닫음)
    * - onBack: 직접 처리 (저장 안 한 내용이 있으면 먼저 묻는 수정 화면)
    */
   back: { href: string } | { fallback: string } | { onBack: () => void };
@@ -49,9 +57,15 @@ const PageHeader = ({
   const goBack = (fallback: string) => {
     if (window.history.length > 1) {
       router.back();
-    } else {
-      router.replace(fallback);
+      return;
     }
+    if (isOpenedFromApp()) {
+      window.close();
+      // 닫기가 막히면 이 탭이 남아 있으니 fallback으로
+      setTimeout(() => router.replace(fallback), CLOSE_WAIT_MS);
+      return;
+    }
+    router.replace(fallback);
   };
 
   const icon = <Image src={BackIcon} alt="" aria-hidden />;

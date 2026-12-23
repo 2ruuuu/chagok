@@ -56,7 +56,8 @@ const Block = ({ block }: BlockProps) => {
           <a
             href={block.href}
             target="_blank"
-            rel="noopener noreferrer"
+            // noreferrer는 안 씀: 새 탭의 뒤로가기가 앱에서 연 탭인지 알아야 탭을 닫음 (PageHeader)
+            rel="noopener"
             className="rounded-xs font-semibold text-common-0 underline underline-offset-2 outline-none focus-visible:outline-2 focus-visible:outline-primary-40"
           >
             {block.text}
