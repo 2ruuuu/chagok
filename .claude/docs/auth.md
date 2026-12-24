@@ -128,8 +128,8 @@
 - Kakao 동의항목: 닉네임 · 프로필 사진 · 카카오계정(이메일) 전부 선택 동의
 - 이메일 동의항목이 꼭 있어야 함: Supabase가 scope에 account_email을 항상 넣어서 없으면 KOE205
 - 선택 동의라 이메일 안 줄 수 있음 -> Supabase Kakao provider의 Allow users without an email 켜 둔 채로 유지
-- Supabase Site URL: chagok-eight.vercel.app
-- Supabase Redirect URLs: localhost:3000/auth/callback, chagok-eight.vercel.app/auth/callback, 폰 테스트용 사설 IP 대역
+- Supabase Site URL: https://chagokmovie.site
+- Supabase Redirect URLs: localhost:3000/auth/callback, chagokmovie.site/auth/callback, chagok-eight.vercel.app/auth/callback, 폰 테스트용 사설 IP 대역
 
 ## 테스트 계정
 
@@ -141,7 +141,7 @@
 ## 할 일
 
 - 소셜 로그인 실제 테스트: Kakao 로그인 확인됨, Google(Test users 계정) · 가입 끝까지(약관 → 닉네임 → 홈) 확인 남음
-- 비밀번호 재설정: 대시보드 메일 템플릿 · 실제 메일로 끝까지 확인 · 소셜 계정 이메일 안내 확인(지금 DB에 소셜 계정이 없어서 못 봄). db push는 끝 (2026-12-15)
+- 비밀번호 재설정: 메일 템플릿 · 실제 메일 도착은 끝 (2026-12-23), 번호 입력 -> 새 비밀번호 저장까지 확인 · 소셜 계정 이메일 안내 확인(지금 DB에 소셜 계정이 없어서 못 봄). db push는 끝 (2026-12-15)
 - DB 닉네임 제약 2자: 마이그레이션 20261031090000_profile_avatar 작성
 - /signup/auth-complete 삭제할지 정하기
 - /card-demo 정리 (홈은 더 이상 안 씀, 페이지만 남음)
