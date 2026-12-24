@@ -7,7 +7,7 @@
 - 목록은 .env.example, 실제 값은 .env.local (git에 안 올라감)
 - NEXT_PUBLIC_SUPABASE_URL: 공개 가능, Vercel Config
 - NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 공개 가능, Vercel Config
-- SUPABASE_SECRET_KEY: 비공개 (RLS 우회 키), Vercel Secret (아직 Vercel에 안 넣음)
+- SUPABASE_SECRET_KEY: 비공개 (RLS 우회 키), Vercel Secret (넣어 둠, 2026-12-24 확인)
 - CRON_SECRET: 비공개, Vercel Secret
 - DISCORD_WEBHOOK_URL: 비공개, 새 검수 요청 알림용 디스코드 웹훅 (src/lib/discord.ts, 서버에서만), Vercel에도 넣어야 함
 - KOBIS_API_KEY: 비공개, 영화진흥위원회 오픈API 키 (kobis.or.kr/kobisopenapi), Vercel에도 넣어야 함

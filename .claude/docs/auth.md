@@ -39,7 +39,7 @@
 
 ## 회원가입 (이메일)
 
-1. /signup SignupForm -> checkSignupEmail: 형식 · 중복 확인만 (메일 안 보냄)
+1. /signup SignupForm -> checkSignupEmail: 형식 · 중복 확인만 (메일 안 보냄). 가입 여부 함수는 서버(admin-client)만 부를 수 있음 (supabase.md)
 2. 약관 시트 AgreementSheet -> sendSignupCode: 필수 항목(만 14세 이상 · 필수 약관) 아니면 서버에서 거부 (만 14세는 확인만 하고 DB에는 안 남김, 소셜 가입 agreeToTerms도 같음), 성공하면 토스트 + /signup/verify?email=...&marketing=1
 3. /signup/verify VerifyForm -> verifySignupCode: verifyOtp로 로그인 + record_signup_agreements. redirect 안 하고 AuthSuccess 애니메이션 1.5초 뒤 router.replace("/signup/password")
 4. /signup/password PasswordForm((auth)/_components, 재설정과 같이 씀) -> setPassword: 8~20자, 숫자 · 특수문자 (passwordRules로 체크 표시)
@@ -140,6 +140,7 @@
 
 ## 할 일
 
+- 로그인 없이 둘러보기: 비로그인도 들어올 수 있게 열고, 마이페이지 등 로그인이 필요한 페이지에서만 "로그인할까요?"를 물어봄 (product.md 로그인 없이 둘러보기). 위 "상태별 접근"의 비로그인 줄이 바뀜
 - 소셜 로그인 실제 테스트: Kakao 로그인 확인됨, Google(Test users 계정) · 가입 끝까지(약관 → 닉네임 → 홈) 확인 남음
 - 비밀번호 재설정: 메일 템플릿 · 실제 메일 도착은 끝 (2026-12-23), 번호 입력 -> 새 비밀번호 저장까지 확인 · 소셜 계정 이메일 안내 확인(지금 DB에 소셜 계정이 없어서 못 봄). db push는 끝 (2026-12-15)
 - DB 닉네임 제약 2자: 마이그레이션 20261031090000_profile_avatar 작성

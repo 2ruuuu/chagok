@@ -20,7 +20,11 @@ import ticketReading from "@/assets/imgs/ticket-reading.png";
 import Button from "@/components/button/Button";
 import Toast from "@/components/toast/Toast";
 import { cn } from "@/lib/cn";
-import { MIN_IMAGE_SHORT_SIDE, NETWORK_ERROR } from "../_constants";
+import {
+  DAILY_RECOGNIZE_LIMIT,
+  MIN_IMAGE_SHORT_SIDE,
+  NETWORK_ERROR,
+} from "../_constants";
 import {
   getMockRecognizeResult,
   MOCK_RECOGNIZE_MS,
@@ -147,7 +151,7 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
   } | null>(null);
   // 중복 · 자동 인증이 어려운 티켓의 인식 결과 (안내 문구 · 확인 요청에 씀)
   const [duplicateMine, setDuplicateMine] = useState<
-    "pending" | "approved" | null
+    "pending" | "approved" | "issued" | null
   >(null);
   const [unsupported, setUnsupported] = useState<{
     ticketId: string;
@@ -476,6 +480,29 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
     );
   }
 
+  // 이미 카드를 받은 회차 (같은 티켓의 다른 좌석을 올린 경우도)
+  if (view === "duplicate" && duplicateMine === "issued") {
+    return (
+      <VerifyNotice
+        icon={TicketCheckIcon}
+        title="이미 카드를 받은 회차예요"
+        description={
+          <>
+            같은 회차는 한 사람이 카드 한 장만 받을 수 있어요.
+            <br />
+            같이 본 친구는 친구 계정으로 인증해 주세요.
+          </>
+        }
+        onBack={backToStart}
+        actions={
+          <Button type="button" onClick={backToStart}>
+            확인
+          </Button>
+        }
+      />
+    );
+  }
+
   // 다시 올린 내 티켓: 확인 중이거나, 확인이 끝나 카드를 받을 수 있음 (둘 다 홈 "확인 중인 티켓"에 있음)
   if (view === "duplicate" && duplicateMine) {
     return (
@@ -567,6 +594,28 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
               className="fixed inset-x-0 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-5"
             />
           </>
+        }
+      />
+    );
+  }
+
+  if (view === "limited") {
+    return (
+      <VerifyNotice
+        icon={ScanIcon}
+        title="오늘은 더 인증할 수 없어요"
+        description={
+          <>
+            티켓 사진은 하루에 {DAILY_RECOGNIZE_LIMIT}번까지 올릴 수 있어요.
+            <br />
+            내일 다시 인증해 주세요.
+          </>
+        }
+        onBack={backToStart}
+        actions={
+          <Button type="button" onClick={() => router.replace("/")}>
+            홈으로 가기
+          </Button>
         }
       />
     );

@@ -9,13 +9,14 @@ import { createClient } from "@/lib/supabase/server";
 
 const requestSchema = z.object({
   ticketId: z.uuid(),
-  /** 좌석이 여러 개일 때 고른 좌석. 고르지 않고 요청하면 null (검수에서 정함) */
+  /** 좌석이 여러 개일 때 고른 좌석. 고를 화면이 없는 티켓(사진만 접수)이면 null (검수에서 정함) */
   seat: z.string().nullable(),
   /** 자동 인증 티켓인데 "정보가 다른가요?"에서 요청함 */
   reported: z.boolean(),
 });
 
 const EXPIRED_ERROR = "인증 시간이 지났어요. 티켓을 다시 찍어 주세요.";
+const SEAT_REQUIRED_ERROR = "내 좌석을 골라 주세요.";
 
 // 디스코드 알림용 (검수할 때 바로 읽히게)
 const REASON_LABELS: Record<string, string> = {
@@ -56,7 +57,9 @@ export async function requestTicketReview(input: {
   const admin = createAdminClient();
   const { data: ticket, error: selectError } = await admin
     .from("tickets")
-    .select("id, status, hold_expires_at, seats, review_reason, movie_title")
+    .select(
+      "id, status, hold_expires_at, seats, seat, movie_id, screened_at, review_reason, movie_title",
+    )
     .eq("id", ticketId)
     .eq("user_id", user.id)
     .maybeSingle();
@@ -79,6 +82,17 @@ export async function requestTicketReview(input: {
   const seats: string[] = ticket.seats ?? [];
   if (seat !== null && !seats.includes(seat)) {
     return { error: "잘못된 요청이에요." };
+  }
+  // 확인 화면을 거친 티켓(영화 · 상영일시 있음)은 좌석을 골라야 지문이 잡힘
+  const hasConfirmScreen =
+    ticket.movie_id !== null && ticket.screened_at !== null;
+  if (
+    hasConfirmScreen &&
+    seats.length > 1 &&
+    seat === null &&
+    ticket.seat === null
+  ) {
+    return { error: SEAT_REQUIRED_ERROR };
   }
 
   const reasons = [
@@ -139,7 +153,7 @@ const ISSUE_ERRORS: Record<string, string> = {
   ticket_not_found: EXPIRED_ERROR,
   ticket_expired: EXPIRED_ERROR,
   needs_review: "직접 확인이 필요한 티켓이에요. 확인을 요청해 주세요.",
-  invalid_seat: "내 좌석을 골라 주세요.",
+  invalid_seat: SEAT_REQUIRED_ERROR,
   already_issued: "이미 카드를 받은 티켓이에요.",
 };
 

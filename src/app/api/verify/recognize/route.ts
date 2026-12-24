@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+import { DAILY_RECOGNIZE_LIMIT } from "@/app/verify/_constants";
 import type { RecognizeResult } from "@/app/verify/_stores/useVerifyStore";
 import { createAdminClient } from "@/lib/supabase/admin-client";
 import { createClient } from "@/lib/supabase/server";
@@ -51,20 +52,20 @@ const errorResponse = (status: number, error: string) =>
 const result = (body: RecognizeResult) => NextResponse.json(body);
 
 /**
- * 중복으로 막힌 티켓이 아직 카드를 안 받은 내 티켓이면 그 상태 (안내 문구가 달라짐).
+ * 중복으로 막힌 게 내 티켓 때문이면 그 상태 (안내 문구가 달라짐). 좌석은 안 봄: 한 사람은 같은 회차에 한 장만.
+ * pending: 확인 중 / approved: 확인이 끝나 카드를 받을 수 있음 / issued: 이미 카드를 받은 회차
  * 조회가 실패하면 일반 중복 안내로
  */
-const findMyOpenTicket = async (
+const findMyTicket = async (
   admin: SupabaseClient,
   userId: string,
   ticket: {
     chain: string | null;
     theater: string | null;
     screenedAt: Date | null;
-    seats: string[];
     bookingNumber: string | null;
   },
-): Promise<"pending" | "approved" | undefined> => {
+): Promise<"pending" | "approved" | "issued" | undefined> => {
   const { data, error } = await admin
     .from("tickets")
     .select(
@@ -73,7 +74,6 @@ const findMyOpenTicket = async (
     .eq("user_id", userId)
     .in("status", ["pending", "verified"])
     .eq("chain", ticket.chain ?? "")
-    .in("seat", ticket.seats)
     .overrideTypes<
       {
         status: "pending" | "verified";
@@ -97,13 +97,16 @@ const findMyOpenTicket = async (
       (row.theater === ticket.theater &&
         row.screened_at !== null &&
         Date.parse(row.screened_at) === ticket.screenedAt?.getTime()) ||
+      // 3사 외는 극장까지 같아야 같은 예매 (DB 예매번호 지문과 같은 기준)
       (ticket.bookingNumber !== null &&
-        row.booking_number === ticket.bookingNumber),
+        row.booking_number === ticket.bookingNumber &&
+        (ticket.chain !== "etc" || row.theater === ticket.theater)),
   );
+  if (mine.length === 0) return undefined;
   if (mine.some((row) => row.status === "pending")) return "pending";
   return mine.some((row) => isEmpty(row.cards) && isEmpty(row.reviews))
     ? "approved"
-    : undefined;
+    : "issued";
 };
 
 export async function POST(request: Request) {
@@ -114,6 +117,20 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return errorResponse(401, "로그인이 필요해요.");
+
+  // proxy는 /api의 가입 완료를 안 봄 -> 약관에 동의하지 않은 계정의 사진이 AI 업체로 가지 않게 여기서 확인
+  const profile = await supabase
+    .from("profiles")
+    .select("nickname, terms_agreed_at")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (profile.error) {
+    console.error("[verify/recognize] 프로필 조회 실패", profile.error);
+    return errorResponse(500, "잠시 후 다시 시도해 주세요.");
+  }
+  if (!profile.data?.nickname || !profile.data.terms_agreed_at) {
+    return errorResponse(403, "가입을 먼저 끝내 주세요.");
+  }
 
   const formData = await request.formData().catch(() => null);
   const file = formData?.get("image");
@@ -127,6 +144,18 @@ export async function POST(request: Request) {
   }
   const mediaType = file.type;
   const image = Buffer.from(await file.arrayBuffer());
+
+  // 횟수는 인식 전에 셈 (취소 · 실패해도 AI 비용은 들어서 돌려주지 않음)
+  const admin = createAdminClient();
+  const quota = await admin.rpc("use_recognize_quota", {
+    p_user_id: user.id,
+    p_limit: DAILY_RECOGNIZE_LIMIT,
+  });
+  if (quota.error) {
+    console.error("[verify/recognize] 횟수 확인 실패", quota.error);
+    return errorResponse(500, "잠시 후 다시 시도해 주세요.");
+  }
+  if (quota.data !== true) return result({ status: "limited" });
 
   let extracted: ExtractedTicket;
   try {
@@ -214,7 +243,6 @@ export async function POST(request: Request) {
     extracted.confidence === "low" && "low_confidence",
   ].filter((reason): reason is string => typeof reason === "string");
 
-  const admin = createAdminClient();
   const now = new Date();
 
   // 영화는 movies에 1행씩 (카드 · 관람 리뷰가 참조). 이미 있으면 최신 정보로 덮어씀
@@ -287,43 +315,39 @@ export async function POST(request: Request) {
   const duplicateResult = async () =>
     result({
       status: "duplicate",
-      mine: await findMyOpenTicket(admin, user.id, {
+      mine: await findMyTicket(admin, user.id, {
         chain,
         theater,
         screenedAt: showtime?.screenedAt ?? null,
-        seats,
         bookingNumber,
       }),
     });
 
-  // 좌석이 여러 개면 좌석을 고를 때 지문을 잡음. 남은 좌석이 하나도 없으면 지금 막음
+  // 좌석이 여러 개면 좌석을 고를 때 지문을 잡음. 이미 인증된 좌석은 확인 화면에서 못 고르게 알려주고,
+  // 남은 좌석이 하나도 없으면 지금 막음
+  let takenSeats: string[] = [];
   if (seats.length > 1 && chain && theater && showtime) {
-    const { count, error } = await admin
+    const { data, error } = await admin
       .from("tickets")
-      .select("id", { count: "exact", head: true })
+      .select("seat")
       .eq("chain", chain)
       .eq("theater", theater)
       .eq("screened_at", showtime.screenedAt.toISOString())
       .in("seat", seats)
-      .in("status", FINGERPRINT_STATUSES);
+      .in("status", FINGERPRINT_STATUSES)
+      .overrideTypes<{ seat: string }[], { merge: false }>();
     if (error) {
       console.error("[verify/recognize] 좌석 중복 확인 실패", error);
       return errorResponse(500, "잠시 후 다시 시도해 주세요.");
     }
-    if ((count ?? 0) >= seats.length) return duplicateResult();
+    takenSeats = data.map((row) => row.seat);
+    if (takenSeats.length >= seats.length) return duplicateResult();
   }
 
   // 원본은 검수 · 이의 제기 근거로 보관 (보관 기한은 ticket-verify.md "업로드")
+  // 기록을 먼저 남기고 사진을 올림: 중간에 끊겨도 매일 정리(daily-cleanup)가 image_path로 사진을 찾아 지울 수 있게
   const ticketId = crypto.randomUUID();
   const imagePath = `${user.id}/${ticketId}.${EXTENSIONS[mediaType]}`;
-  const upload = await admin.storage
-    .from(BUCKET)
-    .upload(imagePath, image, { contentType: mediaType });
-  if (upload.error) {
-    console.error("[verify/recognize] 이미지 저장 실패", upload.error);
-    return errorResponse(500, "잠시 후 다시 시도해 주세요.");
-  }
-
   const insert = await admin.from("tickets").insert({
     id: ticketId,
     user_id: user.id,
@@ -344,10 +368,26 @@ export async function POST(request: Request) {
     hold_expires_at: new Date(now.getTime() + HOLD_MS).toISOString(),
   });
   if (insert.error) {
-    await admin.storage.from(BUCKET).remove([imagePath]);
-    // 지문 unique에 걸림 = 누가 이미 인증했거나 인증 중인 티켓 (동시 요청 포함)
+    // 지문 unique에 걸림 = 누가 이미 인증했거나 인증 중인 티켓, 또는 내가 이미 인증한 회차 (동시 요청 포함)
     if (insert.error.code === "23505") return duplicateResult();
     console.error("[verify/recognize] tickets 기록 실패", insert.error);
+    return errorResponse(500, "잠시 후 다시 시도해 주세요.");
+  }
+
+  const upload = await admin.storage
+    .from(BUCKET)
+    .upload(imagePath, image, { contentType: mediaType });
+  if (upload.error) {
+    console.error("[verify/recognize] 이미지 저장 실패", upload.error);
+    // 지문만 풀어 줌. 응답만 실패하고 사진은 올라갔을 수 있어서 image_path는 남겨 둠 (30일 뒤 정리)
+    const release = await admin
+      .from("tickets")
+      .update({ status: "released" })
+      .eq("id", ticketId)
+      .eq("status", "holding");
+    if (release.error) {
+      console.error("[verify/recognize] 임시 상태 해제 실패", release.error);
+    }
     return errorResponse(500, "잠시 후 다시 시도해 주세요.");
   }
 
@@ -370,6 +410,7 @@ export async function POST(request: Request) {
     screen,
     screenedAt: showtime.screenedAt,
     seats,
+    takenSeats,
     seat,
     needsReview: reviewReasons.length > 0,
   });

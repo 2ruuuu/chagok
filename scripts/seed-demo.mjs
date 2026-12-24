@@ -35,7 +35,6 @@ const AUTH_OPTIONS = {
   auth: { persistSession: false, autoRefreshToken: false },
 };
 const admin = createClient(SUPABASE_URL, SECRET_KEY, AUTH_OPTIONS);
-const anon = createClient(SUPABASE_URL, PUBLISHABLE_KEY, AUTH_OPTIONS);
 
 // ───────────── 데모 내용 ─────────────
 
@@ -510,7 +509,7 @@ const main = async () => {
   const targetId = await findUserId(TARGET_EMAIL);
   if (!targetId) throw new Error("이 이메일로 가입한 계정이 없어요.");
   const registered = await must(
-    anon.rpc("is_email_registered", { p_email: TARGET_EMAIL }),
+    admin.rpc("is_email_registered", { p_email: TARGET_EMAIL }),
   );
   if (!registered) {
     throw new Error("가입(닉네임 설정)이 끝나지 않은 계정이에요.");

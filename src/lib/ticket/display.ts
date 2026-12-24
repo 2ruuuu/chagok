@@ -89,6 +89,8 @@ export const buildRecognizedTicket = (input: {
   screen: string | null;
   screenedAt: Date;
   seats: string[];
+  /** 좌석이 여러 개일 때 이미 인증된 좌석 (확인 화면에서 못 고름) */
+  takenSeats?: string[];
   seat: string | null;
   needsReview: boolean;
 }): RecognizedTicket => ({
@@ -115,6 +117,7 @@ export const buildRecognizedTicket = (input: {
   screen: input.screen ?? "",
   ...showtimeParts(input.screenedAt),
   seats: input.seats,
+  takenSeats: input.takenSeats ?? [],
   seat: input.seat ?? "",
   needsReview: input.needsReview,
   // 카드 발급 때 정함

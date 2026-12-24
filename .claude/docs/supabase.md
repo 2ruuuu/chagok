@@ -72,10 +72,16 @@ tickets (20261122093000)
 
 - 티켓 인증 시도 1건 = 1행, 사용자는 본인 것 select만 · insert/update는 admin-client만
 - status: holding(3사 임시 30분) · pending(검수) · verified · rejected · released(임시 해제)
-- 지문 unique (holding · pending · verified끼리만): (chain, theater, screened_at, seat), (chain, booking_number, seat) -> 겹치면 23505
+- 지문 unique (holding · pending · verified끼리만): (chain, theater, screened_at, seat), (chain, booking_number, seat + 3사 외는 theater) -> 겹치면 23505
+- 한 사람 한 회차 unique (20261224090000): (user_id, chain, theater, screened_at) 2026-12-24부터 만든 것만, (user_id, chain, booking_number + 3사 외는 theater) -> 겹치면 23505
 - 값은 서버가 정규화해서 넣음, verified는 기본 지문 값이 다 있어야 함 (check)
 - user_id on delete set null (탈퇴해도 지문 유지), 행은 지우지 않음
 - movie_id: 인식 때 영화를 찾으면 연결 (20261122110000)
+
+recognize_usage (20261224090000)
+
+- 티켓 인식 하루 횟수, 한 사람 1행: used_on(KST 날짜) · used_count. 날이 바뀌면 덮어써서 기록이 안 쌓임, 탈퇴하면 같이 삭제
+- 정책 · grant 없음 -> use_recognize_quota로만 읽고 씀
 
 movies (20261122110000)
 
@@ -142,9 +148,10 @@ rankings · ranking_runs (20261123090000)
 
 ## RPC
 
-- is_email_registered(p_email): 가입 완료된 이메일인지 (닉네임까지 있어야 완료), anon · authenticated 호출 가능
-- email_login_method(p_email) (20261215100000): 비밀번호 재설정용 로그인 방법, anon · authenticated 호출 가능
+- is_email_registered(p_email): 가입 완료된 이메일인지 (닉네임까지 있어야 완료), service_role만 (20261224090000, 앱 서버 액션이 admin-client로 부름. 브라우저 키로 대량 조회하는 걸 막음)
+- email_login_method(p_email) (20261215100000): 비밀번호 재설정용 로그인 방법, service_role만 (위와 같음)
   - null = 가입 완료된 계정 없음(is_email_registered와 같은 기준), email = 비밀번호 있음, kakao · google = 비밀번호 없는 소셜 계정
+- use_recognize_quota(p_user_id, p_limit) (20261224090000): 오늘 인식 횟수를 하나 쓰고 true, 다 썼으면 false, service_role만
 - issue_card(p_ticket_id, p_user_id, p_seat, p_rating, p_review, p_memo): 카드 발급, service_role만 (앱 서버가 세션에서 user id 꺼내 호출)
   - 티켓 verified 확정(좌석 포함) + reviews + cards를 한 트랜잭션으로, 반환 card_id · certificate_id
   - 발급 가능: holding(30분 안 · review_reason 없음) 또는 verified인데 카드 없음(검수 승인)
@@ -157,7 +164,7 @@ rankings · ranking_runs (20261123090000)
   - 새 날이면 지금 순위를 prev_rank로 넘김, 같은 기준으로 다시 돌리면(수동) prev_rank · prev_counted_until 그대로 (변화가 0으로 안 바뀌게)
 - get_movie_rating(p_tmdb_id) (20261212090000): 영화 상세 관람객 평점, anon · authenticated 호출 가능
   - reviews를 movies.tmdb_id로 묶어 average(소수 첫째 자리, 없으면 null) · review_count만 반환 (누가 몇 점인지는 안 보임), 닉네임 없는 사람은 뺌 (목록과 개수 맞춤)
-- get_movie_reviews(p_tmdb_id, p_sort, p_limit, p_offset) (20261212100000): 실관람 리뷰 목록, anon · authenticated 호출 가능
+- get_movie_reviews(p_tmdb_id, p_sort, p_limit, p_offset) (20261212100000): 실관람 리뷰 목록, authenticated만 (20261224090000에서 anon을 뺌, 처리방침 "로그인한 다른 회원에게 보여요")
   - id · nickname · avatar_path · rating · body · created_at · like_count · liked(내가 공감했는지, 비로그인 false), user_id는 안 내보냄
   - p_sort: latest · likes · rating_desc · rating_asc (같으면 최신순), limit 최대 50
 - update_card_review(p_card_id, p_rating, p_body) · update_card_memo(p_card_id, p_memo) (20261220090000): 관람 리뷰 · 카드 메모 수정, authenticated만

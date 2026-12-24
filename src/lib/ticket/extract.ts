@@ -139,7 +139,10 @@ export const isAcceptedScreen = (extracted: ExtractedTicket) =>
 
 export type ImageMediaType = "image/jpeg" | "image/png" | "image/webp";
 
-/** 실패하면 throw (호출한 쪽에서 "연결이 불안정해요"로) */
+/** 응답을 기다리는 시간 (다시 시도까지 합쳐서). 보통 4초 안팎, 인식 API가 30초 안에 끝나야 해서 */
+const EXTRACT_TIMEOUT_MS = 15_000;
+
+/** 실패 · 시간 초과면 throw (호출한 쪽에서 "지금은 티켓을 읽을 수 없어요"로) */
 export const extractTicket = async (
   image: Buffer,
   mediaType: ImageMediaType,
@@ -149,6 +152,7 @@ export const extractTicket = async (
     apiKey: requireEnv(process.env.ANTHROPIC_API_KEY, "ANTHROPIC_API_KEY"),
   });
 
+  const timeout = AbortSignal.timeout(EXTRACT_TIMEOUT_MS);
   const response = await client.messages.create(
     {
       model: MODEL,
@@ -171,7 +175,7 @@ export const extractTicket = async (
         },
       ],
     },
-    { signal },
+    { signal: signal ? AbortSignal.any([signal, timeout]) : timeout },
   );
 
   if (response.stop_reason === "max_tokens") {

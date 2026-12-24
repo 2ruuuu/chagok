@@ -3,6 +3,7 @@
 import type { AuthError } from "@supabase/supabase-js";
 import { RedirectType, redirect } from "next/navigation";
 import type { z } from "zod";
+import { createAdminClient } from "@/lib/supabase/admin-client";
 import { createClient } from "@/lib/supabase/server";
 import { createStatelessClient } from "@/lib/supabase/stateless-client";
 import {
@@ -67,16 +68,17 @@ const codeErrorMessage = (action: string, error: AuthError | null) => {
   return "인증번호를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.";
 };
 
-/** 가입 가능한 이메일인지 확인. 가능하면 null, 아니면 에러 메시지 */
-const checkEmailAvailable = async (
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  email: string,
-) => {
-  const { data: registered, error } = await supabase.rpc(
+/**
+ * 가입 가능한 이메일인지 확인. 가능하면 null, 아니면 에러 메시지.
+ * 가입 여부 함수는 서버만 부를 수 있음 (publishable key로 직접 불러 대량 조회하는 걸 막음) -> admin-client
+ */
+const checkEmailAvailable = async (email: string) => {
+  const { data: registered, error } = await createAdminClient().rpc(
     "is_email_registered",
     { p_email: email },
   );
   if (error) {
+    console.error("[checkEmailAvailable] 가입 여부 조회 실패:", error);
     return "잠시 후 다시 시도해 주세요.";
   }
   if (registered) {
@@ -97,8 +99,7 @@ export async function checkSignupEmail(
     return { error: parseError };
   }
 
-  const supabase = await createClient();
-  return { error: await checkEmailAvailable(supabase, data.email) };
+  return { error: await checkEmailAvailable(data.email) };
 }
 
 /**
@@ -115,13 +116,13 @@ export async function sendSignupCode(
     return { error: parseError };
   }
 
-  const supabase = await createClient();
-
   // [다음]과 발송 사이에 다른 곳에서 가입이 끝났을 수 있으므로 한 번 더 확인
-  const unavailable = await checkEmailAvailable(supabase, data.email);
+  const unavailable = await checkEmailAvailable(data.email);
   if (unavailable) {
     return { error: unavailable };
   }
+
+  const supabase = await createClient();
 
   const { error } = await supabase.auth.signInWithOtp({
     email: data.email,
@@ -356,11 +357,11 @@ export async function sendPasswordResetCode(
     return { error: parseError };
   }
 
-  const supabase = createStatelessClient();
-  const { data: loginMethod, error: methodError } = await supabase.rpc(
-    "email_login_method",
-    { p_email: data.email },
-  );
+  // 가입 방법 함수도 서버만 부를 수 있음 (checkEmailAvailable과 같은 이유)
+  const { data: loginMethod, error: methodError } =
+    await createAdminClient().rpc("email_login_method", {
+      p_email: data.email,
+    });
   if (methodError) {
     console.error("[sendPasswordResetCode] 가입 방법 조회 실패:", methodError);
     return { error: "잠시 후 다시 시도해 주세요." };
@@ -375,6 +376,7 @@ export async function sendPasswordResetCode(
     };
   }
 
+  const supabase = createStatelessClient();
   const { error } = await supabase.auth.resetPasswordForEmail(data.email);
   if (error) {
     if (error.status === 429) {

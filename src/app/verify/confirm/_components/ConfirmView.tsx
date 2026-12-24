@@ -21,11 +21,12 @@ import {
 import { releaseTicket, requestTicketReview } from "../../actions";
 
 const TOAST_DURATION_MS = 2000;
+const SEAT_REQUIRED = "내 좌석을 골라 주세요.";
 
 /**
  * 관람 정보 확인: 서버가 읽은 값을 보여주기만 함 (직접 수정 없음, ticket-verify.md).
  * 다르면 "정보가 다른가요?" 시트에서 다시 찍거나 확인을 요청.
- * 좌석이 여러 개면 내 좌석을 고르고, 검수 대상이면 발급 대신 확인을 요청함.
+ * 좌석이 여러 개면 내 좌석을 고르고(이미 인증된 좌석은 못 고름), 검수 대상이면 발급 대신 확인을 요청함.
  */
 const ConfirmView = () => {
   const router = useRouter();
@@ -89,6 +90,7 @@ const ConfirmView = () => {
         ];
         const hasSeatChoice = ticket.seats.length > 1;
         const seatChosen = ticket.seat !== "";
+        const takenSeats = ticket.takenSeats ?? [];
         // 좌석을 하나도 못 읽은 티켓(자유석 등)은 고를 게 없으니 그대로 확인 요청, 좌석은 검수에서 정함
         const seatMissing = ticket.needsReview && ticket.seats.length === 0;
         const canContinue = (seatChosen || seatMissing) && !requesting;
@@ -165,24 +167,35 @@ const ConfirmView = () => {
                           aria-label="내 좌석"
                           className="flex flex-wrap gap-2"
                         >
-                          {ticket.seats.map((seat) => (
-                            // biome-ignore lint/a11y/useSemanticElements: 칩 모양 라디오라 button으로 만듦
-                            <button
-                              key={seat}
-                              type="button"
-                              role="radio"
-                              aria-checked={ticket.seat === seat}
-                              onClick={() => setSeat(seat)}
-                              className={cn(
-                                "flex h-9 cursor-pointer items-center rounded-full border px-4 font-semibold outline-none focus-visible:outline-2 focus-visible:outline-primary-40",
-                                ticket.seat === seat
-                                  ? "border-primary-40 bg-primary-40 text-static-white"
-                                  : "border-line-normal text-neutral-10",
-                              )}
-                            >
-                              {seat}
-                            </button>
-                          ))}
+                          {ticket.seats.map((seat) => {
+                            const taken = takenSeats.includes(seat);
+                            return (
+                              // biome-ignore lint/a11y/useSemanticElements: 칩 모양 라디오라 button으로 만듦
+                              <button
+                                key={seat}
+                                type="button"
+                                role="radio"
+                                aria-checked={ticket.seat === seat}
+                                aria-label={
+                                  taken
+                                    ? `${seat}, 이미 인증된 좌석`
+                                    : undefined
+                                }
+                                disabled={taken}
+                                onClick={() => setSeat(seat)}
+                                className={cn(
+                                  "flex h-9 cursor-pointer items-center rounded-full border px-4 font-semibold outline-none focus-visible:outline-2 focus-visible:outline-primary-40",
+                                  ticket.seat === seat
+                                    ? "border-primary-40 bg-primary-40 text-static-white"
+                                    : "border-line-normal text-neutral-10",
+                                  taken &&
+                                    "cursor-not-allowed text-neutral-40 line-through",
+                                )}
+                              >
+                                {seat}
+                              </button>
+                            );
+                          })}
                         </div>
                       ) : (
                         ticket.seat || "직접 확인할 때 채워 드려요"
@@ -204,7 +217,12 @@ const ConfirmView = () => {
               )}
               {hasSeatChoice && !seatChosen && (
                 <p className="mt-1 text-center text-caption1 text-neutral-20">
-                  내 좌석을 골라 주세요.
+                  {SEAT_REQUIRED}
+                </p>
+              )}
+              {takenSeats.length > 0 && (
+                <p className="mt-1 text-center text-caption1 text-neutral-20">
+                  줄이 그어진 좌석은 이미 인증됐어요.
                 </p>
               )}
             </main>
@@ -237,7 +255,15 @@ const ConfirmView = () => {
               open={sheetOpen}
               onClose={() => setSheetOpen(false)}
               onRetake={backToStart}
-              onRequestReview={() => requestReview(ticket, !ticket.needsReview)}
+              onRequestReview={() => {
+                // 좌석을 골라야 요청할 수 있음 (서버도 같은 기준)
+                if (hasSeatChoice && !seatChosen) {
+                  setSheetOpen(false);
+                  showToast(SEAT_REQUIRED);
+                  return;
+                }
+                requestReview(ticket, !ticket.needsReview);
+              }}
             />
 
             <Toast

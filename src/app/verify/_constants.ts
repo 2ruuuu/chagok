@@ -13,3 +13,6 @@ export const NETWORK_ERROR = "연결이 불안정해요. 잠시 후 다시 시�
  * 작은 사진의 오독은 지점 · 영화 대조와 확신도에서 걸려 검수로 감 (ticket-verify.md "업로드")
  */
 export const MIN_IMAGE_SHORT_SIDE = 400;
+
+/** 한 계정이 하루(KST)에 티켓 사진을 인식할 수 있는 횟수. 한 번마다 AI 비용이 들어서 (바꾸면 처리방침 "자동화된 결정"도 같이) */
+export const DAILY_RECOGNIZE_LIMIT = 20;
