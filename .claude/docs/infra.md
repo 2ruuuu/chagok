@@ -37,10 +37,11 @@
 ## 메일 (SMTP)
 
 - Supabase Auth 메일(가입 · 비밀번호 재설정 인증번호)은 Resend SMTP로 보냄 (Supabase 대시보드 Authentication SMTP 설정, 코드엔 안 남음)
-- 지금은 도메인 미인증 -> resend.dev 테스트 발송이라 Resend 계정 이메일로만 감, 다른 주소는 실패 (토스트 "인증번호를 보내지 못했어요.")
-- 메일 본문은 대시보드 Authentication > Emails 템플릿, 번호는 {{ .Token }}. 재설정은 Reset Password 템플릿을 씀 (기본은 링크만 있어서 {{ .Token }}으로 바꿔야 함)
+- Resend 도메인: mail.chagokmovie.site (Verified, 2026-12-22 추가). 보내는 주소는 꼭 @mail.chagokmovie.site (@chagokmovie.site는 인증 안 돼서 실패)
+- 보내는 주소가 resend.dev면 테스트 발송이라 Resend 계정 이메일로만 감, 다른 주소는 실패 (토스트 "인증번호를 보내지 못했어요.")
+- 메일 본문은 대시보드 Authentication > Emails 템플릿, 번호는 {{ .Token }}. 재설정은 Reset Password 템플릿을 씀 (2026-12-23 한국어 + {{ .Token }}으로 바꿈, Reset template을 누르면 링크만 있는 기본으로 돌아가니 누르지 않기)
 - 커스텀 SMTP를 쓰면 Supabase 조직 멤버 초대로는 안 풀림 (그건 기본 메일 서버 제한)
-- 출시 전: 도메인을 사서 Resend에서 인증하고, Supabase SMTP 보내는 주소를 그 도메인으로 바꾸기
+- Supabase SMTP: noreply@mail.chagokmovie.site · 이름 "차곡" · smtp.resend.com:465 (2026-12-23 화면 확인). 네이버 주소로 재설정 메일 도착 확인 (2026-12-23)
 - 도메인 이름 · vercel.app 리다이렉트 · 검색엔진 등록은 seo.md
 
 - 랭킹 cron(/api/cron/rankings, 매일 00:00 KST)은 집계 전에 개인정보 보유 기간 정리도 함 (lib/retention/daily-cleanup.ts: 휴지통 카드 · 티켓 사진 · 티켓 정보 · 문의 · 로그인 기록, 실패해도 집계는 함, 로그 [cleanup], privacy.md)

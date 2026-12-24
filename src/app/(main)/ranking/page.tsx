@@ -24,7 +24,7 @@ const RankingPage = async () => {
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId = claimsData?.claims.sub;
 
-  // 지금은 /가 임시 공개라 비로그인 방문도 있음 -> 랭킹은 RLS로 빈 값, 내 정보는 조회 안 함
+  // 지금은 /가 임시 공개라 비로그인 방문도 있음 -> 랭킹은 빈 값, 내 정보는 조회 안 함
   const [ranking, profile, myCards] = await Promise.all([
     getRanking(supabase, userId),
     userId

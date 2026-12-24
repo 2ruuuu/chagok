@@ -4,7 +4,7 @@ import { showtimeParts } from "@/lib/ticket/display";
 
 /**
  * 랭킹 화면 데이터 (rankings · ranking_runs, 매일 00:00 KST 집계).
- * 서버 클라이언트로 부름 (로그인한 사람만 조회 가능). 조회 실패하면 빈 값 + 로그
+ * 서버 클라이언트로 부름 (로그인한 사람만 조회 가능). 비로그인이면 빈 값, 조회 실패하면 에러 화면
  */
 
 /** 화면에 보여줄 순위 (1~3위 시상대 + 그 아래 목록) */
@@ -88,6 +88,9 @@ export const getRanking = async (
   supabase: SupabaseClient,
   userId: string | undefined,
 ): Promise<Ranking> => {
+  // 비로그인은 조회 권한이 없어서(42501) 빈 값. 배포에서는 로그인해야 들어와서 개발 서버에서만 생김
+  if (!userId) return EMPTY;
+
   const [run, list, mine] = await Promise.all([
     supabase
       .from("ranking_runs")
@@ -100,13 +103,11 @@ export const getRanking = async (
       .order("reached_at")
       .limit(RANKING_LIMIT)
       .overrideTypes<RankingRow[], { merge: false }>(),
-    userId
-      ? supabase
-          .from("rankings")
-          .select("rank, card_count, prev_rank")
-          .eq("user_id", userId)
-          .maybeSingle()
-      : Promise.resolve({ data: null, error: null }),
+    supabase
+      .from("rankings")
+      .select("rank, card_count, prev_rank")
+      .eq("user_id", userId)
+      .maybeSingle(),
   ]);
 
   const error = run.error ?? list.error ?? mine.error;
@@ -131,7 +132,7 @@ export const getRanking = async (
       avatarUrl: getAvatarUrl(row.avatar_path),
       change: toRankChange(row.rank, row.prev_rank, hasPrevious),
     })),
-    myUserId: userId ?? null,
+    myUserId: userId,
     me: mine.data
       ? {
           ...(await getMyRank(supabase, mine.data, run.data.ranked_count)),
