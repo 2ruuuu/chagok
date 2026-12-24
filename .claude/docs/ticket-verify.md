@@ -273,7 +273,7 @@
   - 검수: 실제 있던 지점인지 검색으로 확인 -> 표준 이름을 정해 src/constants/theaters.ts CLOSED_THEATERS에 추가 -> 그 이름으로 고쳐서 승인
   - 같은 지점 다음 티켓부터는 자동 인증, 지문도 같은 이름으로 잡혀 중복이 막힘
   - 표기만 다른 현재 지점이면 THEATER_ALIASES에 추가
-  - 최근 폐관 17곳은 기사 · 공지로 확인해 미리 넣음 (CGV 13 · 롯데 1 · 메가박스 3, 2026-11-22)
+  - 최근 폐관 18곳은 기사 · 공지로 확인해 미리 넣음 (CGV 13 · 롯데 2 · 메가박스 3)
   - 폐관 티켓이 많아 24시간 처리가 어려워지면 거절 말고 "확인에 시간이 더 걸릴 수 있어요" 안내를 검토
 
 ## LLM 추출
@@ -281,9 +281,11 @@
 - Claude API (Claude.ai 유료 구독과 별개, Console에서 따로 결제)
 - 샘플 티켓 20~30장 (3사 × 종이 · 모바일)으로 Haiku vs Sonnet 정확도 · 비용 비교 후 결정
 - JSON 스키마로 받기: 체인, 극장, 관, 상영일시, 좌석[], 예매번호, 영화 제목, ticket_count, screen_type, 확신도
-  - screen_type (2026-11-22, is_ticket 대신): paper_ticket · mobile_ticket · booking_detail · payment_history · other 중 고르고, 받을지는 코드가 정함 (isAcceptedScreen, 종이 · 모바일 티켓만)
+  - screen_type (2026-11-22, is_ticket 대신): paper_ticket · mobile_ticket · mobile_ticket_no_code · booking_detail · payment_history · other 중 고르고, 받을지는 코드가 정함 (isAcceptedScreen, 종이 · 모바일 티켓만)
+  - mobile_ticket_no_code (2026-12-24): 앱 티켓 화면인데 입장용 QR · 바코드가 안 보임 -> 거절하지 않고 검수로 (no_entry_code). 취소한 예매일 수도 있어서 자동 인증은 안 함. 예매 완료 · 알림톡 · 예매 목록은 그대로 거절
+  - 롯데 종이 티켓은 영수증 겸용이라 금액 · 결제 수단이 같이 찍힘 -> 종이면 paper_ticket (결제 내역으로 거절하던 것)
   - 바꾼 이유: 같은 CGV 예매 상세 사진이 is_ticket true/false로 오락가락함. 예/아니오보다 종류를 고르게 하고 구분 단서(QR · 바코드 / "티켓을 찾으세요" · 취소기한 · 관람인원)를 줌
-  - TODO: 샘플(예매 상세 · 결제 내역 · 모바일 · 종이)로 scripts/compare-extraction.mjs 다시 돌려서 확인
+  - 샘플 61장으로 돌린 결과는 checks.md
 - 구조화 출력 (output_config.format, json_schema)으로 받음. 강제 tool_choice는 Sonnet 5.5가 지원 안 함
 - 인정하는 화면: 종이 티켓, 앱의 모바일 티켓 화면만. 예약 · 결제 내역 화면은 인정 안 함 (극장 이름 · 로고가 빠져 있고 화면 종류가 늘어남) -> "티켓 화면이 아니에요"
   - CGV 앱 "예매 상세"(예매번호로 극장에서 티켓을 찾으라는 시트)도 막음 (2026-11-22 다시 확인, 극장 · 좌석은 보이지만 예매 후 취소해도 남음). 지시문에 명시

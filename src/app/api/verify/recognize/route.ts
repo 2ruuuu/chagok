@@ -10,10 +10,11 @@ import {
   extractTicket,
   type ImageMediaType,
   isAcceptedScreen,
+  isTicketWithoutCode,
 } from "@/lib/ticket/extract";
 import { findMovie, type MatchedMovie } from "@/lib/ticket/movie";
 import {
-  expandSeat,
+  expandSeats,
   isAutoChain,
   normalizeBookingNumber,
   normalizeChain,
@@ -201,7 +202,7 @@ export async function POST(request: Request) {
       ? screenInTheater(autoChain, extracted.theater)
       : null);
   // 연속 좌석 표기("F열9-10번")는 펼침, 못 읽은 표기는 null
-  const normalizedSeats = extracted.seats.map(expandSeat);
+  const normalizedSeats = expandSeats(extracted.seats);
   const seats = [...new Set(normalizedSeats.flatMap((seat) => seat ?? []))];
   const seat = seats.length === 1 ? seats[0] : null;
   const bookingNumber = normalizeBookingNumber(extracted.reservation_number);
@@ -240,6 +241,7 @@ export async function POST(request: Request) {
     !movie && "movie_not_found",
     seats.length === 0 && "seat_missing",
     normalizedSeats.includes(null) && "seat_unparsed",
+    isTicketWithoutCode(extracted) && "no_entry_code",
     extracted.confidence === "low" && "low_confidence",
   ].filter((reason): reason is string => typeof reason === "string");
 

@@ -166,7 +166,7 @@ export const getMovieInfoOrThrow = async (movieCd: string) => {
 export const searchMovieListOrThrow = async (movieNm: string) => {
   const data = await kobisRequest(
     "/movie/searchMovieList.json",
-    { movieNm, itemPerPage: "20" },
+    { movieNm, itemPerPage: "100" },
     movieListSchema,
     DAY,
   );

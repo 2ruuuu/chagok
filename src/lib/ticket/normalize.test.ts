@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   expandSeat,
+  expandSeats,
   normalizeBookingNumber,
   normalizeChain,
   normalizeSeat,
@@ -36,6 +37,8 @@ describe("normalizeTheater", () => {
     ["CGV 광주터미널", "광주터미널"],
     ["롯데 시네마 월드타워", "월드타워"],
     ["LOTTE CINEMA 월드타워", "월드타워"],
+    ["iOS-코엑스", "코엑스"],
+    ["Android-송도", "송도"],
   ])("%s -> %s", (raw, expected) => {
     expect(normalizeTheater(raw)).toBe(expected);
   });
@@ -306,5 +309,35 @@ describe("pickShowtimeByRelease", () => {
       showtime,
       reason: null,
     });
+  });
+});
+
+describe("expandSeats: 칸이 나뉘어 온 좌석", () => {
+  it.each([
+    [
+      ["D열 9번", "10번"],
+      [["D9"], ["D10"]],
+    ],
+    [
+      ["B1", "C2"],
+      [["B1"], ["C2"]],
+    ],
+    [
+      ["9번", "10번"],
+      [null, null],
+    ],
+    [
+      ["8열 6번", "7번"],
+      [null, null],
+    ],
+  ])("%j -> %j", (raws, expected) => {
+    expect(expandSeats(raws)).toEqual(expected);
+  });
+});
+
+describe("normalizeBookingNumber: 사업자번호", () => {
+  it("사업자번호는 예매번호로 쓰지 않음", () => {
+    expect(normalizeBookingNumber("236-85-01702")).toBeNull();
+    expect(normalizeBookingNumber("9043-530-22874")).toBe("904353022874");
   });
 });

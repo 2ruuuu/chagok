@@ -17,6 +17,10 @@ describe("findTheater", () => {
     ["cgv", "cgv용산아이파크몰", "용산아이파크몰"],
     ["lotte", "롯데시네마 월드타워", "월드타워"],
     ["megabox", "메가박스 코엑스", "코엑스"],
+    ["lotte", "롯데시네마 평촌관", "평촌(범계역)"],
+    ["lotte", "부평", "부평"],
+    ["cgv", "CGV 영등포", "영등포타임스퀘어"],
+    ["megabox", "대구프리미엄만경관", "대구프리미엄만경관"],
   ] as const)("%s: %s -> %s", (chain, raw, expected) => {
     expect(findTheater(chain, raw)).toBe(expected);
   });

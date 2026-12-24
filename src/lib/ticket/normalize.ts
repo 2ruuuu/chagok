@@ -32,10 +32,16 @@ export const normalizeChain = (raw: string | null): Chain | null => {
 const CHAIN_NAME_PATTERN =
   /CGV|LOTTE\s*CINEMA|롯데\s*시네마|MEGABOX|메가박스/gi;
 
+// 메가박스 종이 티켓은 지점 앞에 예매한 기기가 붙음 ("iOS-코엑스", "Android-송도")
+const DEVICE_PREFIX = /^\s*(?:iOS|Android)\s*-\s*/i;
+
 /** 극장: 체인 이름 떼고 지점명만, 공백 제거 ("메가박스 코엑스" -> "코엑스") */
 export const normalizeTheater = (raw: string | null) => {
   if (!raw) return null;
-  const name = raw.replace(CHAIN_NAME_PATTERN, "").replace(/\s/g, "");
+  const name = raw
+    .replace(DEVICE_PREFIX, "")
+    .replace(CHAIN_NAME_PATTERN, "")
+    .replace(/\s/g, "");
   return name || null;
 };
 
@@ -92,8 +98,26 @@ export const expandSeat = (raw: string): string[] | null => {
   return seats;
 };
 
-/** 예매번호: 숫자 · 영문만 (하이픈 · 공백 제거) */
+/**
+ * AI가 준 좌석 칸들을 칸마다 펼침 (못 읽은 칸은 null)
+ * "D열 9번, 10번"이 ["D열 9번", "10번"]으로 나뉘어 오면 숫자만 있는 칸은 앞 칸과 같은 열로
+ */
+export const expandSeats = (raws: string[]): (string[] | null)[] => {
+  let row: string | undefined;
+  return raws.map((raw) => {
+    const isNumberOnly = /^\s*\d{1,3}\s*번?\s*$/.test(raw);
+    const expanded = expandSeat(isNumberOnly && row ? row + raw : raw);
+    row = expanded?.at(-1)?.replace(/\d+$/, "");
+    return expanded;
+  });
+};
+
+// 사업자번호 "236-85-01702". 같은 극장 티켓마다 똑같이 찍혀서 예매번호로 쓰면 남의 티켓과 중복으로 잡힘
+const BUSINESS_NUMBER = /^\s*\d{3}-\d{2}-\d{5}\s*$/;
+
+/** 예매번호: 숫자 · 영문만 (하이픈 · 공백 제거). 사업자번호를 잘못 읽었으면 null */
 export const normalizeBookingNumber = (raw: string | null) => {
+  if (raw && BUSINESS_NUMBER.test(raw)) return null;
   const value = raw?.replace(/[^0-9A-Za-z]/g, "").toUpperCase();
   return value || null;
 };

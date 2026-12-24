@@ -451,6 +451,7 @@ export const CLOSED_THEATERS: Record<AutoChain, string[]> = {
   ],
   lotte: [
     "합정", // 2026-08
+    "부평", // 2026 하반기 (부평역사 · 부평갈산과 다른 지점)
   ],
   megabox: [
     "성수", // 2025-10
@@ -467,6 +468,7 @@ export const CLOSED_THEATERS: Record<AutoChain, string[]> = {
 export const THEATER_ALIASES: Record<AutoChain, Record<string, string>> = {
   cgv: {
     용산: "용산아이파크몰", // 예전 이름 (샘플 종이 티켓)
+    영등포: "영등포타임스퀘어", // 2024년 종이 티켓 표기
   },
   lotte: {},
   megabox: {},

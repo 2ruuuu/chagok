@@ -25,7 +25,7 @@ const normalizeTitle = (title: string) =>
 
 // 제목 앞뒤 괄호에 붙는 상영 표기. 괄호 안이 전부 이 말들일 때만 뗌 (제목의 일부인 괄호는 그대로)
 const FORMAT_WORDS =
-  /디지털|DIGITAL|2D|3D|4DX|MX4D|SUPER4D|수퍼4D|IMAX|아이맥스|SCREENX|스크린X|DOLBYCINEMA|DOLBYVISION|DOLBYATMOS|DOLBY|돌비시네마|돌비비전|돌비애트모스|돌비|ATMOS|애트모스|LASER|레이저|LED|SCREEN|HFR|4K|자막|더빙|우리말|한글|영어|무대인사|시네마톡|GV|재개봉|SUB|DUB/g;
+  /디지털|DIGITAL|2D|3D|4DX|MX4D|SUPER4D|수퍼4D|IMAX|아이맥스|SCREENX|스크린X|DOLBYCINEMA|DOLBYVISION|DOLBYATMOS|DOLBY|돌비시네마|돌비비전|돌비애트모스|돌비|ATMOS|애트모스|LASER|레이저|LED|SCREEN|HFR|4K|자막|더빙|우리말|한글|영어|무대인사|시네마톡|CGV|GV|회원|초청|유료|미리보기|시사회|시사|재개봉|SUB|DUB/g;
 
 /** 괄호 안이 상영 표기뿐인지 */
 const isFormatLabel = (text: string) =>
@@ -37,15 +37,32 @@ const isFormatLabel = (text: string) =>
 /** "오디세이(디지털)" -> "오디세이", "[IMAX] 호프 (자막)" -> "호프". 뗄 게 없으면 그대로 */
 export const stripFormatLabels = (title: string) => {
   const stripped = title
-    // 메가박스 "[025] 반짝이는 박수 소리"의 번호
-    .replace(/^\s*\[\d{3}\]/, "")
+    // 메가박스 "[025] 반짝이는 박수 소리"의 번호, "[F] 큐어"의 표시
+    .replace(/^\s*\[(?:\d{3}|F)\]/, "")
+    // 기획전 이름: 롯데 "애니열전 늑대아이", CGV "괴인(경기인디시네마 PICK)"
+    .replace(/^\s*애니열전\s+/, "")
+    .replace(/\([^()]*PICK\)/i, " ")
     .replace(/\(([^()]*)\)|\[([^[\]]*)\]/g, (whole, round, square) =>
       isFormatLabel(round ?? square) ? " " : whole,
+    )
+    // 괄호 없이 뒤에 붙은 표기: "조커-디지털(자막)", "Thor: The Dark World_4DX 3D"
+    .replace(/[-_]([^-_]+)$/, (whole, label) =>
+      isFormatLabel(label) ? " " : whole,
     )
     .replace(/\s+/g, " ")
     .trim();
   return stripped || title;
 };
+
+/**
+ * KOBIS에 보낼 검색어. KOBIS는 적힌 글자가 그대로 들어간 제목만 찾아서 기호가 다르면 빈 결과가 옴
+ * ("달짝지근해-7510" <-> "달짝지근해: 7510") -> 기호로 나눈 조각 중 가장 긴 것으로 넓게 찾고, 고르는 건 pickCandidate가 전체 제목으로
+ */
+const longestPart = (title: string) =>
+  title
+    .split(/[\p{P}\p{S}]+/u)
+    .map((part) => part.trim())
+    .reduce((longest, part) => (part.length > longest.length ? part : longest));
 
 /** YYYYMMDD -> YYYY-MM-DD */
 const toIsoDate = (value: string) =>
@@ -98,12 +115,19 @@ export const findMovie = async (
   title: string,
   watchedDate: string,
 ): Promise<MatchedMovie | null> => {
-  // 적힌 그대로 먼저 찾고, 없으면 상영 표기를 떼고 한 번 더
-  const names = new Set([title, stripFormatLabels(title)]);
+  // 적힌 그대로 -> 상영 표기를 떼고 -> 기호로 나눈 조각으로 넓게 (셋 다 전체 제목이 같아야 인정)
+  const stripped = stripFormatLabels(title);
+  const searches = new Map([
+    [title, title],
+    [stripped, stripped],
+  ]);
+  const part = longestPart(stripped);
+  if (part && !searches.has(part)) searches.set(part, stripped);
+
   let candidate: ReturnType<typeof pickCandidate> | undefined;
-  for (const name of names) {
+  for (const [query, name] of searches) {
     candidate = pickCandidate(
-      await searchMovieListOrThrow(name),
+      await searchMovieListOrThrow(query),
       name,
       watchedDate,
     );

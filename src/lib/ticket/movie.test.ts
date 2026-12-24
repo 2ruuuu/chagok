@@ -129,6 +129,16 @@ describe("stripFormatLabels", () => {
     ["[IMAX] 호프 (자막)", "호프"],
     ["호프(IMAX LASER 2D, 자막)", "호프"],
     ["[025] 반짝이는 박수 소리", "반짝이는 박수 소리"],
+    ["[F] 큐어", "큐어"],
+    ["[무대인사] 1승", "1승"],
+    ["스턴트맨(CGV회원시사)", "스턴트맨"],
+    ["트랜짓(2DGV시사회)", "트랜짓"],
+    ["인생은 아름다워(2DDolby Atmos초청시사회)", "인생은 아름다워"],
+    ["슈퍼배드 4(SCREENX 2D,미리보기 시사)", "슈퍼배드 4"],
+    ["괴인(경기인디시네마 PICK)", "괴인"],
+    ["애니열전 늑대아이", "늑대아이"],
+    ["조커-디지털(자막)", "조커"],
+    ["Thor: The Dark World_4DX 3D", "Thor: The Dark World"],
   ])("%s -> %s", (raw, expected) => {
     expect(stripFormatLabels(raw)).toBe(expected);
   });
@@ -137,6 +147,8 @@ describe("stripFormatLabels", () => {
     ["제목의 일부인 괄호", "버드맨(예기치 못한 무지의 미덕)"],
     ["상영 표기와 다른 말이 섞인 괄호", "호프(디지털 리마스터링 감독판)"],
     ["괄호 밖의 표기", "4DX 이야기"],
+    ["하이픈 뒤가 부제", "탑건-매버릭"],
+    ["괄호 안이 시사회만은 아님", "호프(시사회의 밤)"],
     ["떼면 아무것도 안 남음", "(디지털)"],
   ])("그대로 둠: %s", (_, title) => {
     expect(stripFormatLabels(title)).toBe(title);
@@ -175,13 +187,20 @@ describe("findMovie: 제목 대조", () => {
     expect((await findMovie("Hope", "2026-07-20"))?.kobisCode).toBe("1");
   });
 
-  it("띄어쓰기 · 기호가 달라도 같은 제목으로 봄", async () => {
-    const movies = [
-      { code: "2", title: "달짝지근해: 7510", openDt: "20230815" },
-    ];
-    mockApis(movies, { kobisList: () => kobisList(movies) });
-    const found = await findMovie("달짝지근해-7510", "2023-08-20");
-    expect(found?.kobisCode).toBe("2");
+  it.each([
+    ["달짝지근해-7510", "달짝지근해: 7510"],
+    ["탑건-매버릭(IMAX 2D)", "탑건: 매버릭"],
+    ["명탐정 코난-할로윈의 신부(자막)", "명탐정 코난: 할로윈의 신부"],
+  ])("기호가 달라도 같은 제목으로 봄: %s", async (raw, title) => {
+    mockApis([{ code: "2", title, openDt: "20230815" }]);
+    expect((await findMovie(raw, "2023-08-20"))?.kobisCode).toBe("2");
+  });
+
+  it("조각으로 넓게 찾아도 전체 제목이 다르면 붙이지 않음", async () => {
+    mockApis([{ code: "3", title: "탑건: 다른 이야기", openDt: "20230815" }]);
+    expect(await findMovie("탑건-매버릭", "2023-08-20")).toBeNull();
+    mockApis([{ code: "4", title: "매버릭", openDt: "20230815" }]);
+    expect(await findMovie("탑건-매버릭", "2023-08-20")).toBeNull();
   });
 
   it("일부만 같은 제목에는 붙이지 않음", async () => {

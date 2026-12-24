@@ -30,6 +30,7 @@ const REASON_LABELS: Record<string, string> = {
   movie_not_found: "영화 못 찾음",
   seat_missing: "좌석 없음",
   seat_unparsed: "좌석 표기 못 읽음",
+  no_entry_code: "QR · 바코드 안 보임 (취소한 예매일 수도)",
   low_confidence: "확신도 낮음",
   user_reported: "사용자가 정보 다름 신고",
 };
