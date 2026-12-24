@@ -86,11 +86,8 @@ export const toRankChange = (
 
 export const getRanking = async (
   supabase: SupabaseClient,
-  userId: string | undefined,
+  userId: string,
 ): Promise<Ranking> => {
-  // 비로그인은 조회 권한이 없어서(42501) 빈 값. 배포에서는 로그인해야 들어와서 개발 서버에서만 생김
-  if (!userId) return EMPTY;
-
   const [run, list, mine] = await Promise.all([
     supabase
       .from("ranking_runs")

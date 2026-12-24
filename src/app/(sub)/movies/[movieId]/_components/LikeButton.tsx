@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { unstable_rethrow } from "next/navigation";
 import { useEffect, useState } from "react";
 import HeartEmptyIcon from "@/assets/icons/heart-empty.svg";
 import HeartRedIcon from "@/assets/icons/heart-red.svg";
 import Toast from "@/components/toast/Toast";
 import { toggleReviewLike } from "../actions";
+import LoginDialog from "./LoginDialog";
 
 const TOAST_MS = 2500;
 const NETWORK_ERROR = "연결이 불안정해요. 잠시 후 다시 시도해 주세요.";
@@ -29,7 +29,7 @@ interface LikeButtonProps {
 
 /**
  * 관람 리뷰 공감 (하트 + "공감 1,814"). 누르면 바로 바뀌고(낙관적), 저장에 실패하면 되돌리고 토스트.
- * 비로그인이면 서버 액션이 로그인 화면으로 보냄
+ * 비로그인이면 되돌리고 로그인할지 물어봄 (LoginDialog)
  * useTransition을 안 쓰는 이유: 저장 응답이 늦으면 그동안 다른 화면으로 이동도 같이 멈춤
  */
 const LikeButton = ({ reviewId, liked, count, fetchedAt }: LikeButtonProps) => {
@@ -41,6 +41,7 @@ const LikeButton = ({ reviewId, liked, count, fetchedAt }: LikeButtonProps) => {
   });
   const [isPending, setIsPending] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [asksLogin, setAsksLogin] = useState(false);
 
   useEffect(() => {
     if (!toast) return;
@@ -54,7 +55,7 @@ const LikeButton = ({ reviewId, liked, count, fetchedAt }: LikeButtonProps) => {
       liked: !before.liked,
       count: before.count + (before.liked ? -1 : 1),
     };
-    const revert = (message: string) => {
+    const revert = (message: string | null) => {
       setState(before);
       setToast(message);
     };
@@ -62,11 +63,16 @@ const LikeButton = ({ reviewId, liked, count, fetchedAt }: LikeButtonProps) => {
     setToast(null);
     setIsPending(true);
     try {
-      const { error, savedAt } = await toggleReviewLike(reviewId, next.liked);
-      if (error) revert(error);
+      const { error, savedAt, needsLogin } = await toggleReviewLike(
+        reviewId,
+        next.liked,
+      );
+      if (needsLogin) {
+        revert(null);
+        setAsksLogin(true);
+      } else if (error) revert(error);
       else if (savedAt) savedLikes.set(reviewId, { ...next, savedAt });
-    } catch (caught) {
-      unstable_rethrow(caught); // 비로그인이면 redirect가 에러로 옴
+    } catch {
       revert(NETWORK_ERROR);
     }
     setIsPending(false);
@@ -95,6 +101,7 @@ const LikeButton = ({ reviewId, liked, count, fetchedAt }: LikeButtonProps) => {
         message={toast}
         className="pointer-events-none fixed inset-x-0 bottom-28 z-50 flex justify-center px-5"
       />
+      {asksLogin && <LoginDialog onClose={() => setAsksLogin(false)} />}
     </>
   );
 };

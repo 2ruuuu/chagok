@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import ChevronRightIcon from "@/assets/icons/chevron-right-white.svg";
 import PencilFilledIcon from "@/assets/icons/pencil-filled.svg";
 import SettingIcon from "@/assets/icons/setting-white.svg";
@@ -12,7 +13,6 @@ import { getMyCardCounts } from "@/lib/cards/my-cards";
 import { cn } from "@/lib/cn";
 import { getHasUnreadNotifications } from "@/lib/notifications";
 import { createClient } from "@/lib/supabase/server";
-import { mockProfile } from "@/mocks/profile";
 
 const ICON_LINK_CLASS =
   "flex size-6 items-center justify-center rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-primary-40";
@@ -46,24 +46,23 @@ const MyPage = async () => {
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId = claimsData?.claims.sub;
+  // 비로그인은 proxy가 로그인할지 물어보는 화면을 보여줘서 여기까지 안 옴
+  if (!userId) redirect("/login");
 
-  // /my는 proxy가 로그인한 사람만 들여보냄 (비로그인이면 여기까지 안 옴)
-  // 비로그인(임시 공개 중)이면 목데이터 프로필
-  const { data: profile, error: profileError } = userId
-    ? await supabase
-        .from("profiles")
-        .select("nickname, avatar_path")
-        .eq("id", userId)
-        .maybeSingle()
-    : { data: mockProfile, error: null };
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("nickname, avatar_path")
+    .eq("id", userId)
+    .maybeSingle();
   // 잠깐 실패한 걸 닉네임 · 사진이 없는 것처럼 보이지 않게 에러 화면으로
   if (profileError) {
     throw new Error(`프로필 조회 실패: ${profileError.message}`);
   }
 
-  const { cardCount, memoCount: commentCount } = userId
-    ? await getMyCardCounts(supabase, userId)
-    : { cardCount: 0, memoCount: 0 };
+  const { cardCount, memoCount: commentCount } = await getMyCardCounts(
+    supabase,
+    userId,
+  );
 
   const hasUnreadNotifications = await getHasUnreadNotifications();
 

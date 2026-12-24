@@ -2,8 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import chagokLogo from "@/assets/imgs/chagok-logo.png";
 import { buttonVariants } from "@/components/button/Button";
+import { safeNextPath } from "@/lib/login-next";
 
-const CompletePage = () => {
+/** [시작하기]: 가입하기 전에 가려던 화면(?next=, 닉네임 저장이 signup-next.ts에서 꺼내 붙임, 없으면 홈) */
+const CompletePage = async ({
+  searchParams,
+}: PageProps<"/signup/complete">) => {
+  const next = safeNextPath((await searchParams).next);
+
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
@@ -20,7 +26,7 @@ const CompletePage = () => {
           </h1>
         </div>
       </div>
-      <Link href="/" replace className={buttonVariants()}>
+      <Link href={next} replace className={buttonVariants()}>
         시작하기
       </Link>
     </div>

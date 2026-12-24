@@ -1,17 +1,15 @@
+import { redirect } from "next/navigation";
 import PageHeader from "@/components/page-header/PageHeader";
 import { getMyCardCounts } from "@/lib/cards/my-cards";
 import { createClient } from "@/lib/supabase/server";
 import WithdrawForm from "./_components/WithdrawForm";
-
-/** TODO: 임시. 설정이 로그인 없이 열려 있는 동안 비로그인 화면 확인용 (proxy.ts 임시 공개 정리할 때 같이 삭제) */
-const MOCK_RECORD = { cardCount: 8, rank: 118 };
 
 /** 사라지는 기록: 모은 카드(휴지통 빼고, 마이의 보유 카드와 같은 수) · 마지막 집계 순위(없으면 null) */
 const getMyRecord = async () => {
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId = claimsData?.claims.sub;
-  if (!userId) return MOCK_RECORD;
+  if (!userId) redirect("/login");
 
   const [{ cardCount }, ranking] = await Promise.all([
     getMyCardCounts(supabase, userId),

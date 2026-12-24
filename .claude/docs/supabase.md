@@ -164,7 +164,7 @@ rankings · ranking_runs (20261123090000)
   - 새 날이면 지금 순위를 prev_rank로 넘김, 같은 기준으로 다시 돌리면(수동) prev_rank · prev_counted_until 그대로 (변화가 0으로 안 바뀌게)
 - get_movie_rating(p_tmdb_id) (20261212090000): 영화 상세 관람객 평점, anon · authenticated 호출 가능
   - reviews를 movies.tmdb_id로 묶어 average(소수 첫째 자리, 없으면 null) · review_count만 반환 (누가 몇 점인지는 안 보임), 닉네임 없는 사람은 뺌 (목록과 개수 맞춤)
-- get_movie_reviews(p_tmdb_id, p_sort, p_limit, p_offset) (20261212100000): 실관람 리뷰 목록, authenticated만 (20261224090000에서 anon을 뺌, 처리방침 "로그인한 다른 회원에게 보여요")
+- get_movie_reviews(p_tmdb_id, p_sort, p_limit, p_offset) (20261212100000): 실관람 리뷰 목록, anon · authenticated (20261224090000에서 anon을 뺐다가 로그인 없이 둘러보기로 20261224100000에서 다시 넣음)
   - id · nickname · avatar_path · rating · body · created_at · like_count · liked(내가 공감했는지, 비로그인 false), user_id는 안 내보냄
   - p_sort: latest · likes · rating_desc · rating_asc (같으면 최신순), limit 최대 50
 - update_card_review(p_card_id, p_rating, p_body) · update_card_memo(p_card_id, p_memo) (20261220090000): 관람 리뷰 · 카드 메모 수정, authenticated만

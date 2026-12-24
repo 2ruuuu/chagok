@@ -1,6 +1,22 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import {
+  BROWSE_COOKIE,
+  BROWSE_COOKIE_MAX_AGE,
+  BROWSE_HREF,
+  LOGIN_REQUIRED_PATH,
+} from "@/constants/browse";
 import { getSupabaseEnv } from "@/lib/env";
+
+/**
+ * 로그인 없이 둘러보는 화면 (product.md 로그인 없이 둘러보기).
+ * 여기에도 아래 PUBLIC_*에도 없는 화면은 로그인할지 물어봄 -> 새 화면은 기본이 막힘
+ */
+const BROWSE_PATHS = [
+  "/movies", // 영화 상세 · 실관람 리뷰 · 인기 영화 · 곧 개봉
+  "/search",
+  "/collection/tiers", // 테두리 가이드
+];
 
 /** 로그인 없이 접근 가능한 경로 */
 const PUBLIC_PATHS = [
@@ -10,8 +26,6 @@ const PUBLIC_PATHS = [
   "/api/cron", // 랭킹 집계 cron
   "/welcome", // 랜딩 (탈퇴 완료 화면에서 여기로 보냄)
   "/withdrawn", // 탈퇴 완료 (계정이 이미 없음)
-  // 임시: 개발 서버에서만 모든 화면을 로그인 없이 봄 (배포에는 안 들어감)
-  ...(process.env.NODE_ENV === "development" ? [""] : []),
 ];
 
 /**
@@ -44,6 +58,9 @@ const SESSION_SIGNUP_STEP_PATHS = ["/signup/password", "/signup/nickname"];
 const matchesPrefix = (pathname: string, path: string) =>
   pathname === path || pathname.startsWith(`${path}/`);
 
+const isBrowsePath = (pathname: string) =>
+  BROWSE_PATHS.some((path) => matchesPrefix(pathname, path));
+
 const isOpenDocumentPath = (pathname: string) =>
   OPEN_DOCUMENT_PATHS.some((path) => matchesPrefix(pathname, path));
 
@@ -55,9 +72,10 @@ const isPublicPath = (pathname: string) =>
 /**
  * proxy.ts에서 매 요청마다 호출.
  * 1. Supabase 세션 쿠키 갱신
- * 2. 비로그인 사용자 → /login (/는 주소 그대로 랜딩)
+ * 2. 비로그인 사용자 → 둘러보는 화면은 그대로, 나머지는 주소 그대로 로그인할지 물어보는 화면
+ *    /는 처음엔 랜딩, 둘러보기를 시작한 브라우저(쿠키)는 홈
  * 3. 로그인했지만 가입 미완료(닉네임 또는 약관 동의 없음) 사용자 → 남은 가입 단계로
- * 4. 가입 완료 사용자가 /login, /signup 단계에 오면 → /
+ * 4. 가입 완료 사용자가 /login, /login-required, /signup 단계에 오면 → /
  */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -100,16 +118,52 @@ export async function updateSession(request: NextRequest) {
     return withSessionCookies(NextResponse.redirect(url));
   };
 
+  /** 주소는 그대로 두고 다른 화면을 보여줌 */
+  const rewriteTo = (url: URL) =>
+    withSessionCookies(NextResponse.rewrite(url, { request }));
+
+  /** 이 브라우저는 둘러보기 시작 -> 다음부터 비로그인 /는 랜딩 대신 홈 */
+  const startBrowsing = (nextResponse: NextResponse) => {
+    if (request.cookies.has(BROWSE_COOKIE)) return nextResponse;
+    nextResponse.cookies.set(BROWSE_COOKIE, "1", {
+      httpOnly: true,
+      secure: request.nextUrl.protocol === "https:",
+      sameSite: "lax",
+      maxAge: BROWSE_COOKIE_MAX_AGE,
+      path: "/",
+    });
+    return nextResponse;
+  };
+
+  // 랜딩 [먼저 둘러보기] · 로그아웃 상태로 연 설치 앱
+  if (pathname === BROWSE_HREF) return startBrowsing(redirectTo("/"));
+
   if (!claims) {
     if (isPublicPath(pathname)) return response;
-    // 검색에 랜딩이 / 주소로 잡히게 리다이렉트 말고 rewrite (seo.md). 서버 액션(POST)은 로그인으로
-    const isRead = request.method === "GET" || request.method === "HEAD";
-    if (pathname === "/" && isRead) {
+    // 링크로 바로 들어온 사람도 앱 안을 보기 시작한 것 -> 홈을 누르면 랜딩이 아니라 홈으로
+    if (isBrowsePath(pathname)) return startBrowsing(response);
+
+    if (matchesPrefix(pathname, "/api")) {
       return withSessionCookies(
-        NextResponse.rewrite(new URL("/welcome", request.url), { request }),
+        NextResponse.json({ error: "로그인이 필요해요." }, { status: 401 }),
       );
     }
-    return redirectTo("/login");
+    // 서버 액션(POST)은 화면을 바꿔 보여줄 수 없어서 로그인으로
+    const isRead = request.method === "GET" || request.method === "HEAD";
+    if (!isRead) return redirectTo("/login");
+
+    if (pathname === "/") {
+      // 검색 로봇은 쿠키를 안 남겨서 늘 랜딩을 봄 (리다이렉트 말고 rewrite, seo.md)
+      return request.cookies.has(BROWSE_COOKIE)
+        ? response
+        : rewriteTo(new URL("/welcome", request.url));
+    }
+    const loginRequired = new URL(LOGIN_REQUIRED_PATH, request.url);
+    loginRequired.searchParams.set(
+      "next",
+      `${pathname}${request.nextUrl.search}`,
+    );
+    return startBrowsing(rewriteTo(loginRequired));
   }
 
   // OAuth 콜백·API·공개 문서는 가입 단계 검사 대상이 아님
@@ -151,6 +205,7 @@ export async function updateSession(request: NextRequest) {
 
   if (
     matchesPrefix(pathname, "/login") ||
+    pathname === LOGIN_REQUIRED_PATH ||
     SIGNUP_STEP_PATHS.includes(pathname)
   ) {
     return redirectTo("/");

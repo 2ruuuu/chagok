@@ -6,8 +6,13 @@ import KakaoIcon from "@/assets/icons/kakao.svg";
 import Button from "@/components/button/Button";
 import { useOauthLogin } from "@/hooks/useOauthLogin";
 
-const OauthLogin = () => {
-  const { signInWithOauth, pendingProvider } = useOauthLogin();
+interface OauthLoginProps {
+  /** 로그인한 뒤 돌아갈 화면 */
+  next: string;
+}
+
+const OauthLogin = ({ next }: OauthLoginProps) => {
+  const { signInWithOauth, pendingProvider } = useOauthLogin(next);
   const isPending = pendingProvider !== null;
 
   return (

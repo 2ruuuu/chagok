@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -15,6 +16,9 @@ import MovieDetailCta from "./_components/MovieDetailCta";
 import MovieDetailHeader from "./_components/MovieDetailHeader";
 import MovieReviewsSection from "./_components/MovieReviewsSection";
 import MovieStats from "./_components/MovieStats";
+
+/** 회원이 쓴 관람 리뷰가 있어서 검색 결과에는 안 나오게 (로그인 없이 볼 수는 있음, privacy.md) */
+export const metadata: Metadata = { robots: { index: false } };
 
 /** 출연은 크레딧 순서대로 3명 (시안) */
 const CAST_COUNT = 3;

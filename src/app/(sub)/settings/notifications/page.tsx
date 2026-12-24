@@ -1,6 +1,6 @@
+import { redirect } from "next/navigation";
 import PageHeader from "@/components/page-header/PageHeader";
 import { createClient } from "@/lib/supabase/server";
-import { mockProfile } from "@/mocks/profile";
 import NotificationSettings, {
   type NotificationSettingValues,
 } from "./_components/NotificationSettings";
@@ -18,12 +18,14 @@ const ServiceNotificationsPage = async () => {
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId = claimsData?.claims.sub;
+  if (!userId) redirect("/login");
 
   // select("*"): db push 전이라 notify_* 칸이 없어도 에러 없이 기본값으로
-  // TODO: 임시. 비로그인(proxy 임시 공개 중)이면 목데이터 프로필
-  const { data: profile, error } = userId
-    ? await supabase.from("profiles").select("*").eq("id", userId).maybeSingle()
-    : { data: mockProfile, error: null };
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", userId)
+    .maybeSingle();
   // 잠깐 실패한 걸 기본값(이벤트 · 혜택은 꺼짐)으로 보이지 않게 에러 화면으로
   if (error) throw new Error(`알림 설정 조회 실패: ${error.message}`);
   const row = (profile ?? {}) as Record<string, unknown>;

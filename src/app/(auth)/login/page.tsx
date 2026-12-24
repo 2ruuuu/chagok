@@ -1,10 +1,13 @@
+import { safeNextPath } from "@/lib/login-next";
 import Bottom from "./_components/Bottom";
 import Header from "./_components/Header";
 import OauthLogin from "./_components/OauthLogin";
 
 const LoginPage = async ({ searchParams }: PageProps<"/login">) => {
   // /auth/callback에서 세션 교환에 실패하거나, 구글/카카오 화면에서 취소하면 ?error=auth
-  const { error } = await searchParams;
+  // ?next=: 로그인한 뒤 돌아갈 화면 (로그인할지 물어보는 화면에서 옴)
+  const { error, next: nextParam } = await searchParams;
+  const next = safeNextPath(nextParam);
 
   return (
     <>
@@ -19,8 +22,8 @@ const LoginPage = async ({ searchParams }: PageProps<"/login">) => {
             소셜 로그인을 완료하지 못했어요. 다시 시도해 주세요.
           </p>
         )}
-        <OauthLogin />
-        <Bottom />
+        <OauthLogin next={next} />
+        <Bottom next={next} />
       </div>
     </>
   );

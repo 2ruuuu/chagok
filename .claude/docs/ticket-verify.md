@@ -339,7 +339,7 @@
   - 목 인식이어도 작은 사진을 고르면 이 화면이 나옴
 - 좌석 선택: 확인 화면에서 좌석이 2개 이상이면 칩(높이 36)으로 고름, 고르기 전엔 버튼 비활성
 - 리뷰 · 메모 공통 입력: _components/TextStep.tsx (BottomCta bottomSpace=44)
-- 홈 "확인 중인 티켓": (main)/_components/PendingTickets.tsx, 목은 (main)/_mocks/home.ts pendingTickets
+- 홈 "확인 중인 티켓": (main)/_components/PendingTickets.tsx, 데이터는 tickets 실데이터 ((main)/_data/pending-tickets.ts)
   - 확인 완료 -> 별점부터 (관람 정보는 목), 확인 중 -> 토스트, 확인 실패 -> /verify
   - 3개까지만 보여줌, 더보기 · 확인 실패 7일 뒤 숨김은 아직
 - 공통 컴포넌트 변경

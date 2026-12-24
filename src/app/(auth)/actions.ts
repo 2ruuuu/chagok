@@ -3,6 +3,7 @@
 import type { AuthError } from "@supabase/supabase-js";
 import { RedirectType, redirect } from "next/navigation";
 import type { z } from "zod";
+import { loginHref, safeNextPath } from "@/lib/login-next";
 import { createAdminClient } from "@/lib/supabase/admin-client";
 import { createClient } from "@/lib/supabase/server";
 import { createStatelessClient } from "@/lib/supabase/stateless-client";
@@ -31,6 +32,7 @@ import {
   verifyPasswordResetCodeSchema,
   verifySignupCodeSchema,
 } from "./schemas";
+import { saveSignupNext, takeSignupNext } from "./signup-next";
 
 /**
  * 액션 결과. 실패하면 error에 화면에 보여줄 메시지, 성공하면 null.
@@ -109,6 +111,8 @@ export async function checkSignupEmail(
  */
 export async function sendSignupCode(
   input: SendSignupCodeInput,
+  /** 가입을 마친 뒤 돌아갈 화면 (/signup?next=). 인증 화면의 재전송은 안 넘김 -> 처음 적은 값 그대로 */
+  next?: string,
 ): Promise<AuthActionResult> {
   // 필수 항목(만 14세 이상 · 필수 약관)이 true가 아니면 여기서 거부 → 동의 없이 메일이 나가지 않음
   const { data, error: parseError } = parse(sendSignupCodeSchema, input);
@@ -135,6 +139,7 @@ export async function sendSignupCode(
     return { error: "인증번호를 보내지 못했어요." };
   }
 
+  if (next !== undefined) await saveSignupNext(next);
   return { error: null };
 }
 
@@ -252,7 +257,7 @@ export async function agreeToTerms(
   return { error: null };
 }
 
-/** 회원가입 5단계(또는 닉네임 변경): 닉네임 저장 → /signup/complete */
+/** 회원가입 5단계(또는 닉네임 변경): 닉네임 저장 → /signup/complete (?next=가입하기 전에 가려던 화면) */
 export async function updateNickname(
   input: UpdateNicknameInput,
 ): Promise<AuthActionResult> {
@@ -269,11 +274,16 @@ export async function updateNickname(
   }
 
   // proxy와 별개로 직접 확인: 약관 동의 기록 없이 가입이 끝나지 않게 함
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("terms_agreed_at")
     .eq("id", userId)
     .maybeSingle();
+  // 잠깐 실패한 걸 "동의 안 함"으로 안내하지 않게
+  if (profileError) {
+    console.error("[updateNickname] 프로필 조회 실패:", profileError);
+    return { error: "잠시 후 다시 시도해 주세요." };
+  }
   if (!profile?.terms_agreed_at) {
     return { error: "약관에 먼저 동의해 주세요." };
   }
@@ -298,11 +308,15 @@ export async function updateNickname(
     return { error: "닉네임을 저장하지 못했어요." };
   }
 
-  redirect("/signup/complete");
+  // 가입하기 전에 가려던 화면은 완료 화면의 [시작하기]로 넘김
+  redirect(loginHref(await takeSignupNext(), "/signup/complete"));
 }
 
-/** 이메일 로그인 → / */
-export async function signIn(input: SignInInput): Promise<AuthActionResult> {
+/** 이메일 로그인 → next (로그인하기 전에 가려던 화면, 없으면 /) */
+export async function signIn(
+  input: SignInInput,
+  next?: string,
+): Promise<AuthActionResult> {
   const { data, error: parseError } = parse(signInSchema, input);
   if (!data) {
     return { error: parseError };
@@ -321,7 +335,7 @@ export async function signIn(input: SignInInput): Promise<AuthActionResult> {
     return { error: "로그인하지 못했어요. 잠시 후 다시 시도해 주세요." };
   }
 
-  redirect("/");
+  redirect(safeNextPath(next));
 }
 
 /**

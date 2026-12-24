@@ -19,15 +19,27 @@
 
 상태별 접근
 
-- 비로그인: PUBLIC_PATHS(prefix), PUBLIC_EXACT_PATHS(/signup, /signup/verify)만 -> 나머지는 /login
+- 비로그인 (product.md 로그인 없이 둘러보기)
+  - 열림: PUBLIC_PATHS(prefix), PUBLIC_EXACT_PATHS(/signup, /signup/verify), BROWSE_PATHS(/movies · /search · /collection/tiers)
+  - /: 쿠키 chagok-browse(1년)가 없으면 랜딩(rewrite), 있으면 홈
+  - 쿠키는 /browse(랜딩 [먼저 둘러보기] · 설치 앱) · BROWSE_PATHS · 로그인할지 묻는 화면에서 남김. /browse는 next/link로 걸지 않기 (미리 불러오기만 해도 쿠키가 남음)
+  - 나머지 화면: 주소 그대로 /login-required?next=<원래 주소>로 rewrite (로그인할지 묻는 화면). /api는 401, 서버 액션(POST)은 /login
+  - 개발 서버도 배포와 똑같음 (전에는 개발 서버만 전부 열려 있었음)
 - 로그인 + 가입 미완료(닉네임 또는 terms_agreed_at 없음): /signup/password, /signup/nickname만
   - 이메일 가입자 + 닉네임 없음 -> /signup/password
   - 그 외(OAuth, 닉네임은 있는데 약관 기록만 없음) -> /signup/nickname
-- 로그인 + 가입 완료(닉네임 && terms_agreed_at): /login*, 가입 단계 빼고 전부 -> 가입 단계 오면 /
+- 로그인 + 가입 완료(닉네임 && terms_agreed_at): /login*, /login-required, 가입 단계 빼고 전부 -> 가입 단계 오면 /
 
 - 세션 생긴 뒤 /signup, /signup/verify 막는 이유: 다른 이메일로 다시 인증하면 계정이 하나 더 생김
-- 새 공개 페이지는 PUBLIC_PATHS나 PUBLIC_EXACT_PATHS에 추가
-- 지금 /card-demo는 임시로 공개 (나중에 빼기)
+- 새 화면은 기본이 막힘(로그인할지 물어봄). 비로그인도 볼 화면은 BROWSE_PATHS, 로그인 흐름 화면은 PUBLIC_*에 추가 + proxy.test.ts
+- /card-demo도 로그인해야 보임
+
+로그인 뒤 돌아갈 화면 (lib/login-next.ts)
+
+- 묻는 화면 · 공감 확인 창 -> /login?next=<주소> -> 이메일 로그인 · 소셜 로그인 -> 그 주소. 회원가입도 이어받음: [회원가입] -> /signup?next= -> 인증번호 보낼 때 쿠키 chagok-signup-next(1시간, path /signup)에 적음, 소셜 첫 가입은 /auth/callback이 적음 -> 닉네임 저장(updateNickname)이 꺼내 지우고 /signup/complete?next= -> [시작하기] (app/(auth)/signup-next.ts)
+- safeNextPath로 우리 사이트 주소만 통과 (다른 사이트로 보내는 링크로 못 쓰게)
+- 소셜 로그인은 쿠키 chagok-login-next(10분, /auth/callback에서만 읽고 지움): redirectTo에 ?next=를 붙이면 Supabase Redirect URLs(정확히 같은 주소)에 안 맞아서 Site URL로 가 버림
+
 - proxy만 믿지 말고 서버 액션 안에서도 권한 체크 (예: setPassword는 가입 미완료 사용자만)
 
 ## 실패 안내 (2026-12-22, 가입 · 로그인 · 재설정 공통)
@@ -117,7 +129,7 @@
 - 실패 · 취소: /login?error=auth -> 로그인 화면에 안내 문구
 - 약관: /signup/nickname 들어오면 terms_agreed_at 없을 때 AgreementSheet("동의하고 계속하기") 자동으로 띄움 -> agreeToTerms 액션 -> record_signup_agreements
 - 시트 닫고 [시작하기] 누르면 시트 다시 띄움, updateNickname 액션도 약관 기록 없으면 거부
-- 흐름: 버튼 -> signInWithOAuth(redirectTo: /auth/callback) -> 구글/카카오 -> Supabase callback -> src/app/auth/callback/route.ts(exchangeCodeForSession) -> ?next(기본 /) -> 신규면 proxy가 /signup/nickname으로
+- 흐름: 버튼 -> signInWithOAuth(redirectTo: /auth/callback) -> 구글/카카오 -> Supabase callback -> src/app/auth/callback/route.ts(exchangeCodeForSession) -> 로그인하기 전에 가려던 화면(위 로그인 뒤 돌아갈 화면, 기본 /) -> 신규면 proxy가 /signup/nickname으로
 - Client ID / Secret은 Supabase 대시보드에만, 코드 · .env에 넣지 않기
 
 외부 설정
@@ -140,7 +152,7 @@
 
 ## 할 일
 
-- 로그인 없이 둘러보기: 비로그인도 들어올 수 있게 열고, 마이페이지 등 로그인이 필요한 페이지에서만 "로그인할까요?"를 물어봄 (product.md 로그인 없이 둘러보기). 위 "상태별 접근"의 비로그인 줄이 바뀜
+- 로그인 없이 둘러보기: 구현 끝 (2026-12-24). 남은 건 실제 로그인으로 원래 화면에 돌아오는지 확인 (이메일 · 카카오 · 구글)
 - 소셜 로그인 실제 테스트: Kakao 로그인 확인됨, Google(Test users 계정) · 가입 끝까지(약관 → 닉네임 → 홈) 확인 남음
 - 비밀번호 재설정: 메일 템플릿 · 실제 메일 도착은 끝 (2026-12-23), 번호 입력 -> 새 비밀번호 저장까지 확인 · 소셜 계정 이메일 안내 확인(지금 DB에 소셜 계정이 없어서 못 봄). db push는 끝 (2026-12-15)
 - DB 닉네임 제약 2자: 마이그레이션 20261031090000_profile_avatar 작성

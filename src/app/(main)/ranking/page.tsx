@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import BackButton from "@/components/back-button/BackButton";
 import {
   getRanking,
@@ -24,23 +25,20 @@ const RankingPage = async () => {
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId = claimsData?.claims.sub;
 
-  // 지금은 /가 임시 공개라 비로그인 방문도 있음 -> 랭킹은 빈 값, 내 정보는 조회 안 함
+  if (!userId) redirect("/login");
+
   const [ranking, profile, myCards] = await Promise.all([
     getRanking(supabase, userId),
-    userId
-      ? supabase.from("profiles").select("nickname").eq("id", userId).single()
-      : null,
-    userId
-      ? supabase
-          .from("cards")
-          .select("id", { count: "exact", head: true })
-          .eq("user_id", userId)
-          .is("deleted_at", null)
-      : null,
+    supabase.from("profiles").select("nickname").eq("id", userId).single(),
+    supabase
+      .from("cards")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .is("deleted_at", null),
   ]);
 
   // 잠깐 실패한 걸 "순위 없음"(카드 0장)으로 보이지 않게 에러 화면으로. head 요청은 message가 비어 있을 수 있어서 상태 코드도 같이
-  if (myCards?.error) {
+  if (myCards.error) {
     throw new Error(
       `카드 개수 조회 실패: ${myCards.status} ${myCards.error.message}`,
     );
@@ -49,8 +47,8 @@ const RankingPage = async () => {
   return (
     <RankingView
       ranking={ranking}
-      nickname={profile?.data?.nickname ?? null}
-      hasCards={(myCards?.count ?? 0) > 0}
+      nickname={profile.data?.nickname ?? null}
+      hasCards={(myCards.count ?? 0) > 0}
     />
   );
 };
