@@ -49,3 +49,6 @@ CLAUDE.local.md
 /samples/
 
 Claude outputs/
+
+# 테스트 전용 계정 (Claude가 로컬 점검에 씀)
+.claude/test-account.local.json

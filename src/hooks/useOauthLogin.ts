@@ -51,16 +51,21 @@ export const useOauthLogin = (next: string) => {
     setPendingProvider(provider);
     saveLoginNext(next);
 
-    const { error } = await createClient().auth.signInWithOAuth({
+    const { data, error } = await createClient().auth.signInWithOAuth({
       provider,
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        skipBrowserRedirect: true,
+      },
     });
-    // 성공하면 브라우저가 구글/카카오로 이동하므로 잠금 유지
-    if (error) {
-      console.error("[signInWithOauth] 소셜 로그인 시작 실패:", error);
-      setPendingProvider(null);
-      router.replace(`/login?${new URLSearchParams({ error: "auth", next })}`);
+    // replace: 로그인 뒤 뒤로가기가 로그인 화면이 아니라 그 전 화면으로 가게. 이동하는 동안 잠금 유지
+    if (!error && data.url) {
+      window.location.replace(data.url);
+      return;
     }
+    console.error("[signInWithOauth] 소셜 로그인 시작 실패:", error);
+    setPendingProvider(null);
+    router.replace(`/login?${new URLSearchParams({ error: "auth", next })}`);
   };
 
   return { signInWithOauth, pendingProvider };

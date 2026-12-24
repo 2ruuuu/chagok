@@ -15,7 +15,10 @@ const Bottom = ({ next }: BottomProps) => {
         <div className="h-px flex-1 bg-line-normal" />
       </div>
       <div className="mt-4 flex items-center justify-center gap-2 text-label3 text-neutral-70">
-        <Link href={loginHref(next, "/login/email")}>이메일 로그인</Link>
+        {/* replace: 로그인 화면이 방문 기록에 두 번 쌓이지 않게 (뒤로가기 < 는 /login으로 감) */}
+        <Link href={loginHref(next, "/login/email")} replace>
+          이메일 로그인
+        </Link>
         <div className="h-3 w-px bg-line-normal" />
         <Link href={loginHref(next, "/signup")}>회원가입</Link>
       </div>

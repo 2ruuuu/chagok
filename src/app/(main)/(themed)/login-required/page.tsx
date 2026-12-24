@@ -51,7 +51,8 @@ const LoginRequiredPage = async ({
           </p>
         </div>
         <div className="flex w-full max-w-80 flex-col gap-2.5">
-          <Link href={loginHref(next)} className={buttonVariants()}>
+          {/* replace: 로그인 뒤 뒤로가기가 이 화면 · 로그인 화면이 아니라 그 전 화면으로 가게 */}
+          <Link href={loginHref(next)} replace className={buttonVariants()}>
             로그인
           </Link>
           <Link href="/" className={buttonVariants({ variant: "secondary" })}>

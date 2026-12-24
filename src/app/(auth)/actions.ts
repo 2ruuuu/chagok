@@ -136,6 +136,7 @@ export async function sendSignupCode(
     if (error.status === 429) {
       return { error: "잠시 후 다시 요청해 주세요." };
     }
+    console.error("[sendSignupCode] 인증번호 발송 실패:", error.code, error);
     return { error: "인증번호를 보내지 못했어요." };
   }
 
@@ -335,7 +336,8 @@ export async function signIn(
     return { error: "로그인하지 못했어요. 잠시 후 다시 시도해 주세요." };
   }
 
-  redirect(safeNextPath(next));
+  // replace: 뒤로가기로 로그인 화면에 돌아오지 않게 (이미 로그인돼서 홈으로 튕김)
+  redirect(safeNextPath(next), RedirectType.replace);
 }
 
 /**

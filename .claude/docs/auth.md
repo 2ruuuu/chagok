@@ -39,6 +39,7 @@
 - 묻는 화면 · 공감 확인 창 -> /login?next=<주소> -> 이메일 로그인 · 소셜 로그인 -> 그 주소. 회원가입도 이어받음: [회원가입] -> /signup?next= -> 인증번호 보낼 때 쿠키 chagok-signup-next(1시간, path /signup)에 적음, 소셜 첫 가입은 /auth/callback이 적음 -> 닉네임 저장(updateNickname)이 꺼내 지우고 /signup/complete?next= -> [시작하기] (app/(auth)/signup-next.ts)
 - safeNextPath로 우리 사이트 주소만 통과 (다른 사이트로 보내는 링크로 못 쓰게)
 - 소셜 로그인은 쿠키 chagok-login-next(10분, /auth/callback에서만 읽고 지움): redirectTo에 ?next=를 붙이면 Supabase Redirect URLs(정확히 같은 주소)에 안 맞아서 Site URL로 가 버림
+- 로그인 화면은 방문 기록에 남기지 않음 (뒤로가기 -> 로그인 전 화면): 로그인할지 화면 [로그인] · /login -> /login/email 링크 replace, signIn 성공 redirect replace, 소셜은 skipBrowserRedirect + location.replace. 이메일 로그인 화면 < 는 /login으로 replace
 
 - proxy만 믿지 말고 서버 액션 안에서도 권한 체크 (예: setPassword는 가입 미완료 사용자만)
 
@@ -152,7 +153,7 @@
 
 ## 할 일
 
-- 로그인 없이 둘러보기: 구현 끝 (2026-12-24). 남은 건 실제 로그인으로 원래 화면에 돌아오는지 확인 (이메일 · 카카오 · 구글)
+- 로그인 없이 둘러보기: 구현 끝 (2026-12-24). 이메일 · 카카오 · 구글(가입 미완료 계정 -> 닉네임 -> 완료) 모두 원래 화면으로 돌아오는 것 확인 (2026-12-24, localhost). LAN IP에서 소셜 로그인하면 Site URL로 감 -> Supabase Redirect URLs 확인 필요
 - 소셜 로그인 실제 테스트: Kakao 로그인 확인됨, Google(Test users 계정) · 가입 끝까지(약관 → 닉네임 → 홈) 확인 남음
 - 비밀번호 재설정: 메일 템플릿 · 실제 메일 도착은 끝 (2026-12-23), 번호 입력 -> 새 비밀번호 저장까지 확인 · 소셜 계정 이메일 안내 확인(지금 DB에 소셜 계정이 없어서 못 봄). db push는 끝 (2026-12-15)
 - DB 닉네임 제약 2자: 마이그레이션 20261031090000_profile_avatar 작성
