@@ -108,6 +108,7 @@ npm test (vitest run)
 - 분석 · 에러 · 성능 도구 (Amplitude · Sentry · Speed Insights): .claude/docs/monitoring.md
 - 검색 노출 (SEO · 도메인 · 검색엔진 등록): .claude/docs/seo.md
 - 개인정보 처리방침 · 보유 기간 자동 파기: .claude/docs/privacy.md
+- 점검 기록 (확인한 것 · 아직 안 한 것): .claude/docs/checks.md, 점검 전에 먼저 보고, 점검할 때마다 결과를 꼭 적기
 
 ## 물어보고 할 것 / 하지 말 것
 
