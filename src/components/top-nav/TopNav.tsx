@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import CertificationIcon from "@/assets/icons/certification.svg";
 import SearchIcon from "@/assets/icons/search.svg";
-import chagokLogo from "@/assets/imgs/chagok-logo.png";
+import chagokHomeLogo from "@/assets/imgs/chagok-home-logo.png";
 import NotificationBell from "@/components/notification-bell/NotificationBell";
 import { isActivePath, NAV_ITEMS, VERIFY_HREF } from "@/constants/nav";
 import { cn } from "@/lib/cn";
@@ -35,11 +35,14 @@ const TopNav = ({ hasUnreadNotifications }: TopNavProps) => {
           className={cn("shrink-0 rounded-xs", FOCUS_CLASS)}
         >
           <Image
-            src={chagokLogo}
+            src={chagokHomeLogo}
             alt=""
             aria-hidden
             preload
-            className="h-8 w-auto"
+            // 원본이 3524px이라 화면 크기를 적어 작은 이미지로 받음
+            width={91}
+            height={28}
+            className="h-7 w-auto"
           />
         </Link>
         <nav aria-label="주요 메뉴" className="flex-1">

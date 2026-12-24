@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import SearchIcon from "@/assets/icons/search.svg";
-import ChagokLogo from "@/assets/imgs/chagok-logo.png";
+import chagokHomeLogo from "@/assets/imgs/chagok-home-logo.png";
 import MainBg from "@/assets/imgs/main-bg.png";
 import { buttonVariants } from "@/components/button/Button";
 import NotificationBell from "@/components/notification-bell/NotificationBell";
@@ -104,7 +104,14 @@ const MyCardList = ({
       </div>
       {/* 데스크톱은 상단 헤더(TopNav)에 로고 · 검색 · 알림이 있어서 숨김 */}
       <div className="mt-2.5 flex h-15 items-center justify-between xl:hidden">
-        <Image src={ChagokLogo} alt="차곡" preload className="h-8 w-auto" />
+        <Image
+          src={chagokHomeLogo}
+          alt="차곡"
+          preload
+          width={91}
+          height={28}
+          className="h-7 w-auto"
+        />
         <div className="flex items-center gap-2.5">
           <Link href="/search" aria-label="영화 검색">
             <Image src={SearchIcon} alt="" aria-hidden />
