@@ -32,7 +32,7 @@
 
 - 세션 생긴 뒤 /signup, /signup/verify 막는 이유: 다른 이메일로 다시 인증하면 계정이 하나 더 생김
 - 새 화면은 기본이 막힘(로그인할지 물어봄). 비로그인도 볼 화면은 BROWSE_PATHS, 로그인 흐름 화면은 PUBLIC_*에 추가 + proxy.test.ts
-- /card-demo도 로그인해야 보임
+- /card-demo는 개발 모드에서만 열림 (배포는 404), 로그인도 필요
 
 로그인 뒤 돌아갈 화면 (lib/login-next.ts)
 
@@ -67,7 +67,6 @@
 - 중간에 나간 계정은 같은 이메일로 다시 가입하면 그 계정 이어서 씀
 - 인증번호 화면은 (auth)/_components/CodeForm(입력 · 타이머 · 재전송 · 도움말 시트)을 재설정과 같이 씀, VerifyForm은 문구 · 액션 · 성공 애니메이션만
 - Supabase Email OTP 설정(300초, 6자리)이 타이머 · 스키마(EMAIL_CODE_LENGTH · EMAIL_CODE_EXPIRES_IN)랑 맞아야 함, 가입 · 재설정 공통
-- /signup/auth-complete는 AuthSuccess 미리보기용 (실제 흐름에선 안 씀, 삭제 가능)
 
 뒤로가기 (SignupHeader)
 
@@ -158,7 +157,5 @@
 - 소셜 로그인 실제 테스트: Kakao 로그인 확인됨, Google(Test users 계정) · 가입 끝까지(약관 → 닉네임 → 홈) 확인 남음
 - 비밀번호 재설정: 끝까지 확인함 (2026-12-24, 테스트 계정: 메일 -> 번호 -> 같은 비밀번호 거부 -> 새 비밀번호 저장 -> 예전 비밀번호 로그인 거부 · 새 비밀번호 로그인). 남은 건 소셜 계정 이메일 안내 확인
 - DB 닉네임 제약 2자: 마이그레이션 20261031090000_profile_avatar 작성
-- /signup/auth-complete 삭제할지 정하기
-- /card-demo 정리 (홈은 더 이상 안 씀, 페이지만 남음)
 - 랭킹 공개(닉네임 · 프로필 사진 · 카드 수)는 가입 동의서 · 처리방침에 적어 둠 (2026-12-13). 숨기고 싶다는 반응 나오면 설정에 "랭킹에 나를 보이기"
 - 카카오 · 구글 OAuth 설정에 개인정보 처리방침 URL(/privacy) 등록 (출시 전, privacy.md)

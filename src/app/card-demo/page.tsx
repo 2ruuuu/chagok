@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import MiniCard from "@/components/mini-card/MiniCard";
 import type { Ticket } from "@/components/ticket-card/TicketCard";
 import TicketCarousel from "@/components/ticket-carousel/TicketCarousel";
@@ -158,8 +159,10 @@ const byTier = tickets.toSorted(
     CARD_TIERS.indexOf(b.tier ?? "standard"),
 );
 
-/** 등급 비교: 컬렉션 크기 작은 카드 + 아래 캐러셀에 큰 카드 (실제 컬렉션 · 홈과 같은 컴포넌트) */
+/** 등급 비교 (개발 모드에서만): 컬렉션 크기 작은 카드 + 아래 캐러셀에 큰 카드 (실제 컬렉션 · 홈과 같은 컴포넌트) */
 const CardDemoPage = () => {
+  if (process.env.NODE_ENV !== "development") notFound();
+
   return (
     <main className="flex flex-1 flex-col gap-10 overflow-x-hidden py-10">
       <section

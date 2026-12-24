@@ -77,6 +77,10 @@ curl -H "Authorization: Bearer $(grep '^CRON_SECRET=' .env.local | cut -d= -f2-)
 - 확인 방법은 keep-alive와 같음 (Request Logs requestPath:/api/cron/rankings)
 - 로컬: curl -H "Authorization: Bearer $(grep '^CRON_SECRET=' .env.local | cut -d= -f2-)" http://localhost:3000/api/cron/rankings
 
+## iframe 막기
+
+- next.config.ts headers: 모든 주소에 frame-ancestors 'none' · X-Frame-Options DENY (2026-12-24). 다른 사이트에 차곡을 iframe으로 넣어야 하면 여기를 풀기
+
 ## 폰으로 개발 서버 접속
 
 - next.config.ts의 allowedDevOrigins랑 Supabase Redirect URLs에 같은 사설 IP가 있어야 함
