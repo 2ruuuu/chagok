@@ -53,10 +53,11 @@ const SCHEMA = {
       description:
         "사진 속 화면 종류. paper_ticket: 극장에서 뽑은 종이 입장권. 영수증 겸용이라 제품명 · 금액 · 할인 · 결제 수단이 같이 인쇄돼 있어도 종이면 paper_ticket. mobile_ticket: CGV · 롯데시네마 · 메가박스 앱의 모바일 티켓(입장권) 화면이고 입장용 QR · 바코드가 보임 (일부 가려져도 됨). mobile_ticket_no_code: 앱의 모바일 티켓 화면인데 입장용 QR · 바코드가 안 보임 (지워짐 · 잘림 · 원래 없음). booking_detail: 티켓이 아닌 예매 안내 (예매 완료 · 예매 결과, 예매번호로 극장에서 티켓을 찾으라는 안내, 알림톡 · 문자, 예매 목록, 웹 예매내역, 다른 앱의 예매정보). payment_history: 앱 · 웹 화면의 결제 · 구매 내역, 전자 영수증 (종이는 아님). other: 영화제 · 예매 대행 사이트 화면, 영화 티켓이 아닌 사진 등",
     },
-    ticket_count: {
-      type: "integer",
+    ticket_layout: {
+      type: "string",
+      enum: ["single", "several"],
       description:
-        "사진에 보이는 티켓 장수. 종이 · 화면을 세고 좌석 · 인원 수는 세지 않음 (한 장에 좌석 2개, 총 2명이어도 1)",
+        "사진에 티켓이 하나인지. single: 종이 티켓 한 장 또는 앱 티켓 화면 하나 (옆에 포토카드 · 포스터 · 굿즈 · 음식이 같이 찍혀도 single). several: 상영 정보가 적힌 티켓이 따로 둘 이상 찍힘. 티켓에 적힌 인원 · 수량 · 좌석 수와는 상관없음",
     },
     ticket_type: nullable("string", "paper 또는 mobile"),
     chain: nullable("string", "CGV, LOTTE, MEGABOX 중 하나, 그 외는 OTHER"),
@@ -96,7 +97,7 @@ const SCHEMA = {
   },
   required: [
     "screen_type",
-    "ticket_count",
+    "ticket_layout",
     "ticket_type",
     "chain",
     "theater",
@@ -126,7 +127,7 @@ const PROMPT = `이 사진에서 영화 티켓 정보를 읽어 주세요.
 - 롯데시네마 앱 티켓은 로고가 없을 때가 많아요. "캡쳐 화면으로 입장이 불가합니다" · 바로티켓 · 주차권/위치보기 · SWEET# 이 보이면 chain은 LOTTE예요
 - screen_type은 화면 종류만 골라요. 예매 완료 · 알림톡 · 예매 목록도 극장 · 일시 · 좌석이 보이지만 입장권이 아니에요 ("티켓을 찾으세요" · 취소기한이 있으면 booking_detail)
 - 앱의 티켓 화면은 관람인원 · 예매취소 버튼이 있어도 티켓이에요. 입장용 QR · 바코드가 보이면 mobile_ticket, 안 보이면 mobile_ticket_no_code (주차권 바코드는 입장용이 아니에요)
-- ticket_count는 티켓(화면 · 종이) 장수예요. 한 장에 좌석이 2개거나 총 2명이어도 1이에요`;
+- ticket_layout은 상영 정보가 적힌 티켓이 몇 개 찍혔는지만 봐요. 티켓 한 장이면 "총 2명" · "수량 2" · 좌석 2개가 적혀 있어도, 옆에 포토카드나 굿즈가 있어도 single이에요`;
 
 const FIELDS = SCHEMA.required;
 

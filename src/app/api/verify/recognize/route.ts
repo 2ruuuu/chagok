@@ -22,7 +22,11 @@ import {
   pickShowtimeByRelease,
   resolveShowtime,
 } from "@/lib/ticket/normalize";
-import { findTheater, screenInTheater } from "@/lib/ticket/theaters";
+import {
+  findTheater,
+  screenInTheater,
+  theaterInScreen,
+} from "@/lib/ticket/theaters";
 
 /**
  * 티켓 인식 (ticket-verify.md)
@@ -173,7 +177,7 @@ export async function POST(request: Request) {
   if (!isAcceptedScreen(extracted)) {
     return result({ status: "unreadable", reason: "not_ticket" });
   }
-  if (extracted.ticket_count !== 1) {
+  if (extracted.ticket_layout === "several") {
     return result({ status: "unreadable", reason: "multiple" });
   }
 
@@ -192,11 +196,18 @@ export async function POST(request: Request) {
   // 자동 인증 대상 체인 (3사)만, 아니면 null
   const autoChain = isAutoChain(chain) ? chain : null;
   const theaterName = normalizeTheater(extracted.theater);
+  // 지점 칸이 비고 상영관 칸에 같이 읽혔으면 ("코엑스 스크린B") 둘로 나눔
+  const splitScreen =
+    autoChain && !theaterName && extracted.screen
+      ? theaterInScreen(autoChain, extracted.screen)
+      : null;
   const standardTheater =
-    autoChain && theaterName ? findTheater(autoChain, theaterName) : null;
+    splitScreen?.theater ??
+    (autoChain && theaterName ? findTheater(autoChain, theaterName) : null);
   const theater = standardTheater ?? theaterName;
   // 상영관이 지점 칸에 섞여 읽혔으면 거기서 꺼냄 (카드 등급을 상영관으로 정해서)
   const screen =
+    splitScreen?.screen ||
     extracted.screen ||
     (autoChain && extracted.theater
       ? screenInTheater(autoChain, extracted.theater)

@@ -6,7 +6,7 @@ import {
 } from "@/constants/theaters";
 import { cardTier } from "@/lib/cards/tier";
 import { AUTO_VERIFY_CHAINS, isAutoChain, normalizeTheater } from "./normalize";
-import { findTheater, screenInTheater } from "./theaters";
+import { findTheater, screenInTheater, theaterInScreen } from "./theaters";
 
 const CHAINS = AUTO_VERIFY_CHAINS.filter(isAutoChain);
 
@@ -84,6 +84,25 @@ describe("screenInTheater: 지점 칸에 섞인 상영관", () => {
       }).tier;
     expect(tierOf("megabox", "코엑스 Dolby Cinema")).toBe("diamond");
     expect(tierOf("cgv", "용산아이파크몰 IMAX관")).toBe("red");
+  });
+});
+
+describe("theaterInScreen: 상영관 칸에 섞인 지점", () => {
+  it.each([
+    ["megabox", "코엑스 스크린B", "코엑스", "스크린B"],
+    ["megabox", "메가박스 코엑스 컴포트 8관", "코엑스", "컴포트 8관"],
+    ["cgv", "용산아이파크몰 IMAX관", "용산아이파크몰", "IMAX관"],
+  ] as const)("%s: %s -> %s + %s", (chain, raw, theater, screen) => {
+    expect(theaterInScreen(chain, raw)).toEqual({ theater, screen });
+  });
+
+  it.each([
+    ["상영관만", "megabox", "Dolby Cinema [Laser]"],
+    ["지점만", "megabox", "코엑스"],
+    ["체인 이름만 붙음", "megabox", "메가박스 3관"],
+    ["오독", "cgv", "혁곡 5관"],
+  ] as const)("지점이 없으면 null: %s", (_, chain, raw) => {
+    expect(theaterInScreen(chain, raw)).toBeNull();
   });
 });
 

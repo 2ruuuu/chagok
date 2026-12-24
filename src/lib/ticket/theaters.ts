@@ -67,6 +67,22 @@ export const findTheater = (chain: AutoChain, name: string): string | null =>
   null;
 
 /**
+ * 상영관 칸 앞에 지점이 같이 읽힌 것 ("코엑스 스크린B" -> 코엑스 + 스크린B). 없으면 null
+ * 지점 칸이 비었을 때만 씀. 띄어쓰기로 나눈 앞부분이 지점 이름과 똑같을 때만 인정 (긴 이름부터)
+ */
+export const theaterInScreen = (
+  chain: AutoChain,
+  screen: string,
+): { theater: string; screen: string } | null => {
+  const words = screen.trim().split(/\s+/);
+  for (let count = words.length - 1; count > 0; count -= 1) {
+    const theater = INDEX[chain].get(toKey(words.slice(0, count).join(" ")));
+    if (theater) return { theater, screen: words.slice(count).join(" ") };
+  }
+  return null;
+};
+
+/**
  * 지점 칸에 섞인 상영관 이름 ("코엑스 Dolby Cinema" -> "Dolby Cinema"). 없으면 null
  * 상영관 칸이 비었을 때 대신 씀 (안 쓰면 돌비 시네마 · IMAX 카드가 노테두리가 됨)
  * 티켓에 적힌 그대로가 지점 이름이면 상영관으로 보지 않음
