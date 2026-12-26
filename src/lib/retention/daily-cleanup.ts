@@ -7,7 +7,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  */
 
 export const TICKET_IMAGE_BUCKET = "ticket-images";
-/** 티켓 원본 사진: 인증 완료(verified) 후 90일, 반려 후 30일, 인증을 마치지 않은 사진(임시 해제 · 만료)은 올린 날부터 30일 */
+/** 티켓 원본 사진: 인증 완료(verified) 후 90일(그 뒤 취소돼도 같은 기준), 반려 후 30일, 인증을 마치지 않은 사진(임시 해제 · 만료)은 올린 날부터 30일 */
 const VERIFIED_IMAGE_DAYS = 90;
 const OTHER_IMAGE_DAYS = 30;
 /**
@@ -34,7 +34,7 @@ const purgeTicketImageBatch = async (
     .not("image_path", "is", null)
     .or(
       [
-        `and(status.eq.verified,verified_at.lt.${verifiedBefore})`,
+        `and(status.in.(verified,canceled),verified_at.lt.${verifiedBefore})`,
         `and(status.eq.rejected,reviewed_at.lt.${otherBefore})`,
         `and(status.in.(released,holding),created_at.lt.${otherBefore})`,
       ].join(","),
@@ -139,6 +139,10 @@ export const runDailyCleanup = async (admin: SupabaseClient) => {
     ["티켓 사진", () => purgeTicketImages(admin)],
     ["티켓 정보", () => runPurgeRpc(admin, "purge_expired_tickets")],
     ["문의", () => runPurgeRpc(admin, "purge_expired_inquiries")],
+    [
+      "인식 실패 기록",
+      () => runPurgeRpc(admin, "purge_expired_recognize_failures"),
+    ],
     ["탈퇴 이유", () => runPurgeRpc(admin, "purge_expired_withdrawal_reasons")],
     ["로그인 기록", () => runPurgeRpc(admin, "purge_auth_audit_logs")],
     ["가입 미완료 계정", () => purgeUnfinishedSignups(admin)],

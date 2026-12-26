@@ -3,6 +3,8 @@
 import { RedirectType, redirect } from "next/navigation";
 import { z } from "zod";
 import { MAX_RATING, TEXT_MAX_LENGTH } from "@/constants/review";
+import { SITE_URL } from "@/constants/site";
+import { toReviewReasonLabels } from "@/constants/ticket-review";
 import { notifyPendingTicket } from "@/lib/discord";
 import { createAdminClient } from "@/lib/supabase/admin-client";
 import { createClient } from "@/lib/supabase/server";
@@ -17,23 +19,6 @@ const requestSchema = z.object({
 
 const EXPIRED_ERROR = "인증 시간이 지났어요. 티켓을 다시 찍어 주세요.";
 const SEAT_REQUIRED_ERROR = "내 좌석을 골라 주세요.";
-
-// 디스코드 알림용 (검수할 때 바로 읽히게)
-const REASON_LABELS: Record<string, string> = {
-  chain_unknown: "체인 못 읽음",
-  other_chain: "3사 외 극장",
-  theater_not_found: "지점 목록에 없음",
-  showtime_missing: "상영일시 못 읽음",
-  showtime_mismatch: "연도 · 요일 안 맞음",
-  year_guessed: "연도 추정",
-  year_ambiguous: "연도 애매 (재개봉 · 상영 전 티켓일 수도)",
-  movie_not_found: "영화 못 찾음",
-  seat_missing: "좌석 없음",
-  seat_unparsed: "좌석 표기 못 읽음",
-  no_entry_code: "QR · 바코드 안 보임 (취소한 예매일 수도)",
-  low_confidence: "확신도 낮음",
-  user_reported: "사용자가 정보 다름 신고",
-};
 
 /**
  * 확인 요청 (검수 대상 티켓 · 정보가 다를 때 · 자동 인증이 어려운 티켓).
@@ -112,8 +97,8 @@ export async function requestTicketReview(input: {
     })
     .eq("id", ticketId)
     .eq("status", "holding")
-    .select("id")
-    .maybeSingle();
+    .select("id, review_reason")
+    .maybeSingle<{ id: string; review_reason: string | null }>();
   if (updateError) {
     // 고른 좌석을 다른 사람이 이미 인증 · 인증 중
     if (updateError.code === "23505") {
@@ -126,15 +111,15 @@ export async function requestTicketReview(input: {
   if (!updated) return { error: EXPIRED_ERROR };
 
   const reasonText =
-    reasons.map((reason) => REASON_LABELS[reason] ?? reason).join(", ") ||
-    "없음";
+    toReviewReasonLabels(updated.review_reason).join(", ") || "없음";
   // 디스코드에는 개인정보를 보내지 않음 (위탁 계약이 없는 해외 서비스라 처리방침에 없음, privacy.md):
-  // 극장 · 상영 일시 · 좌석 · id 빼고 영화 제목 · 사유만. 검수할 티켓은 Supabase에서 status = 'pending'으로 찾기 (ticket-verify.md 검수 운영)
+  // 극장 · 상영 일시 · 좌석 · id 빼고 영화 제목 · 사유만. 검수는 관리자 화면에서 (admin.md)
   await notifyPendingTicket(
     [
       "🎫 새 확인 요청",
       `영화: ${ticket.movie_title ?? "제목 모름"}`,
       `사유: ${reasonText}`,
+      `<${SITE_URL}/admin>`,
     ].join("\n"),
   );
 

@@ -40,9 +40,10 @@
 
 | 정보 | 기간 | 파기 |
 |---|---|---|
-| 티켓 사진 | 발급(verified_at) 후 90일 / 반려(reviewed_at) 후 30일 / released · holding은 올린 날부터 30일 / pending은 검수 끝날 때까지 | cron: Storage 삭제 -> image_path null |
+| 티켓 사진 | 발급(verified_at) 후 90일 (그 뒤 인증이 취소돼도 같은 기준) / 반려(reviewed_at) 후 30일 / released · holding은 올린 날부터 30일 / pending은 검수 끝날 때까지 | cron: Storage 삭제 -> image_path null |
 | 티켓 정보(지문) | 카드 · 관람 리뷰가 있는 동안, 둘 다 없으면 상영일(없으면 created_at)부터 1년. pending · 승인됐는데 카드를 안 받은 티켓(탈퇴 전) 제외, 사진 먼저 지워진 행만 | purge_expired_tickets (알림의 ticket_id는 null로) |
 | 티켓 인식 횟수 (recognize_usage) | 마지막으로 올린 날 것만, 탈퇴할 때까지 | 날이 바뀌면 덮어씀, 탈퇴하면 cascade |
+| 티켓이 안 읽힌 기록 (recognize_failures, 이유 · 시각만) | 30일 (탈퇴하면 cascade) | purge_expired_recognize_failures |
 | 앱 문의 (inquiries) | 1년 (탈퇴하면 cascade) | purge_expired_inquiries |
 | 탈퇴 이유 (withdrawal_reasons) | 탈퇴한 날부터 1년. user id 없음 · 날짜만 (익명), '기타' 글에 개인정보가 섞일 수 있어서 행째 삭제 | purge_expired_withdrawal_reasons |
 | 로그인 기록 auth.audit_log_entries | 3개월 | purge_auth_audit_logs |
@@ -52,7 +53,9 @@
 | 탈퇴 | 바로 (티켓 사진 포함, 티켓 정보는 연결만 끊고 위 기준) | 설정 > 연결된 계정 > 탈퇴하기 (auth.md 회원 탈퇴). 메일로 요청받으면 10일 안 수동 (아래) |
 
 - 매일 랭킹 cron(/api/cron/rankings, 00:00 KST)이 집계 전에 lib/retention/daily-cleanup.ts로 돌림. 단계마다 따로라 하나가 실패해도 나머지 · 집계는 진행, Vercel 로그 [cleanup]
-- 마이그레이션 20261213100000_retention_purge.sql · 20261215090000_withdrawal_reasons.sql (service_role만 실행)
+- 마이그레이션 20261213100000_retention_purge.sql · 20261215090000_withdrawal_reasons.sql · 20261226090000_admin.sql (service_role만 실행)
+- 가입 미완료 계정 파기는 service_role의 profiles 조회 권한이 있어야 됨 (없어서 42501로 실패하던 것을 배포 전에 발견, 20261226090000에서 고침 · 2026-12-26 적용)
+- 관리자 처리 기록(admin_logs)은 자동 삭제 없음: 회원 정보는 user_id 연결뿐이고 탈퇴하면 끊김
 - 사진은 100장씩 최대 20번 (하루 2,000장, 남으면 다음 날 이어서). 100장인 이유: image_path를 비우는 .in()이 id를 URL에 넣어서 Supabase URL 한도 16KB(넘으면 520)에 걸림, 500장이면 약 19.5KB (Codex 리뷰 2026-12-13)
 - 카드를 지워도 관람 리뷰는 남음 (ticket-verify.md 6번) -> 처리방침에 적어 둠. 관람 리뷰 삭제는 지금 문의로
 
@@ -84,4 +87,4 @@
 - [ ] 그때 남긴 withdrawal_reasons 1행(etc, "점검용")을 Supabase 대시보드에서 확인
 - [ ] 광고 메일 보내기 전: 가입 때 수신 동의한 사람에게 처리 결과 알림(14일 안), 2년마다 재확인, 야간 발송 동의, 메일 제목 (광고) 표시 · 수신 거부 방법
 - [ ] Supabase · Vercel · Google · Anthropic · Resend 운영자 계정 2단계 인증
-- [ ] 이용자 늘면 검토: 운영자(관리자) 접속 기록 보관(안전성 확보조치 기준), 가입 동의서의 필수 '개인정보 수집·이용 동의'를 계약 이행 고지로 바꿀지(개정법은 필수 정보에 동의를 요구하지 않음)
+- [ ] 이용자 늘면 검토: 운영자(관리자) 접속 기록 보관(안전성 확보조치 기준, 지금은 승인 · 반려 등 한 일만 admin_logs에 남고 무엇을 봤는지 · IP는 안 남음), 가입 동의서의 필수 '개인정보 수집·이용 동의'를 계약 이행 고지로 바꿀지(개정법은 필수 정보에 동의를 요구하지 않음)

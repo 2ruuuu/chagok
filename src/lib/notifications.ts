@@ -1,6 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import type { RecognizedTicket } from "@/app/verify/_stores/useVerifyStore";
+import {
+  type CancelReason,
+  canRetryAfterCancel,
+} from "@/constants/ticket-review";
 import { getNotices } from "@/lib/notices";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -13,10 +17,14 @@ import {
 // 알림 · 공지 조회와 규칙 (/notifications 목록, 종 빨간 점). 서버 전용
 
 /**
- * 알림: 검수 대상 티켓의 확인 결과만 (product.md 알림)
+ * 알림: 검수 대상 티켓의 확인 결과 · 인증 취소만 (product.md 알림)
  * 카드 발급 알림은 안 보냄 (발급 화면을 바로 보니까)
  */
-export const ALERT_TYPES = ["ticket_approved", "ticket_rejected"] as const;
+export const ALERT_TYPES = [
+  "ticket_approved",
+  "ticket_rejected",
+  "ticket_canceled",
+] as const;
 
 /** 알림 화면에 보여주는 최대 개수 (알림 · 공지 합쳐서 최근 것부터) */
 const LIST_LIMIT = 50;
@@ -24,7 +32,7 @@ const LIST_LIMIT = 50;
 /**
  * 알림을 누르면 갈 곳
  * - resume: 승인된 티켓을 별점부터 이어 씀 (홈 "확인 중인 티켓"과 같음)
- * - link: 이미 받은 카드 상세, 다시 인증하러 /verify, 공지사항
+ * - link: 이미 받은 카드 상세, 다시 인증하러 /verify, 취소가 사실과 다르면 문의하기, 공지사항
  */
 export type NotificationTarget =
   | { type: "resume"; ticket: RecognizedTicket }
@@ -47,7 +55,7 @@ type NotificationRow = {
   body: string;
   read_at: string | null;
   created_at: string;
-  tickets: ResumeTicketRow | null;
+  tickets: (ResumeTicketRow & { cancel_reason: CancelReason | null }) | null;
 };
 
 const getTarget = ({
@@ -55,6 +63,10 @@ const getTarget = ({
   tickets: ticket,
 }: NotificationRow): NotificationTarget | null => {
   if (type === "ticket_rejected") return { type: "link", href: "/verify" };
+  if (type === "ticket_canceled") {
+    const canRetry = canRetryAfterCancel(ticket?.cancel_reason ?? null);
+    return { type: "link", href: canRetry ? "/verify" : "/settings/contact" };
+  }
   if (!ticket) return null;
 
   const card = getTicketCard(ticket);
@@ -73,7 +85,7 @@ const getMyAlerts = async (
   const { data, error } = await supabase
     .from("notifications")
     .select(
-      `id, type, body, read_at, created_at, tickets(${RESUME_TICKET_SELECT})`,
+      `id, type, body, read_at, created_at, tickets(${RESUME_TICKET_SELECT}, cancel_reason)`,
     )
     .eq("user_id", userId)
     .in("type", ALERT_TYPES)

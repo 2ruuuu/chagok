@@ -1,5 +1,6 @@
 import {
   getMovieInfoOrThrow,
+  type KobisMovieInfo,
   type KobisMovieListItem,
   LIST_PAGE_SIZE,
   type OpenYears,
@@ -7,6 +8,7 @@ import {
 } from "@/lib/movies/kobis";
 import {
   getMovieCredits,
+  getMovieDetailOrThrow,
   posterUrl,
   searchMovieOrThrow,
 } from "@/lib/movies/tmdb";
@@ -69,7 +71,7 @@ const longestPart = (title: string) =>
     .reduce((longest, part) => (part.length > longest.length ? part : longest));
 
 /** YYYYMMDD -> YYYY-MM-DD */
-const toIsoDate = (value: string) =>
+export const toIsoDate = (value: string) =>
   /^\d{8}$/.test(value)
     ? `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6, 8)}`
     : null;
@@ -151,6 +153,69 @@ const searchCandidate = async (query: string, title: string, date: string) => {
   return undefined;
 };
 
+/** TMDB에서 포스터 · 감독 · 출연. tmdbId를 넘기면 제목으로 찾지 않고 그 영화로 */
+const findOnTmdb = async (
+  info: KobisMovieInfo,
+  openYear: string | undefined,
+  tmdbId: number | undefined,
+) => {
+  if (tmdbId !== undefined) {
+    const detail = await getMovieDetailOrThrow(tmdbId);
+    return detail && { id: tmdbId, title: "", posterPath: detail.posterPath };
+  }
+  const movie =
+    (await searchMovieOrThrow(info.movieNm, openYear)) ??
+    (info.movieNmEn
+      ? await searchMovieOrThrow(info.movieNmEn, openYear)
+      : null);
+  return (
+    movie && {
+      id: movie.id,
+      title: movie.original_title,
+      posterPath: movie.poster_path,
+    }
+  );
+};
+
+/**
+ * KOBIS 영화 코드로 영화 정보 전부 (인식에서 고른 영화 · 관리자가 고른 영화). 요청이 실패하면 throw
+ * 개봉하지 않은 영화(영화제 상영작 등)는 releasedAt이 null
+ */
+export const getMovieByCode = async (
+  movieCd: string,
+  {
+    openDate: knownOpenDate,
+    tmdbId,
+  }: { openDate?: string; tmdbId?: number } = {},
+): Promise<
+  Omit<MatchedMovie, "releasedAt"> & { releasedAt: string | null }
+> => {
+  const info = await getMovieInfoOrThrow(movieCd);
+  const openDate = knownOpenDate ?? toIsoDate(info.openDt);
+  const tmdb = await findOnTmdb(info, openDate?.slice(0, 4), tmdbId);
+  const credits = tmdb ? await getMovieCredits(tmdb.id) : null;
+  const runtime = Number(info.showTm);
+
+  return {
+    kobisCode: info.movieCd,
+    tmdbId: tmdb?.id ?? null,
+    title: info.movieNm,
+    originalTitle: info.movieNmEn || tmdb?.title || info.movieNm,
+    poster: posterUrl(tmdb?.posterPath ?? null),
+    productionYear: info.prdtYear,
+    runtime: Number.isFinite(runtime) && runtime > 0 ? runtime : null,
+    director: credits?.directors[0] ?? info.directors[0]?.peopleNm ?? "",
+    cast: (credits?.cast.length
+      ? credits.cast
+      : info.actors.map((actor) => actor.peopleNm)
+    ).slice(0, CAST_COUNT),
+    grade: info.audits.at(-1)?.watchGradeNm ?? "",
+    releasedAt: openDate,
+    country: info.nations[0]?.nationNm ?? "",
+    genres: info.genres.map((genre) => genre.genreNm),
+  };
+};
+
 /** 못 찾으면 null -> 검수. KOBIS · TMDB 요청이 실패하면 throw -> 다시 시도 (있는 영화를 "없음"으로 처리하지 않게) */
 export const findMovie = async (
   title: string,
@@ -172,32 +237,7 @@ export const findMovie = async (
   }
   if (!candidate) return null;
 
-  const info = await getMovieInfoOrThrow(candidate.movie.movieCd);
-
-  const year = candidate.openDate.slice(0, 4);
-  const tmdb =
-    (await searchMovieOrThrow(info.movieNm, year)) ??
-    (info.movieNmEn ? await searchMovieOrThrow(info.movieNmEn, year) : null);
-  const credits = tmdb ? await getMovieCredits(tmdb.id) : null;
-
-  const runtime = Number(info.showTm);
-
-  return {
-    kobisCode: info.movieCd,
-    tmdbId: tmdb?.id ?? null,
-    title: info.movieNm,
-    originalTitle: info.movieNmEn || tmdb?.original_title || info.movieNm,
-    poster: posterUrl(tmdb?.poster_path ?? null),
-    productionYear: info.prdtYear,
-    runtime: Number.isFinite(runtime) && runtime > 0 ? runtime : null,
-    director: credits?.directors[0] ?? info.directors[0]?.peopleNm ?? "",
-    cast: (credits?.cast.length
-      ? credits.cast
-      : info.actors.map((actor) => actor.peopleNm)
-    ).slice(0, CAST_COUNT),
-    grade: info.audits.at(-1)?.watchGradeNm ?? "",
-    releasedAt: candidate.openDate,
-    country: info.nations[0]?.nationNm ?? "",
-    genres: info.genres.map((genre) => genre.genreNm),
-  };
+  const { openDate } = candidate;
+  const details = await getMovieByCode(candidate.movie.movieCd, { openDate });
+  return { ...details, releasedAt: openDate };
 };

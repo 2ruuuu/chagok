@@ -28,7 +28,13 @@ type ReviewRow = { id: string };
 
 export type ResumeTicketRow = {
   id: string;
-  status: "holding" | "pending" | "verified" | "rejected" | "released";
+  status:
+    | "holding"
+    | "pending"
+    | "verified"
+    | "rejected"
+    | "released"
+    | "canceled";
   chain: Chain | null;
   theater: string | null;
   screen: string | null;

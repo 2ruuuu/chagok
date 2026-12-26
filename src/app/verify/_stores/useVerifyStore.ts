@@ -58,7 +58,7 @@ export type UnreadableReason =
  * 티켓 인식 요청 결과.
  * recognized: 관람 정보 확인 화면으로
  * unreadable: 티켓을 알아보지 못함 (티켓이 아님 · 여러 장 · 흐림 · 결제 내역 화면)
- * duplicate: 이미 인증된 티켓 (mine: 내 티켓이면 확인 중 · 확인 완료 · 이미 카드를 받은 회차)
+ * duplicate: 이미 인증된 티켓 (mine: 내 티켓이면 확인 중 · 확인 완료 · 이미 카드를 받은 회차 · 인증이 취소된 회차)
  * limited: 오늘 인식할 수 있는 횟수를 다 씀
  * unsupported: 거의 못 읽어서 사진만 접수할 수 있음 (자동 인증이 어려운 티켓)
  * network: 연결 실패
@@ -69,7 +69,10 @@ export type RecognizeResult =
   /** autoChain: 3사 티켓인데 영화 · 상영일시를 못 정함 (3사 외 극장이면 false) */
   | { status: "unsupported"; ticketId: string; autoChain: boolean }
   | { status: "unreadable"; reason?: UnreadableReason }
-  | { status: "duplicate"; mine?: "pending" | "approved" | "issued" }
+  | {
+      status: "duplicate";
+      mine?: "pending" | "approved" | "issued" | "canceled";
+    }
   | { status: "limited" }
   | { status: "network" };
 
