@@ -40,7 +40,10 @@
 - Figma랑 굵기만 다르면 font-*로 덮기
 - 예시: Heading2/Semibold -> text-heading2 font-semibold
 - 예시: Label1/Medium -> text-label1 font-medium
-- 폰트는 Pretendard Variable (src/assets/fonts/, layout.tsx에서 next/font/local로), 기본 font-sans
+- 폰트는 Pretendard Variable 1.3.9, 기본 font-sans. src/assets/fonts/pretendard/pretendard.css를 layout.tsx에서 불러옴
+  - 글자 묶음 92개로 나눈 공식 파일(npm pretendard의 dist/web/variable/woff2-dynamic-subset)이라 화면에 나온 글자가 든 묶음만 받음. next/font/local은 묶음별 글자 범위(unicode-range)를 못 정해서 안 씀
+  - ChagokExtra.*: 공식 묶음에 없는 글자(á · ñ, 그리스 · 키릴 문자 등)를 통짜 파일(dist/web/variable/woff2/PretendardVariable.woff2)에서 pyftsubset으로 뽑은 것. 고친 글꼴엔 Pretendard 이름을 못 써서(OFL) 이름이 다름
+  - 버전을 올리면 묶음 · unicode-range · ChagokExtra를 같이 새로 만들기
 - 랜딩(/welcome) 큰 제목 전용: text-hero1(56, 데스크톱) · text-hero2(44, 태블릿). 앱 화면은 display1까지만 (2026-12-11, 시안 없이 만든 것)
 
 ## 그림자 · 블러

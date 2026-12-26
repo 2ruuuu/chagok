@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
 import Splash from "@/components/splash/Splash";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/constants/site";
 import { INSTALLED_APP_QUERY } from "@/lib/installed-app";
+import "@/assets/fonts/pretendard/pretendard.css";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -68,17 +68,10 @@ const SKIP_SPLASH_ON_RELOAD = `try{var n=performance.getEntriesByType("navigatio
  */
 const APP_LAUNCH_STYLE = `@media ${INSTALLED_APP_QUERY}{html:not([data-splash-done]){background:#000}}`;
 
-const pretendard = localFont({
-  src: "../assets/fonts/PretendardVariable.woff2",
-  weight: "45 920",
-  display: "swap",
-  variable: "--font-pretendard",
-});
-
 const RootLayout = ({ children }: LayoutProps<"/">) => {
   return (
     // suppressHydrationWarning: head 스크립트가 React보다 먼저 html에 data-splash를 달 수 있어서
-    <html lang="ko" className={pretendard.variable} suppressHydrationWarning>
+    <html lang="ko" suppressHydrationWarning>
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: 고정 문자열 스크립트 (사용자 입력 없음) */}
         <script dangerouslySetInnerHTML={{ __html: SKIP_SPLASH_ON_RELOAD }} />

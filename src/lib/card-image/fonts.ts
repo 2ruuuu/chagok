@@ -1,6 +1,6 @@
 /**
  * 공유 이미지(next/og)용 한글 폰트.
- * next/og는 woff2를 못 읽어서 src/assets/fonts의 PretendardVariable.woff2를 못 씀 -> CDN의 Pretendard otf를 받아 씀
+ * next/og는 woff2를 못 읽어서 화면 글꼴(src/assets/fonts/pretendard)을 못 씀 -> CDN의 Pretendard otf를 받아 씀
  * 서버 인스턴스마다 처음 한 번만 받고(fetch 캐시 + 모듈 변수), 실패하면 다음 요청에서 다시 시도
  */
 
