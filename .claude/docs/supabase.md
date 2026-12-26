@@ -78,7 +78,7 @@ tickets (20261122093000)
 - user_id on delete set null (탈퇴해도 지문 유지), 행은 지우지 않음
 - movie_id: 인식 때 영화를 찾으면 연결 (20261122110000)
 
-recognize_usage (20261224090000)
+recognize_usage (20261224090000, service_role 조회는 20261226090000)
 
 - 티켓 인식 하루 횟수, 한 사람 1행: used_on(KST 날짜) · used_count. 날이 바뀌면 덮어써서 기록이 안 쌓임, 탈퇴하면 같이 삭제
 - 정책 · grant 없음 -> use_recognize_quota로만 읽고 씀
@@ -89,11 +89,21 @@ movies (20261122110000)
 - 컬럼: title, original_title, poster_url(TMDB), production_year, runtime, director, cast_members(상위 3명), grade, released_on, country, genres, tmdb_id
 - anon · authenticated 조회 가능, 쓰기는 서버만
 
+recognize_failures (20261226090000)
+
+- 티켓이 안 읽힌 이유 · 시각 (admin.md 안 읽힌 기록). service_role만 조회 · 추가, 30일 뒤 삭제, 탈퇴하면 cascade
+
+admins · admin_logs (20261226090000, admin.md)
+
+- admins: 관리자 명단 (user_id, name). service_role은 조회만, 넣고 빼기는 SQL Editor
+- admin_logs: 처리 기록. service_role은 조회만, 쓰기는 admin_* 함수 안에서만 (고치거나 지울 수 없음)
+
 reviews (20261122110000)
 
 - 관람 리뷰 = rating(1~5) + body(1~500자) + has_spoiler, 티켓 1장당 1개 (ticket_id unique)
 - 카드를 지워도 남음, 탈퇴하면 같이 삭제 (user_id cascade)
 - 본인 것만 조회. 사이트 공개는 get_movie_reviews(user_id 숨김), 수정은 update_card_review로만 (컬럼 update 권한 안 줌)
+- hidden_at (20261226090000): 관리자가 가린 리뷰. get_movie_reviews · get_movie_rating에서 빠짐, 본인 기록에는 그대로
 
 review_likes (20261212100000)
 
@@ -104,6 +114,7 @@ inquiries (20261213090000)
 
 - 설정 > 문의하기, 1건 = 1행: category(usage · bug · suggestion · etc) · body(1~500자) · reply_email
 - 로그인한 사람이 본인 문의 insert만 (조회 · 수정 없음), 확인은 Supabase 대시보드(최신순) + 디스코드 알림(유형만). 탈퇴하면 같이 삭제
+- handled_at (20261226090000): 관리자가 처리한 시각, null이면 답할 문의. 회원은 user_id · category · body · reply_email 칸만 넣을 수 있음
 - 1년 지나면 purge_expired_inquiries가 삭제 (아래 보유 기간 파기)
 
 withdrawal_reasons (20261215090000)
@@ -131,12 +142,9 @@ notifications (20261122120000)
 notices (20261221090000 · 20261221100000)
 
 - 공지사항, 1건 = 1행 (사람마다 안 만듦): category(info · promotion) · title(1~100자, 목록에 보이는 글) · body(읽는 화면 본문, 필수, 줄바꿈 그대로 보임)
-- 조회: 로그인한 사람, info만 (RLS). 가입한 뒤 것만 보이는 건 알림 화면 · 종에서 거름 (lib/notices.ts beforeSignup). 쓰기는 service_role · 대시보드만
+- 조회: 로그인한 사람, info만 (RLS). 가입한 뒤 것만 보이는 건 알림 화면 · 종에서 거름 (lib/notices.ts beforeSignup). 쓰기는 service_role만
 - 읽음: profiles.notices_read_at (어디까지 봤는지 시각 하나), 직접 수정 가능
-- 관리자 페이지 전까지 SQL Editor에서 (데이터 입력만)
-  - 올리기: insert into public.notices (title, body) values ('제목', '본문');
-  - 고치기: update public.notices set title = '새 제목' where id = '<id>';
-  - 내리기: delete from public.notices where id = '<id>';
+- 쓰기 · 고치기 · 지우기는 관리자 화면 /admin/notices (admin.md)
 
 rankings · ranking_runs (20261123090000)
 
@@ -156,8 +164,9 @@ rankings · ranking_runs (20261123090000)
   - 티켓 verified 확정(좌석 포함) + reviews + cards를 한 트랜잭션으로, 반환 card_id · certificate_id
   - 발급 가능: holding(30분 안 · review_reason 없음) 또는 verified인데 카드 없음(검수 승인)
   - 에러 메시지: ticket_not_found · ticket_expired · needs_review · invalid_seat · already_issued, 좌석 겹침은 23505
-- approve_ticket(p_ticket_id, p_movie_id?, p_chain?, p_theater?, p_screened_at?, p_seat?, p_screen?) · reject_ticket(p_ticket_id, p_reason): 검수, service_role만 (SQL Editor에서 호출)
+- approve_ticket(p_ticket_id, p_movie_id?, p_chain?, p_theater?, p_screened_at?, p_seat?, p_screen?) · reject_ticket(p_ticket_id, p_reason): 검수, service_role만 (관리자 화면은 아래 admin_approve_ticket · admin_reject_ticket으로 부름)
   - pending만 처리, 상태 변경 + notifications 생성을 한 번에. 사용법은 ticket-verify.md "검수 운영"
+- admin_approve_ticket · admin_reject_ticket · admin_release_ticket · admin_reset_quota · admin_set_inquiry_handled · admin_save_notice · admin_delete_notice · admin_set_review_hidden (20261226090000): 관리자 화면, service_role만. 첫 인자가 관리자 id, admins에 없으면 not_admin으로 전부 취소. 처리 + admin_logs 기록을 한 트랜잭션으로
 - refresh_rankings(): 랭킹 다시 집계, service_role만 (/api/cron/rankings)
   - 오늘 00:00(KST) 전에 받은 카드만 셈 (cron이 늦게 돌아도 기준 같음), 닉네임 없는 사람 빠짐
   - 순위: rank() over (장수 내림차순), 같은 순위 안 순서는 reached_at
@@ -178,6 +187,7 @@ rankings · ranking_runs (20261123090000)
 
 - purge_expired_tickets(): 카드 · 관람 리뷰 없고 사진도 지워진(image_path null) 티켓을 상영일(없으면 created_at)부터 1년 뒤 삭제, pending · 승인됐는데 카드를 안 받은 티켓 제외 (20261222090000). 가리키는 notifications.ticket_id는 null로
 - purge_expired_inquiries(): 1년 지난 문의
+- purge_expired_recognize_failures(): 30일 지난 안 읽힌 기록 (20261226090000)
 - purge_expired_withdrawal_reasons() (20261215090000): 1년 지난 탈퇴 이유
 - purge_auth_audit_logs(): 3개월 지난 auth.audit_log_entries (plpgsql이라 권한이 없으면 만들 때가 아니라 실행 때 실패 -> cron 로그)
 - 전부 service_role만, 반환값 = 지운 개수. 부르는 곳은 lib/retention/daily-cleanup.ts (랭킹 cron 집계 전, 티켓 사진 Storage 삭제가 먼저)

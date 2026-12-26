@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { SITE_URL } from "@/constants/site";
 import { notifyPendingTicket } from "@/lib/discord";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -42,8 +43,10 @@ export const sendInquiry = async (
     INQUIRY_CATEGORIES.find((item) => item.value === category)?.label ??
     category;
   // 디스코드에는 개인정보(문의 내용 · 이메일 · id)를 보내지 않음: 위탁 계약이 없는 해외 서비스라 (privacy.md)
-  // 내용은 Supabase inquiries에서 최신순으로 확인
-  await notifyPendingTicket(`📮 새 문의: ${label}`);
+  // 내용은 관리자 화면에서 확인 (admin.md)
+  await notifyPendingTicket(
+    `📮 새 문의: ${label}\n<${SITE_URL}/admin/inquiries>`,
+  );
 
   return { error: null };
 };

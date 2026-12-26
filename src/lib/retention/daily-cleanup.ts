@@ -139,6 +139,10 @@ export const runDailyCleanup = async (admin: SupabaseClient) => {
     ["티켓 사진", () => purgeTicketImages(admin)],
     ["티켓 정보", () => runPurgeRpc(admin, "purge_expired_tickets")],
     ["문의", () => runPurgeRpc(admin, "purge_expired_inquiries")],
+    [
+      "인식 실패 기록",
+      () => runPurgeRpc(admin, "purge_expired_recognize_failures"),
+    ],
     ["탈퇴 이유", () => runPurgeRpc(admin, "purge_expired_withdrawal_reasons")],
     ["로그인 기록", () => runPurgeRpc(admin, "purge_auth_audit_logs")],
     ["가입 미완료 계정", () => purgeUnfinishedSignups(admin)],

@@ -100,6 +100,8 @@ describe("비로그인", () => {
     "/settings",
     "/settings/contact",
     "/card-demo",
+    "/admin",
+    "/admin/tickets/some-ticket",
     "/movies2",
     "/new-screen",
   ])("%s는 로그인할지 물어보는 화면", async (path) => {

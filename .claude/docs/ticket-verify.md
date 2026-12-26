@@ -253,10 +253,10 @@
 
 ## 검수 운영
 
-- 처음엔 관리자 페이지 없이 Supabase 대시보드 (pending 목록 + private 버킷 원본 이미지)
+- 관리자 화면 /admin에서 (2026-12-26, admin.md). 아래 SQL은 관리자 화면이 안 될 때만 (처리 기록이 안 남음)
 - 승인 · 반려는 DB 함수 하나로 묶기 (상태 변경 + 알림 생성 + 반려 시 지문 해제) -> 대시보드에서 컬럼만 바꾸면 알림이 안 생김
-- 새 pending 들어오면 디스코드 웹훅으로 나한테 알림 (DISCORD_WEBHOOK_URL, 서버에서만 호출). 개인정보는 안 보냄: 영화 제목 · 사유만 (극장 · 상영 일시 · 좌석 · id 뺌, privacy.md)
-- 검수 방법 (approve_ticket · reject_ticket, 마이그레이션 20261122120000)
+- 새 pending 들어오면 디스코드 웹훅으로 나한테 알림 (DISCORD_WEBHOOK_URL, 서버에서만 호출). 개인정보는 안 보냄: 영화 제목 · 사유 · /admin 주소만 (극장 · 상영 일시 · 좌석 · id 뺌, privacy.md)
+- SQL로 검수하는 방법 (approve_ticket · reject_ticket, 마이그레이션 20261122120000)
   1. SQL Editor에서 검수할 티켓 찾기 -> Storage ticket-images의 image_path 원본과 값 대조
      select id, movie_title, chain, theater, screen, screened_at, seats, seat, booking_number, review_reason, image_path from public.tickets where status = 'pending' order by requested_at;
   2. SQL Editor에서 승인 또는 반려 (status 컬럼을 직접 바꾸지 않기, 알림이 안 생김)

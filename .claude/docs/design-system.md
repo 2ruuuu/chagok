@@ -478,7 +478,7 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - 알림: 검수 대상 티켓 확인 완료 · 확인 실패만 (카드 발급 알림은 안 보냄), 빨간 종 bell-red.svg
 - 공지사항: 점검 · 업데이트 · 장애 안내(info), 회색 확성기 megaphone.svg. 이벤트 · 혜택(promotion, 마케팅 동의한 사람만)은 실제로 할 때
   - 가입한 뒤에 올라온 공지만 보임 (lib/notifications.ts에서 거름), 누르면 /notices/[id]
-  - 올리는 법: supabase.md notices (관리자 페이지가 생기면 바꾸기)
+  - 올리는 법: 관리자 화면 /admin/notices (admin.md)
 - 한 줄: 아이콘 16(자리 24) · 종류(caption1 neutral-15) · 내용(label1 medium) · 시각(caption2 semibold, lib/relative-time: 방금 전 · N분 · N시간 · N일 전, 30일 넘으면 날짜), 호버하면 bg-fill-normal (화면 끝까지)
 - 하나도 없으면 "도착한 알림이 없어요"
 - 알림은 notifications, 공지는 notices 테이블 (lib/notifications.ts getMyNotifications가 합침), 알림 문구는 DB에 저장된 body 그대로

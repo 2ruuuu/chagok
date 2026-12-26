@@ -12,7 +12,7 @@ import {
  * 인식 직후(/api/verify/recognize)와 검수 승인 뒤 홈 "확인 중인 티켓"에서 같이 씀
  */
 
-const CHAIN_LABELS: Record<AutoChain, string> = {
+export const CHAIN_LABELS: Record<AutoChain, string> = {
   cgv: "CGV",
   lotte: "롯데시네마",
   megabox: "메가박스",
@@ -39,7 +39,7 @@ export type TicketMovie = {
   director: string;
   cast: string[];
   grade: string;
-  /** 최초 개봉일 YYYY-MM-DD */
+  /** 최초 개봉일 YYYY-MM-DD, 없으면 빈 글자 */
   releasedAt: string;
   country: string;
   genres: string[];
@@ -103,7 +103,10 @@ export const buildRecognizedTicket = (input: {
   director: input.movie.director,
   cast: input.movie.cast,
   grade: input.movie.grade,
-  releasedAt: `${input.movie.releasedAt.replaceAll("-", ".")}.`,
+  // 개봉하지 않은 영화(영화제 상영작 등, 검수에서 연결)는 빈 글자
+  releasedAt: input.movie.releasedAt
+    ? `${input.movie.releasedAt.replaceAll("-", ".")}.`
+    : "",
   country: input.movie.country,
   genres: input.movie.genres,
   format: formatFromScreen(input.screen, input.chain),

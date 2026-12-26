@@ -27,6 +27,8 @@ export const buttonVariants = cva(
       },
       size: {
         xl: "h-12 w-full rounded-lg px-3.75 text-body1 font-semibold [&_svg:not([class*='size-'])]:size-6",
+        // 목록 한 줄에 여러 개 놓는 버튼 (관리자 화면)
+        sm: "h-10 rounded-lg px-4 text-label2",
       },
     },
     defaultVariants: {
