@@ -5,6 +5,7 @@ import StarGrayIcon from "@/assets/icons/star-gray.svg";
 import StarRedIcon from "@/assets/icons/star-red.svg";
 import { MAX_RATING } from "@/constants/review";
 import { cn } from "@/lib/cn";
+import { handleRadioKeyDown } from "@/lib/radio-keys";
 
 const STARS = Array.from({ length: MAX_RATING }, (_, index) => index + 1);
 
@@ -21,7 +22,7 @@ interface StarRatingProps {
   className?: string;
 }
 
-/** 별점 고르기: 1~5 정수, 누른 별까지 빨간 별 (티켓 인증 · 관람 리뷰 수정) */
+/** 별점 고르기: 1~5 정수, 누른 별까지 빨간 별, 키보드는 화살표로 (티켓 인증 · 관람 리뷰 수정) */
 const StarRating = ({
   value,
   onChange,
@@ -35,6 +36,7 @@ const StarRating = ({
       role="radiogroup"
       aria-label="별점"
       aria-describedby={describedBy}
+      onKeyDown={handleRadioKeyDown}
       className={cn("flex gap-1", className)}
     >
       {STARS.map((star) => (
@@ -45,6 +47,7 @@ const StarRating = ({
           role="radio"
           aria-checked={star === value}
           aria-label={`${star}점`}
+          tabIndex={star === (value || 1) ? 0 : -1}
           disabled={disabled}
           onClick={() => onChange(star)}
           className={cn(

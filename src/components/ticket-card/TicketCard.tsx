@@ -199,7 +199,7 @@ const TicketCard = ({
           }
           onClick={flippable ? toggleFlipped : undefined}
           className={cn(
-            "card-tilt block size-full rounded-(--card-radius) text-left outline-none transform-3d",
+            "card-tilt block size-full rounded-(--card-radius) text-left outline-none transform-3d focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-40",
             flippable ? "cursor-pointer" : "cursor-default",
           )}
         >

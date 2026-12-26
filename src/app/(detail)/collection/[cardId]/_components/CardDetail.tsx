@@ -107,6 +107,8 @@ const CardDetail = ({ card }: CardDetailProps) => {
             }
             onDelete={() => {
               setMenuOpen(false);
+              // 누른 메뉴 항목은 곧 사라짐 -> 창을 닫으면 메뉴 버튼으로 돌아오게 먼저 옮겨 둠
+              menuButtonRef.current?.focus();
               setDeleteOpen(true);
             }}
             isDesktop={isDesktop}

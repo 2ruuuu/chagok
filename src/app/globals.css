@@ -308,6 +308,14 @@ body {
 }
 
 /*
+ * 키보드 포커스 테두리: Tailwind의 outline-none은 테두리 모양 변수까지 none으로 바꿔서,
+ * 같이 쓴 focus-visible:outline-2가 안 그려짐 -> 변수만 되돌림 (평소엔 outline-none 그대로 테두리 없음)
+ */
+.outline-none {
+  --tw-outline-style: solid;
+}
+
+/*
  * 화면 테마 (components/themed-screen/ThemedScreen)
  * - @theme의 시맨틱 토큰 값이 밝은(light) 기준, [data-theme="dark"] 안에서는 아래 값으로 덮어씀
  * - 값은 hex로 직접 씀: 안 쓰는 아토믹 토큰 변수는 빌드에서 빠질 수 있어서 var(--color-neutral-*)로 참조하지 않음

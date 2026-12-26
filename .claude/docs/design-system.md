@@ -145,6 +145,8 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
   - 큰 글 상자(인증 리뷰 · 메모, 리뷰 · 메모 수정)는 키보드가 열린 동안 모바일에서 200 -> 144로 줄여 버튼 자리를 만듦 (안 줄이면 iPhone 17 · 17e에서 버튼이 키보드 뒤에 가려짐, 2026-12-26)
   - 키보드 높이는 useKeyboardInset: clientHeight - visualViewport(height + pageTop). window.innerHeight는 iOS에서 같이 줄어서 안 씀 (2026-12-23)
 - BottomSheet: open, onClose, labelledBy, dismissible(false면 배경 탭 · ESC로 안 닫힘), above(시트 위에 붙는 토스트 등). 위 모서리 20 (시안, 2026-12-20)
+- 포커스 테두리: `outline-none focus-visible:outline-2 focus-visible:outline-primary-40`. Tailwind v4의 outline-none은 테두리 모양 변수까지 none으로 바꿔서 outline-2가 안 그려짐 -> globals.css의 `.outline-none`에서 변수를 되돌림 (지우면 전부 안 보임)
+- 버튼으로 만든 라디오(별점 · 좌석): radiogroup에 onKeyDown={handleRadioKeyDown}(lib/radio-keys.ts), 항목 tabIndex는 고른 것(없으면 첫 항목)만 0
 - BottomSheet는 포커스 가두기 · 스크롤 잠금 · 닫히면 포커스 복귀까지 처리함
 - Toast: message가 null이면 숨김, 위치 · 시간은 쓰는 쪽에서 정함. 모서리 4 · cool-neutral-80 90% · label2 · shadow-xl (시안, 2026-12-20)
 - TermsContent: constants/terms.ts의 약관 데이터를 그려줌

@@ -9,6 +9,7 @@ import MiniCard from "@/components/mini-card/MiniCard";
 import Toast from "@/components/toast/Toast";
 import { getActionErrorMessage } from "@/lib/action-error";
 import { cn } from "@/lib/cn";
+import { handleRadioKeyDown } from "@/lib/radio-keys";
 import InfoMismatchSheet from "../../_components/InfoMismatchSheet";
 import { MovieMeta } from "../../_components/MovieSummary";
 import VerifyHeader from "../../_components/VerifyHeader";
@@ -91,6 +92,13 @@ const ConfirmView = () => {
         const hasSeatChoice = ticket.seats.length > 1;
         const seatChosen = ticket.seat !== "";
         const takenSeats = ticket.takenSeats ?? [];
+        // 키보드 Tab이 멈출 좌석: 고른 것, 없으면 고를 수 있는 첫 좌석
+        const openSeats = ticket.seats.filter(
+          (seat) => !takenSeats.includes(seat),
+        );
+        const focusSeat = openSeats.includes(ticket.seat)
+          ? ticket.seat
+          : openSeats[0];
         // 좌석을 하나도 못 읽은 티켓(자유석 등)은 고를 게 없으니 그대로 확인 요청, 좌석은 검수에서 정함
         const seatMissing = ticket.needsReview && ticket.seats.length === 0;
         const canContinue = (seatChosen || seatMissing) && !requesting;
@@ -165,6 +173,7 @@ const ConfirmView = () => {
                         <div
                           role="radiogroup"
                           aria-label="내 좌석"
+                          onKeyDown={handleRadioKeyDown}
                           className="flex flex-wrap gap-2"
                         >
                           {ticket.seats.map((seat) => {
@@ -176,6 +185,7 @@ const ConfirmView = () => {
                                 type="button"
                                 role="radio"
                                 aria-checked={ticket.seat === seat}
+                                tabIndex={seat === focusSeat ? 0 : -1}
                                 aria-label={
                                   taken
                                     ? `${seat}, 이미 인증된 좌석`

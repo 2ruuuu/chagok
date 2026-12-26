@@ -88,6 +88,7 @@ const TopNav = ({ hasUnreadNotifications }: TopNavProps) => {
           />
           <Link
             href={VERIFY_HREF}
+            aria-label="티켓 인증"
             aria-current={
               isActivePath(pathname, VERIFY_HREF) ? "page" : undefined
             }
