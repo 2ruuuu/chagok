@@ -34,6 +34,7 @@ import {
 } from "../_stores/useVerifyStore";
 import { compressTicketImage } from "../_utils/compress-ticket-image";
 import { getResumePath } from "../_utils/resume-path";
+import { watchCameraBlocked } from "../_utils/watch-camera-blocked";
 import { releaseTicket, requestTicketReview } from "../actions";
 import ExpiredDialog from "./ExpiredDialog";
 import ResumeDialog from "./ResumeDialog";
@@ -42,6 +43,10 @@ import VerifyHeader from "./VerifyHeader";
 import VerifyNotice from "./VerifyNotice";
 
 const TOAST_DURATION_MS = 2000;
+// 두 줄이고 할 일을 알려 주는 안내라 더 오래 보여줌
+const CAMERA_BLOCKED_DURATION_MS = 4000;
+const CAMERA_BLOCKED =
+  "카메라를 열 수 없어요. 카메라 권한을 켜거나 앨범에서 올려 주세요.";
 
 // 어두운 화면의 보조 버튼 (앨범에서 업로드 · 취소하기)
 const SUB_BUTTON_CLASS =
@@ -167,13 +172,13 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
   // 인식 요청 번호. 취소한 뒤 늦게 끝난 요청이 화면을 바꾸지 못하게 함
   const runRef = useRef(0);
 
-  const showToast = (message: string) => {
+  // 카메라가 안 열리는지 보는 것을 멈추는 함수 (watchCameraBlocked)
+  const stopWatchingRef = useRef<(() => void) | null>(null);
+
+  const showToast = (message: string, duration = TOAST_DURATION_MS) => {
     clearTimeout(toastTimer.current);
     setToastMessage(message);
-    toastTimer.current = setTimeout(
-      () => setToastMessage(null),
-      TOAST_DURATION_MS,
-    );
+    toastTimer.current = setTimeout(() => setToastMessage(null), duration);
   };
 
   // 사진만 접수: 성공하면 액션이 요청 완료 화면으로 보냄
@@ -212,6 +217,7 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
       runRef.current += 1;
       if (timerRef.current) clearTimeout(timerRef.current);
       abortRef.current?.abort();
+      stopWatchingRef.current?.();
     },
     [],
   );
@@ -321,7 +327,16 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
     };
 
   const openPicker = (from: Source) => {
-    (from === "camera" ? cameraInputRef : albumInputRef).current?.click();
+    const input = (from === "camera" ? cameraInputRef : albumInputRef).current;
+    if (!input) return;
+    stopWatchingRef.current?.();
+    stopWatchingRef.current =
+      from === "camera"
+        ? watchCameraBlocked(input, () =>
+            showToast(CAMERA_BLOCKED, CAMERA_BLOCKED_DURATION_MS),
+          )
+        : null;
+    input.click();
   };
 
   const backToStart = () => {
@@ -363,6 +378,11 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
         tabIndex={-1}
         aria-hidden
         onChange={handleFileChange("album")}
+      />
+      {/* 카메라를 못 열었을 때 안내. 아래 버튼 두 개 위 */}
+      <Toast
+        message={toastMessage}
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(11.5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-5 text-center break-keep"
       />
     </>
   );

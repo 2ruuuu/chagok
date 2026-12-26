@@ -66,6 +66,8 @@ interface TicketCardProps {
   intro?: boolean;
   /** 모바일에서 280×392 (카드 상세 · 홈 캐러셀). 기본은 300×420, md부터는 둘 다 360 */
   compact?: boolean;
+  /** 화면 크기에 따라 폭을 바꿀 때 (높이는 폭에 맞춰짐) */
+  className?: string;
 }
 
 const TicketCard = ({
@@ -76,6 +78,7 @@ const TicketCard = ({
   flippable = true,
   intro = false,
   compact = false,
+  className,
 }: TicketCardProps) => {
   const sceneRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef(0);
@@ -180,6 +183,7 @@ const TicketCard = ({
       className={cn(
         "card-scene relative aspect-5/7 w-75 touch-pan-x touch-pan-y perspective-[1000px] [--card-radius:1.25rem] md:w-90",
         compact && "w-70 max-md:[--card-radius:1rem]",
+        className,
       )}
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}

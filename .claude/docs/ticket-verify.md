@@ -186,6 +186,8 @@
 - 카드가 한 번 도는 홀로그램 연출 (product.md "카드 받는 순간 연출"), prefers-reduced-motion이면 생략
 - 카드를 탭하면 뒷면을 볼 수 있음 (2026-11-22 변경, 처음엔 뒤집기 막기로 했었음). 카드 아래 "탭하면 뒷면으로" 안내는 카드 상세와 같음
 - 뒤로가기 버튼 없음, 여기로 오는 이동은 router.replace
+- 브라우저 · 안드로이드 뒤로가기는 한 번에 인증 첫 화면으로 (승인된 티켓을 홈에서 눌러 왔으면 홈). 예전엔 단계마다 이 화면으로 되돌아와 안 먹는 것처럼 보였음 (2026-12-26)
+- 높이 752 이하 모바일(갤럭시 S 크기 등)은 위 여백 16 · 카드 폭 280으로 줄여 [확인]까지 한 화면에 (2026-12-26)
 - 배경: 포스터 흐리게
 - New 배지: 이 화면에만
 - [확인] -> /collection
@@ -222,6 +224,7 @@
 - 네트워크 오류: [다시 시도] [나중에 하기] -> /
   - "찍은 사진은 그대로 남아 있어요" 문구는 뺌 (나중에 하기 누르면 사진이 사라짐)
 - 카메라 권한 화면: 안 만듦 (OS 기본 카메라라 웹에서 권한 요청 안 함)
+  - 안드로이드 크롬은 권한을 물어보고, 거부하면 아무 안내 없이 카메라가 안 열림 -> 토스트 "카메라를 열 수 없어요. 카메라 권한을 켜거나 앨범에서 올려 주세요." 4초 (_utils/watch-camera-blocked.ts, 카메라를 열었다가 그냥 닫은 건 안내 안 함, 2026-12-26)
 
 ## 중간에 나갔을 때
 
@@ -335,7 +338,7 @@
   - ?mock=unreadable · duplicate · issued · limited · unsupported · network 실패 화면
   - 인식 결과 타입 RecognizeResult (_stores/useVerifyStore.ts)가 나중에 인증 API 응답 모양
 - 진행 상태: _stores/useVerifyStore.ts (zustand + sessionStorage, 30분 만료)
-- 단계 진입 조건: _components/VerifyStepGuard.tsx (진행 중인 인증 없으면 /verify로, 발급 뒤 이전 단계로 오면 /verify/complete로)
+- 단계 진입 조건: _components/VerifyStepGuard.tsx (진행 중인 인증 없으면 /verify로, 발급을 마치고 뒤로가기로 이전 단계에 오면 남은 단계를 이어서 지나 인증 첫 화면 · 들어온 곳까지, 2026-12-26)
 - 이어서 할까요?: _components/ResumeDialog.tsx, /verify에 들어올 때 작성 중인 인증이 있으면 물어봄
   - 이어서 하기: 별점 전이면 확인 화면, 리뷰 전이면 리뷰, 그 뒤면 메모로
 - 실패 · 안내 화면 공통 틀: _components/VerifyNotice.tsx (알아보지 못함 · 이미 인증 · 자동 인증 어려움 · 연결 오류 · 확인 요청 완료)

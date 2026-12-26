@@ -144,10 +144,11 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - BottomCta: 하단 버튼 영역, 키보드 올라오면 키보드 위로 같이 올라감 (화면 높이 안 넘는 페이지 전제). 올리면 입력칸을 덮는 작은 화면에서는 안 올림 (입력칸 아래 안내 문구는 덮을 수 있음). 버튼 위 여백(pt)은 빈자리로 보고 입력칸과 10만 남기고 올림
   - 큰 글 상자(인증 리뷰 · 메모, 리뷰 · 메모 수정)는 키보드가 열린 동안 모바일에서 200 -> 144로 줄여 버튼 자리를 만듦 (안 줄이면 iPhone 17 · 17e에서 버튼이 키보드 뒤에 가려짐, 2026-12-26)
   - 키보드 높이는 useKeyboardInset: clientHeight - visualViewport(height + pageTop). window.innerHeight는 iOS에서 같이 줄어서 안 씀 (2026-12-23)
-- BottomSheet: open, onClose, labelledBy, dismissible(false면 배경 탭 · ESC로 안 닫힘), above(시트 위에 붙는 토스트 등). 위 모서리 20 (시안, 2026-12-20)
+- BottomSheet: open, onClose, labelledBy, dismissible(false면 배경 탭 · ESC · 뒤로가기로 안 닫힘), above(시트 위에 붙는 토스트 등). 위 모서리 20 (시안, 2026-12-20)
 - 포커스 테두리: `outline-none focus-visible:outline-2 focus-visible:outline-primary-40`. Tailwind v4의 outline-none은 테두리 모양 변수까지 none으로 바꿔서 outline-2가 안 그려짐 -> globals.css의 `.outline-none`에서 변수를 되돌림 (지우면 전부 안 보임)
 - 버튼으로 만든 라디오(별점 · 좌석): radiogroup에 onKeyDown={handleRadioKeyDown}(lib/radio-keys.ts), 항목 tabIndex는 고른 것(없으면 첫 항목)만 0
 - BottomSheet는 포커스 가두기 · 스크롤 잠금 · 닫히면 포커스 복귀까지 처리함
+- 창(시트 · 전체 화면 오버레이)을 새로 만들면 hooks/useCloseRequest로 닫기: ESC + 안드로이드 뒤로가기(CloseWatcher, 이전 화면으로 안 가고 맨 위 창만 닫힘). BottomSheet · 약관 본문이 씀, Dialog는 네이티브 dialog라 브라우저가 해줌 (2026-12-26)
 - Toast: message가 null이면 숨김, 위치 · 시간은 쓰는 쪽에서 정함. 모서리 4 · cool-neutral-80 90% · label2 · shadow-xl (시안, 2026-12-20)
 - TermsContent: constants/terms.ts의 약관 데이터를 그려줌
 - TicketCard compact: 모바일에서 280×392 · 모서리 16 · 뒷면 제목 text-ticket-title(22), 카드 상세 · 홈 캐러셀 (발급 완료는 300×420 그대로)

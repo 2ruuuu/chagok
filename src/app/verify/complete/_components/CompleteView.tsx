@@ -59,7 +59,8 @@ const CompleteView = () => {
             <div className="absolute inset-0 bg-neutral-90/50" />
           </div>
 
-          <main className="flex flex-1 flex-col items-center pt-17">
+          {/* 높이 752보다 낮은 폰(갤럭시 S 크기 등)은 위 여백 · 카드를 줄여 아래 버튼까지 한 화면에 */}
+          <main className="flex flex-1 flex-col items-center pt-17 max-md:[@media(max-height:47rem)]:pt-4">
             <div className="flex flex-col items-center gap-1 text-center">
               <div className="flex items-center gap-2.5">
                 <span className="holo-border relative rounded-full bg-material-dimmer px-2 py-1 text-caption2 font-semibold backdrop-blur-[10px] before:p-0.5! text-static-white">
@@ -79,6 +80,7 @@ const CompleteView = () => {
                 flipped={flipped}
                 onFlippedChange={setFlipped}
                 intro
+                className="max-md:[@media(max-height:47rem)]:w-70"
               />
             </div>
             {/* 카드 상세와 같은 안내 */}

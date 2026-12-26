@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { useCloseRequest } from "@/hooks/useCloseRequest";
 import { cn } from "@/lib/cn";
 
 // transition 시간 (className의 duration-300과 맞춤)
@@ -40,7 +41,7 @@ interface BottomSheetProps {
   children: ReactNode;
   /** 시트 제목 요소의 id (스크린 리더가 시트 이름으로 읽음) */
   labelledBy?: string;
-  /** false면 배경 탭·ESC로 닫히지 않음 (요청 처리 중 등) */
+  /** false면 배경 탭·ESC·안드로이드 뒤로가기로 닫히지 않음 (요청 처리 중 등) */
   dismissible?: boolean;
   /** 시트 바로 위에 붙는 영역 (토스트 등). 시트와 함께 움직임 */
   above?: ReactNode;
@@ -52,7 +53,7 @@ interface BottomSheetProps {
  * - 데스크톱: 가운데 최대 400px, 네 모서리 둥글게, 손잡이 숨김, 살짝 올라오며 나타남 (CSS xl:만, 동작은 같음)
  * - body에 포털로 렌더링, 열려 있는 동안 뒤 페이지 스크롤 잠금
  * - 열리면 시트로 포커스 이동, Tab은 시트 안에서만 순환, 닫히면 원래 위치로 포커스 복귀
- * - 배경 탭 / ESC로 닫기 (dismissible)
+ * - 배경 탭 / ESC / 안드로이드 뒤로가기로 닫기 (dismissible)
  */
 const BottomSheet = ({
   open,
@@ -105,16 +106,7 @@ const BottomSheet = ({
     }
   }, [visible]);
 
-  useEffect(() => {
-    if (!open || !dismissible) return;
-    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open, dismissible, onClose]);
+  useCloseRequest(open && dismissible, onClose);
 
   // Tab 포커스를 시트 안에 가둠
   const handlePanelKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
