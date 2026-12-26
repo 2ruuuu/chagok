@@ -19,15 +19,28 @@
 
 상태별 접근
 
-- 비로그인: PUBLIC_PATHS(prefix), PUBLIC_EXACT_PATHS(/signup, /signup/verify)만 -> 나머지는 /login
+- 비로그인 (product.md 로그인 없이 둘러보기)
+  - 열림: PUBLIC_PATHS(prefix), PUBLIC_EXACT_PATHS(/signup, /signup/verify), BROWSE_PATHS(/movies · /search · /collection/tiers)
+  - /: 쿠키 chagok-browse(1년)가 없으면 랜딩(rewrite), 있으면 홈
+  - 쿠키는 /browse(랜딩 [먼저 둘러보기] · 설치 앱) · BROWSE_PATHS · 로그인할지 묻는 화면에서 남김. /browse는 next/link로 걸지 않기 (미리 불러오기만 해도 쿠키가 남음)
+  - 나머지 화면: 주소 그대로 /login-required?next=<원래 주소>로 rewrite (로그인할지 묻는 화면). /api는 401, 서버 액션은 401 + login_expired -> 화면은 getActionErrorMessage(lib/action-error.ts)로 "로그인이 풀렸어요" 안내 (쓰던 글이 안 사라지게 화면은 안 옮김)
+  - 개발 서버도 배포와 똑같음 (전에는 개발 서버만 전부 열려 있었음)
 - 로그인 + 가입 미완료(닉네임 또는 terms_agreed_at 없음): /signup/password, /signup/nickname만
   - 이메일 가입자 + 닉네임 없음 -> /signup/password
   - 그 외(OAuth, 닉네임은 있는데 약관 기록만 없음) -> /signup/nickname
-- 로그인 + 가입 완료(닉네임 && terms_agreed_at): /login*, 가입 단계 빼고 전부 -> 가입 단계 오면 /
+- 로그인 + 가입 완료(닉네임 && terms_agreed_at): /login*, /login-required, 가입 단계 빼고 전부 -> 가입 단계 오면 /
 
 - 세션 생긴 뒤 /signup, /signup/verify 막는 이유: 다른 이메일로 다시 인증하면 계정이 하나 더 생김
-- 새 공개 페이지는 PUBLIC_PATHS나 PUBLIC_EXACT_PATHS에 추가
-- 지금 /card-demo는 임시로 공개 (나중에 빼기)
+- 새 화면은 기본이 막힘(로그인할지 물어봄). 비로그인도 볼 화면은 BROWSE_PATHS, 로그인 흐름 화면은 PUBLIC_*에 추가 + proxy.test.ts
+- /card-demo는 개발 모드에서만 열림 (배포는 404), 로그인도 필요
+
+로그인 뒤 돌아갈 화면 (lib/login-next.ts)
+
+- 묻는 화면 · 공감 확인 창 -> /login?next=<주소> -> 이메일 로그인 · 소셜 로그인 -> 그 주소. 회원가입도 이어받음: [회원가입] -> /signup?next= -> 인증번호 보낼 때 쿠키 chagok-signup-next(1시간, path /signup)에 적음, 소셜 첫 가입은 /auth/callback이 적음 -> 닉네임 저장(updateNickname)이 꺼내 지우고 /signup/complete?next= -> [시작하기] (app/(auth)/signup-next.ts)
+- safeNextPath로 우리 사이트 주소만 통과 (다른 사이트로 보내는 링크로 못 쓰게)
+- 소셜 로그인은 쿠키 chagok-login-next(10분, /auth/callback에서만 읽고 지움): redirectTo에 ?next=를 붙이면 Supabase Redirect URLs(정확히 같은 주소)에 안 맞아서 Site URL로 가 버림
+- 로그인 화면은 방문 기록에 남기지 않음 (뒤로가기 -> 로그인 전 화면): 로그인할지 화면 [로그인] · /login -> /login/email 링크 replace, signIn 성공 redirect replace, 소셜은 skipBrowserRedirect + location.replace. 이메일 로그인 화면 < 는 /login으로 replace
+
 - proxy만 믿지 말고 서버 액션 안에서도 권한 체크 (예: setPassword는 가입 미완료 사용자만)
 
 ## 실패 안내 (2026-12-22, 가입 · 로그인 · 재설정 공통)
@@ -39,7 +52,7 @@
 
 ## 회원가입 (이메일)
 
-1. /signup SignupForm -> checkSignupEmail: 형식 · 중복 확인만 (메일 안 보냄)
+1. /signup SignupForm -> checkSignupEmail: 형식 · 중복 확인만 (메일 안 보냄). 가입 여부 함수는 서버(admin-client)만 부를 수 있음 (supabase.md)
 2. 약관 시트 AgreementSheet -> sendSignupCode: 필수 항목(만 14세 이상 · 필수 약관) 아니면 서버에서 거부 (만 14세는 확인만 하고 DB에는 안 남김, 소셜 가입 agreeToTerms도 같음), 성공하면 토스트 + /signup/verify?email=...&marketing=1
 3. /signup/verify VerifyForm -> verifySignupCode: verifyOtp로 로그인 + record_signup_agreements. redirect 안 하고 AuthSuccess 애니메이션 1.5초 뒤 router.replace("/signup/password")
 4. /signup/password PasswordForm((auth)/_components, 재설정과 같이 씀) -> setPassword: 8~20자, 숫자 · 특수문자 (passwordRules로 체크 표시)
@@ -54,7 +67,6 @@
 - 중간에 나간 계정은 같은 이메일로 다시 가입하면 그 계정 이어서 씀
 - 인증번호 화면은 (auth)/_components/CodeForm(입력 · 타이머 · 재전송 · 도움말 시트)을 재설정과 같이 씀, VerifyForm은 문구 · 액션 · 성공 애니메이션만
 - Supabase Email OTP 설정(300초, 6자리)이 타이머 · 스키마(EMAIL_CODE_LENGTH · EMAIL_CODE_EXPIRES_IN)랑 맞아야 함, 가입 · 재설정 공통
-- /signup/auth-complete는 AuthSuccess 미리보기용 (실제 흐름에선 안 씀, 삭제 가능)
 
 뒤로가기 (SignupHeader)
 
@@ -91,6 +103,7 @@
 - 바꾸면 모든 기기 로그아웃 (signOut scope global, 설정의 로그아웃은 local). 다른 기기의 access token은 만료(최대 1시간)까지 유효
 - 뒤로가기(FindPasswordHeader): 완료 화면 · 이전 화면이 없으면 /login/email, 나머지는 router.back()
 - Supabase 대시보드 Authentication > Emails > Reset Password 템플릿에 {{ .Token }}이 있어야 번호가 감 (기본 템플릿은 링크만 보냄, infra.md 메일)
+- 인증번호 메일 제목은 `[차곡] 회원가입 인증번호` · `[차곡] 비밀번호 재설정 인증번호`로 통일 (대시보드 템플릿, 2026-12-24)
 - 아이디 찾기는 안 만듦 (2026-12-15): 이메일이 곧 아이디라, 잊은 사람은 /find-password에 자주 쓰는 이메일을 넣어 가입 여부 · 가입 방법을 확인 (화면에 안내 문구)
   - 닉네임으로 이메일을 보여주면 안 됨: 닉네임이 랭킹에 공개라 남의 이메일이 샘. 이름 · 전화번호를 새로 받는 건 문자 인증 비용 · 처리방침까지 늘어나서 안 함
 - 로그인 화면 시안의 "자동 로그인 설정" 체크박스는 안 넣음 (위 세션 참고)
@@ -117,7 +130,7 @@
 - 실패 · 취소: /login?error=auth -> 로그인 화면에 안내 문구
 - 약관: /signup/nickname 들어오면 terms_agreed_at 없을 때 AgreementSheet("동의하고 계속하기") 자동으로 띄움 -> agreeToTerms 액션 -> record_signup_agreements
 - 시트 닫고 [시작하기] 누르면 시트 다시 띄움, updateNickname 액션도 약관 기록 없으면 거부
-- 흐름: 버튼 -> signInWithOAuth(redirectTo: /auth/callback) -> 구글/카카오 -> Supabase callback -> src/app/auth/callback/route.ts(exchangeCodeForSession) -> ?next(기본 /) -> 신규면 proxy가 /signup/nickname으로
+- 흐름: 버튼 -> signInWithOAuth(redirectTo: /auth/callback) -> 구글/카카오 -> Supabase callback -> src/app/auth/callback/route.ts(exchangeCodeForSession) -> 로그인하기 전에 가려던 화면(위 로그인 뒤 돌아갈 화면, 기본 /) -> 신규면 proxy가 /signup/nickname으로
 - Client ID / Secret은 Supabase 대시보드에만, 코드 · .env에 넣지 않기
 
 외부 설정
@@ -140,10 +153,9 @@
 
 ## 할 일
 
+- 로그인 없이 둘러보기: 구현 끝 (2026-12-24). 이메일 · 카카오 · 구글(가입 미완료 계정 -> 닉네임 -> 완료) 모두 원래 화면으로 돌아오는 것 확인 (2026-12-24, localhost). LAN IP(192.168.x.x)에서 소셜 로그인하면 Site URL로 감: Redirect URLs에 http://192.168.*.*:3000/** 가 있는데도 그럼 (2026-12-24 대시보드 확인). Supabase가 IP 주소를 안 받는 것으로 추정, 소셜은 localhost에서 테스트
 - 소셜 로그인 실제 테스트: Kakao 로그인 확인됨, Google(Test users 계정) · 가입 끝까지(약관 → 닉네임 → 홈) 확인 남음
-- 비밀번호 재설정: 메일 템플릿 · 실제 메일 도착은 끝 (2026-12-23), 번호 입력 -> 새 비밀번호 저장까지 확인 · 소셜 계정 이메일 안내 확인(지금 DB에 소셜 계정이 없어서 못 봄). db push는 끝 (2026-12-15)
+- 비밀번호 재설정: 끝까지 확인함 (2026-12-24, 테스트 계정: 메일 -> 번호 -> 같은 비밀번호 거부 -> 새 비밀번호 저장 -> 예전 비밀번호 로그인 거부 · 새 비밀번호 로그인). 소셜 계정 이메일 안내도 확인함 (2026-12-26)
 - DB 닉네임 제약 2자: 마이그레이션 20261031090000_profile_avatar 작성
-- /signup/auth-complete 삭제할지 정하기
-- /card-demo 정리 (홈은 더 이상 안 씀, 페이지만 남음)
 - 랭킹 공개(닉네임 · 프로필 사진 · 카드 수)는 가입 동의서 · 처리방침에 적어 둠 (2026-12-13). 숨기고 싶다는 반응 나오면 설정에 "랭킹에 나를 보이기"
 - 카카오 · 구글 OAuth 설정에 개인정보 처리방침 URL(/privacy) 등록 (출시 전, privacy.md)

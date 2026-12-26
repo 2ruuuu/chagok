@@ -1,6 +1,8 @@
 import type { StaticImageData } from "next/image";
+import { BROWSE_HREF } from "@/constants/browse";
 import type { CardTier } from "@/lib/cards/tier";
 import { cn } from "@/lib/cn";
+import { isSiteOpen } from "@/lib/prelaunch";
 import { HERO_CTA_ID, LANDING_CONTAINER } from "../_constants";
 import HeroCardRail from "./HeroCardRail";
 import HeroCardSync, { type HeroCardInfo } from "./HeroCardSync";
@@ -78,6 +80,19 @@ const Hero = ({ cards }: HeroProps) => {
             "delay-700 starting:translate-y-4",
           )}
         />
+        {/* 로그인 없이 홈으로. Link로 바꾸지 않기 (constants/browse.ts). 출시 전엔 홈이 막혀 있어서 숨김 */}
+        {isSiteOpen() && (
+          <a
+            href={BROWSE_HREF}
+            className={cn(
+              "mt-3 rounded-xs px-3 py-2 text-body2 text-neutral-30 underline underline-offset-4 outline-none hover:text-label-normal focus-visible:outline-2 focus-visible:outline-primary-40",
+              REVEAL,
+              "delay-700 starting:translate-y-4",
+            )}
+          >
+            먼저 둘러보기
+          </a>
+        )}
       </div>
 
       {/* 무대: 폰은 가운데 고정, 카드 줄만 폰 앞에서 흐름 */}

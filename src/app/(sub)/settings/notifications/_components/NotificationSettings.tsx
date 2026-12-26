@@ -3,6 +3,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import Toast from "@/components/toast/Toast";
+import { getActionErrorMessage } from "@/lib/action-error";
 import type { NotificationSettingKey } from "../_constants";
 import {
   updateMarketingAgreement,
@@ -11,7 +12,6 @@ import {
 import SettingSwitch from "./SettingSwitch";
 
 const TOAST_DURATION_MS = 2000;
-const NETWORK_ERROR = "연결이 불안정해요. 잠시 후 다시 시도해 주세요.";
 
 type SettingKey = NotificationSettingKey | "marketing";
 
@@ -121,7 +121,7 @@ const NotificationSettings = ({ initialValues }: NotificationSettingsProps) => {
         }
       } catch (caught) {
         unstable_rethrow(caught); // 로그인이 풀렸으면 redirect가 에러로 옴
-        revert(NETWORK_ERROR);
+        revert(getActionErrorMessage(caught));
       }
       setPendingKey(null);
     });

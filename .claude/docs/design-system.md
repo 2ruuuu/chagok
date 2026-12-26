@@ -40,7 +40,10 @@
 - Figma랑 굵기만 다르면 font-*로 덮기
 - 예시: Heading2/Semibold -> text-heading2 font-semibold
 - 예시: Label1/Medium -> text-label1 font-medium
-- 폰트는 Pretendard Variable (src/assets/fonts/, layout.tsx에서 next/font/local로), 기본 font-sans
+- 폰트는 Pretendard Variable 1.3.9, 기본 font-sans. src/assets/fonts/pretendard/pretendard.css를 layout.tsx에서 불러옴
+  - 글자 묶음 92개로 나눈 공식 파일(npm pretendard의 dist/web/variable/woff2-dynamic-subset)이라 화면에 나온 글자가 든 묶음만 받음. next/font/local은 묶음별 글자 범위(unicode-range)를 못 정해서 안 씀
+  - ChagokExtra.*: 공식 묶음에 없는 글자(á · ñ, 그리스 · 키릴 문자 등)를 통짜 파일(dist/web/variable/woff2/PretendardVariable.woff2)에서 pyftsubset으로 뽑은 것. 고친 글꼴엔 Pretendard 이름을 못 써서(OFL) 이름이 다름
+  - 버전을 올리면 묶음 · unicode-range · ChagokExtra를 같이 새로 만들기
 - 랜딩(/welcome) 큰 제목 전용: text-hero1(56, 데스크톱) · text-hero2(44, 태블릿). 앱 화면은 display1까지만 (2026-12-11, 시안 없이 만든 것)
 
 ## 그림자 · 블러
@@ -138,9 +141,12 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - TextInput onClear: 넘기면 포커스 없을 때 × 지우기 버튼 (입력 중엔 숨김), 값 있을 때만 넘기기 (`onClear={email ? clearEmail : undefined}`)
 - 지우기 핸들러는 setValue("") + clearErrors + setFocus
 - PasswordInput: 눈 아이콘(보기/숨기기, 버튼 32 · 오른쪽 끝에서 8) 붙은 비밀번호 칸, TextInput props 그대로 받음 (type · suffix 빼고)
-- BottomCta: 하단 버튼 영역, 키보드 올라오면 키보드 위로 같이 올라감 (화면 높이 안 넘는 페이지 전제). 올리면 입력칸을 덮는 작은 화면에서는 안 올림 (입력칸 아래 안내 문구는 덮을 수 있음)
+- BottomCta: 하단 버튼 영역, 키보드 올라오면 키보드 위로 같이 올라감 (화면 높이 안 넘는 페이지 전제). 올리면 입력칸을 덮는 작은 화면에서는 안 올림 (입력칸 아래 안내 문구는 덮을 수 있음). 버튼 위 여백(pt)은 빈자리로 보고 입력칸과 10만 남기고 올림
+  - 큰 글 상자(인증 리뷰 · 메모, 리뷰 · 메모 수정)는 키보드가 열린 동안 모바일에서 200 -> 144로 줄여 버튼 자리를 만듦 (안 줄이면 iPhone 17 · 17e에서 버튼이 키보드 뒤에 가려짐, 2026-12-26)
   - 키보드 높이는 useKeyboardInset: clientHeight - visualViewport(height + pageTop). window.innerHeight는 iOS에서 같이 줄어서 안 씀 (2026-12-23)
 - BottomSheet: open, onClose, labelledBy, dismissible(false면 배경 탭 · ESC로 안 닫힘), above(시트 위에 붙는 토스트 등). 위 모서리 20 (시안, 2026-12-20)
+- 포커스 테두리: `outline-none focus-visible:outline-2 focus-visible:outline-primary-40`. Tailwind v4의 outline-none은 테두리 모양 변수까지 none으로 바꿔서 outline-2가 안 그려짐 -> globals.css의 `.outline-none`에서 변수를 되돌림 (지우면 전부 안 보임)
+- 버튼으로 만든 라디오(별점 · 좌석): radiogroup에 onKeyDown={handleRadioKeyDown}(lib/radio-keys.ts), 항목 tabIndex는 고른 것(없으면 첫 항목)만 0
 - BottomSheet는 포커스 가두기 · 스크롤 잠금 · 닫히면 포커스 복귀까지 처리함
 - Toast: message가 null이면 숨김, 위치 · 시간은 쓰는 쪽에서 정함. 모서리 4 · cool-neutral-80 90% · label2 · shadow-xl (시안, 2026-12-20)
 - TermsContent: constants/terms.ts의 약관 데이터를 그려줌
@@ -217,13 +223,17 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - 데스크톱(xl) 글자 한 단계 크게: 섹션 제목 heading3 semibold, 영화 제목 body1 semibold, 부가 정보 caption1 -> label2
 - 인사: 닉네임 없으면 "안녕하세요!", 카드 수는 cards 전체 장수
 - 섹션 제목 + 화살표는 (main)/_components/SectionHeader, 전체 보기 페이지 생기면 href 넘기기 (인기 영화는 /movies/popular 연결, [박스오피스 순위 더보기]도 같은 곳 ("랭킹"은 카드 랭킹 탭과 헷갈려서) · 곧 개봉은 /movies/upcoming)
-- (main)/_mocks/home.ts에는 홈에서 뺀 "요즘 내가 본" 목데이터만 남음
 - 인기 영화 · 곧 개봉은 실제 데이터: src/lib/movies/home.ts (getPopularMovies, getUpcomingMovies), 타입은 lib/movies/types.ts, 기준은 product.md 영화 데이터
 - 영화 포스터는 (main)/_components/MoviePosterImage (못 찾으면 회색 빈 칸)
 - 불러오기 실패 · 0편이면 섹션 안에 안내 문구 (곧 개봉은 둘을 다르게: 실패 "개봉 예정 영화를 불러오지 못했어요.", 0편 "30일 안에 개봉하는 영화 정보가 없어요.")
-- 요즘 내가 본(RecentReviews): 홈에서 뺌 (컴포넌트 · 목데이터는 남아 있음). 상자 276×132 · 안쪽 여백 16, MiniCard 100×140이 위로 24 튀어나옴, 글자는 왼쪽 140부터 (제목 label2 · 빨간 별 star-red.svg + 별점 label2 · 공유 리뷰 body2 최대 2줄), 누르는 동작 없음
+- 요즘 내가 본(RecentReviews): 홈에서 뺌, 안 써서 컴포넌트 · 목데이터((main)/_mocks/home.ts)도 지움 (2026-12-24, 다시 쓰면 git 기록에서 꺼내기). 상자 276×132 · 안쪽 여백 16, MiniCard 100×140이 위로 24 튀어나옴, 글자는 왼쪽 140부터 (제목 label2 · 빨간 별 star-red.svg + 별점 label2 · 공유 리뷰 body2 최대 2줄), 누르는 동작 없음
 - 곧 개봉 뱃지: 개봉까지 남은 날, 당일은 D-Day, D-7 이하 primary-40, 그 위는 neutral-70 (전체 보기와 같은 기준)
 - 아직 없는 아이콘 (자리만 비워둠): 별(관람 리뷰 별점, 컬렉션 카드 아래 별점)
+
+비로그인 홈 (로그인 없이 둘러보기, 2026-12-24, 시안 없이 만든 것)
+
+- 인사 "안녕하세요!" + "본 영화를 티켓으로 인증하고 카드로 모아요", 카드 자리는 빈 카드와 같은 상자에 [로그인하고 시작하기] · 글자 링크 [차곡 알아보기](/welcome)
+- 이번 달 카드 섹션 · 데스크톱 [내 컬렉션 보기]는 숨김 -> 데스크톱 영화 섹션은 2단 대신 폭 1200 한 줄
 
 ## 컬렉션 (/collection, 2026-12-21 시안 수치로 맞춤)
 
@@ -265,7 +275,7 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - 들어오는 곳: 카드 상세 ⋮ 메뉴 [관람 리뷰 수정] · [메모 수정], 마이 > 나의 기록 목록의 한 줄
 - (sub) 테마 화면 (카드 상세는 (detail)이지만 글 쓰는 화면이라 프로필 편집 · 문의하기 쪽), 없는 카드 · 남의 카드 · 휴지통 카드 · 비로그인은 404
 - 공통 틀 _components/EditScreen: 작은 카드 60×84(등급 테두리 그대로) · 제목 body2 medium neutral-30 · 관람일 caption1 neutral-40, 헤더 아래 32, 글 상자 EditTextField(높이 200, 글자 body2 medium, 쓰는 중 흰 테두리), [저장하기]
-  - [저장하기]는 BottomCta: 키보드가 열리면 키보드 위로, 글 상자를 덮는 작은 화면에서는 그대로 (2026-12-23)
+  - [저장하기]는 BottomCta: 키보드가 열리면 글 상자를 줄이고 키보드 위로 (2026-12-26)
 - 관람 리뷰 수정: 별점(components/star-rating/StarRating 32, 인증 별점 화면과 같이 씀) + 관람 리뷰 (필수)
 - 나의 감상 수정: 카드 메모 (선택), 비우고 저장하면 메모가 지워지고 마이 "나의 감상" 개수에서 빠짐. 화면 제목은 "나의 감상 수정", 메뉴 · 토스트는 "메모". 아직 쓴 감상이 없는 카드면 제목 "나의 감상 남기기" · 토스트 "감상을 남겼어요."
 - [저장하기]는 바꾼 내용이 있고 규칙에 맞을 때만 켜짐 (앞뒤 공백만 바꾼 건 안 바꾼 것으로 봄)
@@ -379,7 +389,7 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 ## 랜딩 (/welcome, 2026-12-11, 시안 없이 만든 것)
 
 - 로그인 전 소개 화면 (결정 이유는 product.md 랜딩). app/welcome, 하단 바 · TopNav 없음
-- ThemedScreen(dark) 안이라 시맨틱 토큰으로 칠함, 버튼은 전부 로그인 화면으로 (welcome/_constants.ts START_HREF)
+- ThemedScreen(dark) 안이라 시맨틱 토큰으로 칠함, 버튼은 전부 로그인 화면으로 (welcome/_constants.ts START_HREF), 첫 화면 버튼 아래 글자 링크 [먼저 둘러보기]만 홈으로 (/browse)
 - 순서: 헤더 → 첫 화면 → 문제 → 이용 방법 → 왜 티켓인지 → 카드 테두리 → 모으면 생기는 것 → 자주 묻는 질문 → 마지막 버튼 → 푸터
 - 폭 · 여백: (main) 레이아웃과 같은 규칙 (LANDING_CONTAINER), 섹션 위아래 64 · md 96 · xl 112 (SECTION_SPACE)
 - 섹션 제목(SectionHeading): 가운데 정렬, 섹션 이름 primary-30 → 제목 heading1 · md display2 · xl display1 → 설명 label-alternative
@@ -422,6 +432,13 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - 빈 화면 문구는 components/empty-state/EmptyState
 - 아이콘(흰색): 뒤로가기 back.svg, 종은 components/notification-bell/NotificationBell (bell.svg / 안 읽음 있으면 bell-ring-white.svg, 홈 · 마이 · TopNav 공통, 값은 lib/notifications getHasUnreadNotifications), 톱니 setting-white.svg, 메뉴 > chevron-right.svg
   - 어두운 버전(setting-black.svg · bell-dark.svg · chevron-left-black.svg)은 화이트 모드 · 흰 시트용으로 남겨둠
+
+## 로그인할지 묻는 화면 (/login-required, 2026-12-24, 시안 없이 만든 것)
+
+- 비로그인이 막힌 화면을 열면 proxy가 주소 그대로 보여줌 (auth.md 상태별 접근). (main)/(themed)라 하단 바 · TopNav가 그대로 보임
+- PageHeader 제목은 막힌 화면 이름 (SCREEN_TITLES, 새로 막히는 화면이 생기면 추가. 없으면 "로그인")
+- 가운데 heading3 "로그인해야 이용할 수 있는 서비스예요" · body2 "로그인할까요?" (md 한 단계 크게), 아래 버튼 폭 최대 320 [로그인] · [홈으로 가기]
+- 화면 안에서 누르는 것(공감)은 이 화면 대신 확인 창 (영화 상세 공감)
 
 ## 마이 (/my, 2026-12-21 시안 수치로 맞춤)
 
@@ -467,7 +484,6 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - 알림은 notifications, 공지는 notices 테이블 (lib/notifications.ts getMyNotifications가 합침), 알림 문구는 DB에 저장된 body 그대로
   - 누르면: 확인 완료 -> 별점부터 이어 쓰기 (홈 "확인 중인 티켓"과 같음), 이미 카드를 받았으면 카드 상세, 확인 실패 -> /verify. 받은 카드를 지웠거나 티켓 정보가 파기됐으면 안 눌림
   - 화면을 열면 알림 · 공지 모두 화면에 보인 것까지 읽음 처리 + router.refresh()로 종 빨간 점 끔 (components/mark-as-read/MarkAsRead, 공지 목록과 같이 씀). 안 읽은 줄은 바탕 neutral-10/6, 읽음 처리 뒤에도 목록을 보는 동안은 남김 (components/unread-row/UnreadRow). 좌우 여백은 시안 24 대신 앱 공통 20
-  - 비로그인(proxy 임시 공개 중)은 목데이터 3개 (proxy.ts 임시 공개 정리할 때 같이 삭제)
 - 종 빨간 점(getHasUnreadNotifications)을 레이아웃 TopNav에서 조회해서 (main) · (sub) 화면은 전부 요청 때마다 그림 (정적 페이지 아님)
 
 ## 공지사항 (/notices · /notices/[noticeId], 2026-12-21)
@@ -533,7 +549,7 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - 줄거리: 3줄 + 더보기 / 펼치면 접기 (_components/ExpandableText, 실제로 잘렸을 때만 버튼). 감독(여러 명이면 ·) · 출연(크레딧 순 3명, ·로 이음) 따로
 - 실관람 리뷰: 제목 + 정렬(최신순 기본 · 공감순 · 별점 높은순 · 별점 낮은순, ?sort=, 바텀시트/데스크톱 드롭다운은 컬렉션 정렬과 같은 방식) + 카드 3개, 4개 이상이면 [실관람 리뷰 전체보기](outline), 없으면 "아직 실관람 리뷰가 없어요"
 - 카드(ReviewCard): 둥글기 8 · common-0/4 · line-normal, 여백 16/20, 안쪽 간격 · 카드 사이 16. 사진 32 · 닉네임 / 별점, 본문 3줄 + 더보기 · 접기, 공감은 늘 왼쪽 (시안은 카드마다 섞여 있음, heart-empty.svg / 공감하면 heart-red.svg). 누르면 리뷰 상세는 나중에
-- 공감: 로그인한 사람 누구나 (내 관람 리뷰도), 누르면 바로 바뀌고 저장 실패 · 연결 끊김이면 되돌리고 토스트, 비로그인은 /login으로 (toggleReviewLike)
+- 공감: 로그인한 사람 누구나 (내 관람 리뷰도), 누르면 바로 바뀌고 저장 실패 · 연결 끊김이면 되돌리고 토스트, 비로그인은 되돌리고 확인 창 "로그인할까요?" (LoginDialog, toggleReviewLike의 needsLogin)
   - 뒤로가기로 돌아오면 Next가 예전 화면을 다시 그림 -> 이 탭에서 저장한 공감(savedAt)이 조회 시각(fetchedAt)보다 나중이면 그 값을 씀 (LikeButton)
   - useTransition은 안 씀 (저장 응답이 늦으면 다른 화면으로 이동도 멈춤)
 - 실관람 리뷰 전체보기(/movies/[id]/reviews): PageHeader 제목 = 영화 제목, "실관람 리뷰 N" + 정렬(상세에서 고른 정렬 이어받음), 바닥 400px 전에 20개씩 더 (불러오는 동안 빈 카드 2개, 실패 · 연결 끊김이면 [다시 시도]). 긴 제목은 뒤로가기 옆에서 말줄임, 개수를 못 불러오면 숫자만 뺌
@@ -569,7 +585,6 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - supabase.auth.getUser()의 identities를 카드로: 카카오 · 구글 · 이메일 이름 + "로그인 계정" 배지(neutral-70), 아래 "로그인에 쓰는 계정은 해제할 수 없어요."
 - 섹션 제목: 소셜 계정만이면 "소셜 로그인"(시안), 이메일 가입이면 "로그인 방식"
 - 둘째 줄: 이메일 앞 3글자 + ***(3글자 이하면 첫 글자만, 도메인 그대로, lib/mask-email.ts), 카카오 이메일 미동의면 카카오 닉네임, 둘 다 없으면 줄 숨김
-- 비로그인(proxy 임시 공개 중)은 카카오 목데이터 한 장 (proxy.ts 임시 공개 정리할 때 같이 삭제)
 - 맨 아래 밑줄 글자 [탈퇴하기] (시안) -> 탈퇴하기 페이지
 - 반응형: (sub) 가운데 한 열, md부터 설정 화면처럼 섹션 제목 heading3 · 이름 body1 · 여백 20
 
@@ -581,7 +596,6 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - 이벤트·혜택 = marketing_agreed (가입 때 받은 광고성 정보 수신 동의와 같은 값, record_signup_agreements로 바꿈). 바꾸면 "YYYY.MM.DD 광고성 정보 수신에 동의했어요 / 철회했어요" 토스트 (처리 결과 통지)
 - 누르면 바로 바뀌고 저장 실패하면 되돌림 + 토스트, 저장 중인 스위치만 잠금
 - 하단 "기기 설정에서 차곡 알림이 꺼져 있으면…"은 시안 그대로 (웹 푸시는 아직 없음)
-- 비로그인(proxy 임시 공개 중)은 mockProfile 값, 스위치 누르면 /login
 - 반응형: 설정 화면과 같은 규칙 (md부터 섹션 제목 heading3 · 제목 body1 · 설명 label2 · 여백 20)
 
 ## 탈퇴하기 (/settings/connected-accounts/withdraw · /withdrawn)
@@ -605,7 +619,6 @@ Tailwind로 쓰기 힘든 효과(포인터 따라 움직이는 그라디언트, 
 - 영구 삭제는 Dialog "카드를 삭제할까요?(여러 장이면 카드 N장을…) / 삭제한 카드는 복구할 수 없어요. / 관람 리뷰는 영화 상세에 남아요." [취소] [영구 삭제]
 - 끝나면 "카드 N장을 복구했어요 / 영구 삭제했어요" 토스트 + 선택 모드 닫힘, 이미 처리됐거나 기간이 지나 0장이면 "이미 처리했거나 보관 기간이 지난 카드예요.", 영구 삭제 실패는 확인 창 안에 빨간 안내. 다 비면 빈 화면 "휴지통이 비어있어요. / 삭제한 카드는 30일 동안 여기에 보관돼요." (헤더 [선택] 숨김)
 - 시안 없이 정한 것: 선택된 동그라미의 흰 체크는 check.svg를 흰색으로 바꿔 씀 (흰 체크 아이콘 받으면 교체), 전부 고르면 [선택 해제]
-- 비로그인(proxy 임시 공개 중)은 목데이터 3장 (proxy.ts 임시 공개 정리할 때 같이 삭제)
 
 ## 문의하기 (/settings/contact)
 

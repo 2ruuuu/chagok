@@ -38,11 +38,7 @@ export async function updateProfile(
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId = claimsData?.claims.sub;
-  if (!userId) {
-    // TODO: 임시. /my가 로그인 없이 열려 있는 동안은 저장하지 않고 마이로만 이동
-    // (proxy.ts 임시 공개 정리할 때 redirect("/login")으로 되돌리기)
-    redirect("/my", RedirectType.replace);
-  }
+  if (!userId) redirect("/login");
 
   const { data: profile } = await supabase
     .from("profiles")

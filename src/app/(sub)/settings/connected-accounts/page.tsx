@@ -1,5 +1,6 @@
 import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import PageHeader from "@/components/page-header/PageHeader";
 import { maskEmail } from "@/lib/mask-email";
 import { createClient } from "@/lib/supabase/server";
@@ -19,11 +20,6 @@ type ConnectedAccount = {
   /** 둘째 줄: 가린 이메일, 없으면 소셜 닉네임(카카오 이메일 미동의), 둘 다 없으면 null (줄 숨김) */
   detail: string | null;
 };
-
-/** TODO: 임시. 설정이 로그인 없이 열려 있는 동안 비로그인 화면 확인용 (proxy.ts 임시 공개 정리할 때 같이 삭제) */
-const MOCK_ACCOUNTS: ConnectedAccount[] = [
-  { provider: "kakao", label: "카카오", detail: maskEmail("2ruuuu@kakao.com") },
-];
 
 /** identity_data에서 글자 값 하나 꺼내기 (provider마다 키가 달라서 순서대로 찾음) */
 const pickText = (
@@ -49,31 +45,30 @@ const ConnectedAccountsPage = async () => {
     data: { user },
     error,
   } = await supabase.auth.getUser();
-  // 로그인했는데 조회가 실패하면 에러 화면으로 (아래 목데이터는 비로그인일 때만)
+  // 로그인했는데 조회가 실패하면 에러 화면으로
   if (error && !isAuthSessionMissingError(error)) {
     throw new Error(`계정 조회 실패: ${error.message}`);
   }
+  if (!user) redirect("/login");
 
-  const accounts: ConnectedAccount[] = user
-    ? (user.identities ?? []).map((identity) => {
-        const email =
-          pickText(identity.identity_data, ["email"]) ??
-          (identity.provider === "email" ? (user.email ?? null) : null);
-        return {
-          provider: identity.provider,
-          label: PROVIDER_LABELS[identity.provider] ?? identity.provider,
-          detail: email
-            ? maskEmail(email)
-            : pickText(identity.identity_data, [
-                "nickname",
-                "name",
-                "full_name",
-                "preferred_username",
-                "user_name",
-              ]),
-        };
-      })
-    : MOCK_ACCOUNTS;
+  const accounts = (user.identities ?? []).map((identity): ConnectedAccount => {
+    const email =
+      pickText(identity.identity_data, ["email"]) ??
+      (identity.provider === "email" ? (user.email ?? null) : null);
+    return {
+      provider: identity.provider,
+      label: PROVIDER_LABELS[identity.provider] ?? identity.provider,
+      detail: email
+        ? maskEmail(email)
+        : pickText(identity.identity_data, [
+            "nickname",
+            "name",
+            "full_name",
+            "preferred_username",
+            "user_name",
+          ]),
+    };
+  });
 
   const onlySocial = accounts.every((account) => account.provider !== "email");
 

@@ -33,6 +33,8 @@ export type RecognizedTicket = {
   showtime: string;
   /** 티켓에 찍힌 좌석 전부 (같이 예매하면 여러 개) */
   seats: string[];
+  /** 그중 이미 인증된 좌석 (못 고름). 이 필드가 생기기 전에 저장된 진행 상태에는 없음 */
+  takenSeats?: string[];
   /** 내 좌석. 좌석이 여러 개면 확인 화면에서 고르기 전까지 빈 문자열 */
   seat: string;
   /** 검수 대상 (3사 외 극장 · 애매한 티켓): 바로 발급하지 않고 확인을 요청함 */
@@ -56,7 +58,8 @@ export type UnreadableReason =
  * 티켓 인식 요청 결과.
  * recognized: 관람 정보 확인 화면으로
  * unreadable: 티켓을 알아보지 못함 (티켓이 아님 · 여러 장 · 흐림 · 결제 내역 화면)
- * duplicate: 이미 인증된 티켓 (mine: 아직 카드를 안 받은 내 티켓이면 확인 중 · 확인 완료)
+ * duplicate: 이미 인증된 티켓 (mine: 내 티켓이면 확인 중 · 확인 완료 · 이미 카드를 받은 회차)
+ * limited: 오늘 인식할 수 있는 횟수를 다 씀
  * unsupported: 거의 못 읽어서 사진만 접수할 수 있음 (자동 인증이 어려운 티켓)
  * network: 연결 실패
  */
@@ -66,7 +69,8 @@ export type RecognizeResult =
   /** autoChain: 3사 티켓인데 영화 · 상영일시를 못 정함 (3사 외 극장이면 false) */
   | { status: "unsupported"; ticketId: string; autoChain: boolean }
   | { status: "unreadable"; reason?: UnreadableReason }
-  | { status: "duplicate"; mine?: "pending" | "approved" }
+  | { status: "duplicate"; mine?: "pending" | "approved" | "issued" }
+  | { status: "limited" }
   | { status: "network" };
 
 /** 30분이 지나 티켓은 버렸지만 쓰던 글은 남겨 둔 것. 같은 티켓을 다시 인식하면 되살림 */

@@ -4,6 +4,8 @@ import type { FormEvent } from "react";
 import BottomCta from "@/components/bottom-cta/BottomCta";
 import Button from "@/components/button/Button";
 import { TEXT_MAX_LENGTH } from "@/constants/review";
+import { useKeyboardInset } from "@/hooks/useKeyboardInset";
+import { cn } from "@/lib/cn";
 import { VERIFY_BOTTOM_SPACE } from "../_constants";
 import VerifyHeader from "./VerifyHeader";
 
@@ -36,6 +38,8 @@ const TextStep = ({
   canSubmit,
   onSubmit,
 }: TextStepProps) => {
+  const isKeyboardOpen = useKeyboardInset() > 0;
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (canSubmit) onSubmit();
@@ -54,7 +58,12 @@ const TextStep = ({
         >
           {label} <span className="text-neutral-50">{note}</span>
         </label>
-        <div className="relative mt-1 h-50 rounded-lg md:h-60 border border-line-normal bg-common-0/10 focus-within:border-neutral-30">
+        <div
+          className={cn(
+            "relative mt-1 h-50 rounded-lg border border-line-normal bg-common-0/10 focus-within:border-neutral-30 md:h-60",
+            isKeyboardOpen && "max-md:h-36", // 줄여야 버튼이 키보드 위로 올라올 자리가 생김 (BottomCta)
+          )}
+        >
           {/* maxLength: 최대 글자 수를 넘으면 입력이 막힘 */}
           {/* 아래 투명 테두리: 글이 길어져도 글자 수 자리까지 내려오지 않게 (padding은 글과 같이 스크롤됨) */}
           <textarea

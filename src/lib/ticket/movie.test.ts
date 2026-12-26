@@ -14,10 +14,11 @@ const HOPE: FakeMovie = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status });
 
-/** KOBIS 영화 목록 검색 응답 */
-const kobisList = (movies: FakeMovie[]) =>
+/** KOBIS 영화 목록 검색 응답 (total: 잘리기 전 전체 편수) */
+const kobisList = (movies: FakeMovie[], total = movies.length) =>
   json({
     movieListResult: {
+      totCnt: total,
       movieList: movies.map((movie) => ({
         movieCd: movie.code,
         movieNm: movie.title,
@@ -45,14 +46,22 @@ const mockApis = (
 
     if (url.pathname.endsWith("/searchMovieList.json")) {
       if (overrides.kobisList) return overrides.kobisList();
-      // KOBIS처럼 검색어가 들어간 제목을 전부 돌려줌
-      const query = url.searchParams.get("movieNm") ?? "";
-      return kobisList(
-        movies.filter(
-          ({ title, en }) =>
-            title.includes(query) || en?.includes(query.toUpperCase()),
-        ),
-      );
+      // KOBIS처럼 검색어가 들어간 제목을 전부 찾아 한 쪽씩 돌려줌. 개봉 연도를 주면 개봉일이 없는 영화는 빠짐
+      const { searchParams } = url;
+      const query = searchParams.get("movieNm") ?? "";
+      const from = searchParams.get("openStartDt");
+      const to = searchParams.get("openEndDt");
+      const size = Number(searchParams.get("itemPerPage"));
+      const start = (Number(searchParams.get("curPage")) - 1) * size;
+      const found = movies.filter(({ title, en, openDt }) => {
+        const year = openDt.slice(0, 4);
+        return (
+          (title.includes(query) || en?.includes(query.toUpperCase())) &&
+          (!from || year >= from) &&
+          (!to || (year !== "" && year <= to))
+        );
+      });
+      return kobisList(found.slice(start, start + size), found.length);
     }
 
     if (url.pathname.endsWith("/searchMovieInfo.json")) {
@@ -129,6 +138,16 @@ describe("stripFormatLabels", () => {
     ["[IMAX] 호프 (자막)", "호프"],
     ["호프(IMAX LASER 2D, 자막)", "호프"],
     ["[025] 반짝이는 박수 소리", "반짝이는 박수 소리"],
+    ["[F] 큐어", "큐어"],
+    ["[무대인사] 1승", "1승"],
+    ["스턴트맨(CGV회원시사)", "스턴트맨"],
+    ["트랜짓(2DGV시사회)", "트랜짓"],
+    ["인생은 아름다워(2DDolby Atmos초청시사회)", "인생은 아름다워"],
+    ["슈퍼배드 4(SCREENX 2D,미리보기 시사)", "슈퍼배드 4"],
+    ["괴인(경기인디시네마 PICK)", "괴인"],
+    ["애니열전 늑대아이", "늑대아이"],
+    ["조커-디지털(자막)", "조커"],
+    ["Thor: The Dark World_4DX 3D", "Thor: The Dark World"],
   ])("%s -> %s", (raw, expected) => {
     expect(stripFormatLabels(raw)).toBe(expected);
   });
@@ -137,6 +156,8 @@ describe("stripFormatLabels", () => {
     ["제목의 일부인 괄호", "버드맨(예기치 못한 무지의 미덕)"],
     ["상영 표기와 다른 말이 섞인 괄호", "호프(디지털 리마스터링 감독판)"],
     ["괄호 밖의 표기", "4DX 이야기"],
+    ["하이픈 뒤가 부제", "탑건-매버릭"],
+    ["괄호 안이 시사회만은 아님", "호프(시사회의 밤)"],
     ["떼면 아무것도 안 남음", "(디지털)"],
   ])("그대로 둠: %s", (_, title) => {
     expect(stripFormatLabels(title)).toBe(title);
@@ -175,13 +196,20 @@ describe("findMovie: 제목 대조", () => {
     expect((await findMovie("Hope", "2026-07-20"))?.kobisCode).toBe("1");
   });
 
-  it("띄어쓰기 · 기호가 달라도 같은 제목으로 봄", async () => {
-    const movies = [
-      { code: "2", title: "달짝지근해: 7510", openDt: "20230815" },
-    ];
-    mockApis(movies, { kobisList: () => kobisList(movies) });
-    const found = await findMovie("달짝지근해-7510", "2023-08-20");
-    expect(found?.kobisCode).toBe("2");
+  it.each([
+    ["달짝지근해-7510", "달짝지근해: 7510"],
+    ["탑건-매버릭(IMAX 2D)", "탑건: 매버릭"],
+    ["명탐정 코난-할로윈의 신부(자막)", "명탐정 코난: 할로윈의 신부"],
+  ])("기호가 달라도 같은 제목으로 봄: %s", async (raw, title) => {
+    mockApis([{ code: "2", title, openDt: "20230815" }]);
+    expect((await findMovie(raw, "2023-08-20"))?.kobisCode).toBe("2");
+  });
+
+  it("조각으로 넓게 찾아도 전체 제목이 다르면 붙이지 않음", async () => {
+    mockApis([{ code: "3", title: "탑건: 다른 이야기", openDt: "20230815" }]);
+    expect(await findMovie("탑건-매버릭", "2023-08-20")).toBeNull();
+    mockApis([{ code: "4", title: "매버릭", openDt: "20230815" }]);
+    expect(await findMovie("탑건-매버릭", "2023-08-20")).toBeNull();
   });
 
   it("일부만 같은 제목에는 붙이지 않음", async () => {
@@ -218,6 +246,48 @@ describe("findMovie: 관람일 대조", () => {
 });
 
 // null이면 "영화 없음"으로 검수에 넘어가고, throw면 "잠시 후 다시 시도"가 됨 -> 섞이면 안 됨
+describe("findMovie: 검색 결과가 100편을 넘는 짧은 제목", () => {
+  /** 검색어가 들어간 다른 영화들 (목록 앞쪽을 채워서 찾는 영화를 밀어냄) */
+  const fillers = (count: number, openDt: string): FakeMovie[] =>
+    Array.from({ length: count }, (_, i) => ({
+      code: `f${openDt}-${i}`,
+      title: `돈 이야기 ${i}`,
+      openDt,
+    }));
+  const MONEY_1950: FakeMovie = { code: "50", title: "돈", openDt: "19500309" };
+  const MONEY_2019: FakeMovie = { code: "19", title: "돈", openDt: "20190320" };
+
+  it("100편 뒤에 있어도 찾음, 앞에 보이는 옛날 같은 제목을 잡지 않음", async () => {
+    mockApis([MONEY_1950, ...fillers(150, ""), MONEY_2019]);
+    expect((await findMovie("돈", "2019-03-23"))?.kobisCode).toBe("19");
+    expect((await findMovie("돈(디지털)", "2019-03-23"))?.kobisCode).toBe("19");
+  });
+
+  it("관람일 무렵에 없으면 그 전에 개봉한 영화에서 찾음", async () => {
+    mockApis([...fillers(150, ""), MONEY_1950, MONEY_2019]);
+    expect((await findMovie("돈", "2024-03-23"))?.kobisCode).toBe("19");
+  });
+
+  it("해를 넘기는 시사회 (12월 관람, 1월 개봉)", async () => {
+    mockApis([
+      MONEY_1950,
+      ...fillers(150, ""),
+      { code: "27", title: "돈", openDt: "20270106" },
+    ]);
+    expect((await findMovie("돈", "2026-12-26"))?.kobisCode).toBe("27");
+  });
+
+  it("좁혀도 100편이 넘으면 다음 쪽까지 봄", async () => {
+    mockApis([...fillers(230, "20190101"), MONEY_2019]);
+    expect((await findMovie("돈", "2019-03-23"))?.kobisCode).toBe("19");
+  });
+
+  it("너무 많아 다 못 보면 옛날 영화로 넘어가지 않고 null", async () => {
+    mockApis([MONEY_1950, ...fillers(501, "20190101"), MONEY_2019]);
+    expect(await findMovie("돈", "2019-03-23")).toBeNull();
+  });
+});
+
 describe("findMovie: 외부 서비스 장애는 '영화 없음'이 아님", () => {
   it.each([
     ["KOBIS 검색 500", { kobisList: () => json({}, 500) }],

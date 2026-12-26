@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import BackButton from "@/components/back-button/BackButton";
 import HorizontalScroll from "@/components/horizontal-scroll/HorizontalScroll";
 import MiniCard from "@/components/mini-card/MiniCard";
@@ -49,8 +50,9 @@ const CollectionPage = async ({ searchParams }: PageProps<"/collection">) => {
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId = claimsData?.claims.sub;
-  // 지금은 임시 공개라 비로그인 방문도 있음 -> 빈 컬렉션
-  const cards = userId ? await getMyCards(supabase, userId) : [];
+  if (!userId) redirect("/login");
+
+  const cards = await getMyCards(supabase, userId);
   // 카드가 있는 해만, 최신 해부터
   const years = [...new Set(cards.map((card) => card.watchedAt.slice(0, 4)))]
     .sort()

@@ -8,8 +8,9 @@
  * 이미지는 브라우저에 1시간 캐시돼서(render.tsx Cache-Control) 주소가 같으면 바꾸기 전 이미지가 나옴 -> 주소에 버전을 붙여 새로 받게
  * 2: 등급 테두리 추가 (2026-12-05)
  * 3: VERIFIED 배지 없앰 (2026-12-06)
+ * 4: 레드 명판 글자 양 끝이 묻히던 것 (2026-12-24)
  */
-const CARD_IMAGE_VERSION = 3;
+const CARD_IMAGE_VERSION = 4;
 
 /** 받은 이미지를 파일로 (공유 창 · 저장에 그대로 씀). 실패하면 throw */
 export const fetchCardImage = async (cardId: string, certificateId: string) => {

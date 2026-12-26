@@ -8,6 +8,7 @@ import Button from "@/components/button/Button";
 import { chipVariants } from "@/components/chip/chipVariants";
 import FixedCta from "@/components/fixed-cta/FixedCta";
 import Toast from "@/components/toast/Toast";
+import { getActionErrorMessage } from "@/lib/action-error";
 import { leaveEditToast } from "@/lib/cards/edit-toast";
 import { cn } from "@/lib/cn";
 import { sendInquiry } from "../actions";
@@ -20,7 +21,6 @@ import {
 } from "../schemas";
 
 const TOAST_DURATION_MS = 2000;
-const NETWORK_ERROR = "연결이 불안정해요. 잠시 후 다시 시도해 주세요.";
 const CATEGORY_LABEL_ID = "inquiry-category-label";
 const BODY_ID = "inquiry-body";
 const EMAIL_ID = "inquiry-email";
@@ -99,7 +99,7 @@ const ContactForm = ({ defaultEmail }: ContactFormProps) => {
       else router.replace("/settings");
     } catch (caught) {
       unstable_rethrow(caught); // 로그인이 풀렸으면 redirect가 에러로 옴
-      showToast(NETWORK_ERROR);
+      showToast(getActionErrorMessage(caught));
     }
   };
 

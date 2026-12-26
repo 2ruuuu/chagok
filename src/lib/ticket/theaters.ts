@@ -10,7 +10,7 @@ import type { AutoChain } from "./normalize";
  * 티켓에 찍힌 지점명을 목록에서 찾아 표준 이름(constants/theaters.ts)을 돌려줌. 못 찾으면 null -> 검수
  * 비슷한 이름으로는 맞추지 않음 ("역곡"을 확신도 high로 "혁곡"이라 읽은 사례, 오독을 다른 지점에 붙이면 안 됨)
  *
- * 비교 키: 체인 이름 · 공백 · 기호 빼고, 끝의 "점" 빼고, 소문자
+ * 비교 키: 체인 이름 · 공백 · 기호 빼고, 끝의 "점" · "관"(옛 롯데 티켓 "평촌관") 빼고, 소문자
  * "CGV 용산아이파크몰점" · "용산아이파크몰 CGV" · "cgv용산아이파크몰" -> "용산아이파크몰"
  * 괄호가 있는 지점은 괄호 앞 이름으로도 찾음 ("신대방(구로디지털역)" -> "신대방")
  */
@@ -22,7 +22,7 @@ const toKey = (name: string) =>
   name
     .replace(CHAIN_NAME_PATTERN, "")
     .replace(/[\s\p{P}\p{S}]/gu, "")
-    .replace(/(.{2,})점$/u, "$1")
+    .replace(/(.{2,})[점관]$/u, "$1")
     .toLowerCase();
 
 // "신대방(구로디지털역)" -> "신대방"
@@ -65,6 +65,22 @@ export const findTheater = (chain: AutoChain, name: string): string | null =>
   INDEX[chain].get(toKey(name)) ??
   INDEX[chain].get(toKey(name.replace(SCREEN_SUFFIX, ""))) ??
   null;
+
+/**
+ * 상영관 칸 앞에 지점이 같이 읽힌 것 ("코엑스 스크린B" -> 코엑스 + 스크린B). 없으면 null
+ * 지점 칸이 비었을 때만 씀. 띄어쓰기로 나눈 앞부분이 지점 이름과 똑같을 때만 인정 (긴 이름부터)
+ */
+export const theaterInScreen = (
+  chain: AutoChain,
+  screen: string,
+): { theater: string; screen: string } | null => {
+  const words = screen.trim().split(/\s+/);
+  for (let count = words.length - 1; count > 0; count -= 1) {
+    const theater = INDEX[chain].get(toKey(words.slice(0, count).join(" ")));
+    if (theater) return { theater, screen: words.slice(count).join(" ") };
+  }
+  return null;
+};
 
 /**
  * 지점 칸에 섞인 상영관 이름 ("코엑스 Dolby Cinema" -> "Dolby Cinema"). 없으면 null

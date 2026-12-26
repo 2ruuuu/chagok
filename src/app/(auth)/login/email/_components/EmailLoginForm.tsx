@@ -15,11 +15,16 @@ import OauthLogin from "./OauthLogin";
 
 type SignInOutput = z.output<typeof signInSchema>;
 
+interface EmailLoginFormProps {
+  /** 로그인한 뒤 돌아갈 화면 */
+  next: string;
+}
+
 /**
  * 이메일 로그인 폼. 입력칸과 로그인 버튼 사이에 SNS 로그인 영역이 있어서
  * 화면 본문 전체를 하나의 <form>으로 감쌈 (SNS 버튼은 type="button"이라 제출되지 않음)
  */
-const EmailLoginForm = () => {
+const EmailLoginForm = ({ next }: EmailLoginFormProps) => {
   const {
     register,
     handleSubmit,
@@ -46,10 +51,10 @@ const EmailLoginForm = () => {
     setFocus("email");
   };
 
-  // 성공하면 액션이 / 로 redirect → 돌아오는 값이 없을 수 있음
+  // 성공하면 액션이 next로 redirect → 돌아오는 값이 없을 수 있음
   const onSubmit = async (values: SignInOutput) => {
     setServerError(null);
-    const result = await callAction(() => signIn(values));
+    const result = await callAction(() => signIn(values, next));
     if (result?.error) {
       setServerError(result.error);
     }
@@ -95,7 +100,7 @@ const EmailLoginForm = () => {
             />
           </div>
         </div>
-        <OauthLogin />
+        <OauthLogin next={next} />
       </div>
       <div className="flex flex-col gap-2.5">
         <Button
@@ -105,7 +110,7 @@ const EmailLoginForm = () => {
         >
           로그인
         </Button>
-        <Bottom />
+        <Bottom next={next} />
       </div>
     </form>
   );

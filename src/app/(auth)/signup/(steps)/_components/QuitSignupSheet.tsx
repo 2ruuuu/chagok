@@ -1,10 +1,11 @@
 "use client";
 
-import { unstable_rethrow } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "@/app/(auth)/actions";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import Button from "@/components/button/Button";
+import { isLoginExpired } from "@/lib/action-error";
 
 interface QuitSignupSheetProps {
   open: boolean;
@@ -16,6 +17,7 @@ interface QuitSignupSheetProps {
  * [그만두기] → 로그아웃 → /login (닉네임이 없는 계정은 다음에 같은 이메일로 다시 가입 가능)
  */
 const QuitSignupSheet = ({ open, onClose }: QuitSignupSheetProps) => {
+  const router = useRouter();
   const [quitting, setQuitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,6 +29,11 @@ const QuitSignupSheet = ({ open, onClose }: QuitSignupSheetProps) => {
     } catch (caught) {
       // 성공하면 액션의 redirect가 에러로 옴 -> 그대로 넘겨야 이동함. 남는 건 연결 끊김 같은 진짜 실패
       unstable_rethrow(caught);
+      // 다른 탭에서 먼저 로그아웃한 것 -> 이미 끝났으니 로그인 화면으로
+      if (isLoginExpired(caught)) {
+        router.replace("/login");
+        return;
+      }
       setQuitting(false);
       setError("그만두지 못했어요. 잠시 후 다시 시도해 주세요.");
     }

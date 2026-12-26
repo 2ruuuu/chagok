@@ -27,9 +27,11 @@ const TOAST_DELAY_MS = 1000;
 interface SignupFormProps {
   /** 처음에 채워 둘 이메일 (인증 화면에서 [이메일 다시 입력하기]로 돌아온 경우) */
   defaultEmail?: string;
+  /** 가입을 마친 뒤 돌아갈 화면 */
+  next: string;
 }
 
-const SignupForm = ({ defaultEmail = "" }: SignupFormProps) => {
+const SignupForm = ({ defaultEmail = "", next }: SignupFormProps) => {
   const router = useRouter();
 
   const {
@@ -97,10 +99,13 @@ const SignupForm = ({ defaultEmail = "" }: SignupFormProps) => {
     }
 
     const result = await callAction(() =>
-      sendSignupCode({
-        email: checkedEmail,
-        agreements: { age, terms, privacy, marketing },
-      }),
+      sendSignupCode(
+        {
+          email: checkedEmail,
+          agreements: { age, terms, privacy, marketing },
+        },
+        next,
+      ),
     );
 
     if (result.error) {

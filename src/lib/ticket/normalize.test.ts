@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   expandSeat,
+  expandSeats,
   normalizeBookingNumber,
   normalizeChain,
   normalizeSeat,
@@ -36,6 +37,8 @@ describe("normalizeTheater", () => {
     ["CGV 광주터미널", "광주터미널"],
     ["롯데 시네마 월드타워", "월드타워"],
     ["LOTTE CINEMA 월드타워", "월드타워"],
+    ["iOS-코엑스", "코엑스"],
+    ["Android-송도", "송도"],
   ])("%s -> %s", (raw, expected) => {
     expect(normalizeTheater(raw)).toBe(expected);
   });
@@ -56,6 +59,7 @@ describe("normalizeSeat", () => {
     ["f05", "F5"],
     ["AA3", "AA3"],
     ["가열 12번", "가12"],
+    ["J(제이)열 12번", "J12"],
   ])("%s -> %s", (raw, expected) => {
     expect(normalizeSeat(raw)).toBe(expected);
   });
@@ -177,12 +181,50 @@ describe("resolveShowtime: 연도가 있는 티켓", () => {
     ["월일 없음", { monthDay: null }],
     ["시각 없음", { time: null }],
     ["없는 날짜", { monthDay: "02-30" }],
-    ["자정 넘긴 표기", { time: "25:10" }],
+    ["30시 이후는 오독", { time: "30:10" }],
     ["없는 분", { time: "19:60" }],
   ])("%s -> missing", (_, input) => {
     expect(resolve({ year: 2026, monthDay: "12-20", ...input })).toEqual({
       ok: false,
       reason: "missing",
+    });
+  });
+});
+
+describe("resolveShowtime: 자정 넘긴 표기", () => {
+  it("다음 날 새벽으로 바꾸고, 요일은 적힌 날짜로 비교", () => {
+    const showtime = showtimeOf({
+      year: 2008,
+      monthDay: "03-13",
+      weekday: "목",
+      time: "24:30",
+    });
+    expect(showtime.date).toBe("2008-03-14");
+    expect(showtime.time).toBe("00:30");
+    expect(showtime.weekday).toBe("금");
+    expect(showtime.screenedAt.toISOString()).toBe("2008-03-13T15:30:00.000Z");
+  });
+
+  it("다음 날 00:30으로 적힌 티켓과 같은 시각 (중복 확인이 되게)", () => {
+    const late = showtimeOf({ year: 2025, monthDay: "12-31", time: "24:30" });
+    const next = showtimeOf({ year: 2026, monthDay: "01-01", time: "00:30" });
+    expect(late.screenedAt).toEqual(next.screenedAt);
+  });
+
+  it("연도가 없어도 적힌 날짜의 요일로 해를 고름", () => {
+    const showtime = showtimeOf({
+      monthDay: "03-23",
+      weekday: "토",
+      time: "25:10",
+    });
+    expect(showtime.date).toBe("2024-03-24");
+    expect(showtime.time).toBe("01:10");
+  });
+
+  it("아직 상영 전이면 future", () => {
+    expect(resolve({ year: 2026, monthDay: "12-23", time: "24:30" })).toEqual({
+      ok: false,
+      reason: "future",
     });
   });
 });
@@ -306,5 +348,35 @@ describe("pickShowtimeByRelease", () => {
       showtime,
       reason: null,
     });
+  });
+});
+
+describe("expandSeats: 칸이 나뉘어 온 좌석", () => {
+  it.each([
+    [
+      ["D열 9번", "10번"],
+      [["D9"], ["D10"]],
+    ],
+    [
+      ["B1", "C2"],
+      [["B1"], ["C2"]],
+    ],
+    [
+      ["9번", "10번"],
+      [null, null],
+    ],
+    [
+      ["8열 6번", "7번"],
+      [null, null],
+    ],
+  ])("%j -> %j", (raws, expected) => {
+    expect(expandSeats(raws)).toEqual(expected);
+  });
+});
+
+describe("normalizeBookingNumber: 사업자번호", () => {
+  it("사업자번호는 예매번호로 쓰지 않음", () => {
+    expect(normalizeBookingNumber("236-85-01702")).toBeNull();
+    expect(normalizeBookingNumber("9043-530-22874")).toBe("904353022874");
   });
 });

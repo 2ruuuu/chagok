@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PageHeader from "@/components/page-header/PageHeader";
 import {
@@ -11,6 +12,9 @@ import { getMovieDetailOrThrow } from "@/lib/movies/tmdb";
 import MovieDetailCta from "../_components/MovieDetailCta";
 import ReviewSortButton from "../_components/ReviewSortButton";
 import ReviewList from "./_components/ReviewList";
+
+/** 회원이 쓴 관람 리뷰가 있어서 검색 결과에는 안 나오게 (로그인 없이 볼 수는 있음, privacy.md) */
+export const metadata: Metadata = { robots: { index: false } };
 
 /**
  * 실관람 리뷰 전체보기 (/movies/[TMDB id]/reviews): 헤더 영화 제목, "실관람 리뷰 N" + 정렬, 스크롤하면 20개씩 더, 하단 고정 버튼.

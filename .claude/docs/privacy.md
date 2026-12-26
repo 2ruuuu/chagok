@@ -42,10 +42,12 @@
 |---|---|---|
 | 티켓 사진 | 발급(verified_at) 후 90일 / 반려(reviewed_at) 후 30일 / released · holding은 올린 날부터 30일 / pending은 검수 끝날 때까지 | cron: Storage 삭제 -> image_path null |
 | 티켓 정보(지문) | 카드 · 관람 리뷰가 있는 동안, 둘 다 없으면 상영일(없으면 created_at)부터 1년. pending · 승인됐는데 카드를 안 받은 티켓(탈퇴 전) 제외, 사진 먼저 지워진 행만 | purge_expired_tickets (알림의 ticket_id는 null로) |
+| 티켓 인식 횟수 (recognize_usage) | 마지막으로 올린 날 것만, 탈퇴할 때까지 | 날이 바뀌면 덮어씀, 탈퇴하면 cascade |
 | 앱 문의 (inquiries) | 1년 (탈퇴하면 cascade) | purge_expired_inquiries |
 | 탈퇴 이유 (withdrawal_reasons) | 탈퇴한 날부터 1년. user id 없음 · 날짜만 (익명), '기타' 글에 개인정보가 섞일 수 있어서 행째 삭제 | purge_expired_withdrawal_reasons |
 | 로그인 기록 auth.audit_log_entries | 3개월 | purge_auth_audit_logs |
 | 휴지통 카드 | 30일 | purge_expired_cards |
+| 가입을 마치지 않은 계정 (닉네임 없음, 인증번호를 받는 순간 auth.users가 생김) | 계정이 생긴 날(profiles.created_at)부터 7일, 7일 안에 다시 로그인했으면 건너뜀. 닉네임은 있고 약관 기록만 없는 계정은 안 지움 | daily-cleanup.ts purgeUnfinishedSignups (admin deleteUser, 하루 100명) |
 | Gmail 문의 메일 | 1년 | 수동: 매달 older_than:1y 검색 -> 삭제 -> 휴지통 비우기 |
 | 탈퇴 | 바로 (티켓 사진 포함, 티켓 정보는 연결만 끊고 위 기준) | 설정 > 연결된 계정 > 탈퇴하기 (auth.md 회원 탈퇴). 메일로 요청받으면 10일 안 수동 (아래) |
 
@@ -65,10 +67,13 @@
 
 - 새 외부 서비스가 개인정보(IP · 기기 정보 · 이용 기록 포함)를 받으면 (Amplitude · Sentry · Speed Insights 붙일 때 등): PROCESSORS에 추가 + 한눈에 보기의 '분석 도구 안 씀' + 쿠키 항목 + 가입 동의서 고치기
 - 수집 항목 · 보유 기간 · 업체가 바뀌면: PRIVACY_POLICY_VERSIONS 맨 앞에 새 버전, 시행 7일 전 공지 (불리한 변경은 30일 전, 필요하면 다시 동의), 이전 버전 본문도 볼 수 있게 남기기 (지금은 첫 버전이라 이력만)
-- 공개되는 정보가 바뀌면 (영화 상세를 로그인 없이 공개 등): '다른 회원에게 보이는 정보' 고치기
+- 공개되는 정보가 바뀌면: '다른 사람에게 보이는 정보' + 가입 동의서 "다른 사람에게 공개되는 정보" 고치기. 지금은 관람 리뷰는 누구나 · 랭킹은 로그인한 회원만 (2026-12-24, product.md 로그인 없이 둘러보기)
+- 쿠키가 늘면 '쿠키 등 자동 수집 장치'에 이름 · 기간 추가 (지금: 로그인 · 로그인 이동 10분 · 둘러보기 1년 · 비밀번호 재설정 10분)
 
 ## 출시 전 할 일
 
+- [x] db push 20261224090000_review_hardening (2026-12-24, 인식 횟수 · 회차 제한)
+- [x] db push 20261224100000_public_movie_reviews (2026-12-24, 실관람 리뷰를 비로그인에게 공개)
 - [ ] 시행일 채우기 (PRIVACY_POLICY_VERSIONS, terms.ts TERMS_EFFECTIVE_DATE)
 - [ ] db push 20261213100000_retention_purge, 다음 날 Vercel 로그 [cleanup] 확인 (로그인 기록 단계가 권한 오류면 Supabase가 auth 스키마 삭제를 막는 것 -> 대시보드 로그 보관 기간으로 대신할지 정하고 처리방침 고치기)
 - [ ] Supabase Authentication > Audit Logs의 "Write audit logs to the database"는 켜 둔 채로 (3개월 파기를 우리가 함)

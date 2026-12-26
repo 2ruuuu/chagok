@@ -8,6 +8,8 @@ import { cn } from "@/lib/cn";
 const AUTH_LAYOUT_BOTTOM_SPACE = 44;
 // 키보드가 열렸을 때 버튼과 키보드 사이 간격
 const KEYBOARD_GAP = 10;
+// 올라온 버튼과 입력칸 사이에 남길 최소 간격
+const FIELD_GAP = 10;
 
 interface BottomCtaProps {
   children: ReactNode;
@@ -46,7 +48,12 @@ const BottomCta = ({
       const fieldBottom =
         field.getBoundingClientRect().bottom -
         content.getBoundingClientRect().top;
-      setRoom(cta.offsetTop - content.offsetTop - fieldBottom);
+      // 버튼 위 여백(pt-5 등)은 입력칸과 겹쳐도 되는 빈자리라, 최소 간격만 남기고 더 올릴 수 있게
+      const spareTop = Math.max(
+        0,
+        Number.parseFloat(getComputedStyle(cta).paddingTop) - FIELD_GAP,
+      );
+      setRoom(cta.offsetTop + spareTop - content.offsetTop - fieldBottom);
     };
 
     const observer = new ResizeObserver(measure);

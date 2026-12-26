@@ -166,7 +166,7 @@ const WelcomePage = async () => {
   return (
     <ThemedScreen>
       <SiteJsonLd />
-      {/* 출시 전엔 로그인 화면이 다시 /로 돌려보내서 빼 둠 */}
+      {/* 출시 전엔 홈이 막혀서 다시 /로 돌아오니까 빼 둠 */}
       {isSiteOpen() && <InstalledAppRedirect />}
       <LandingHeader />
       <main>

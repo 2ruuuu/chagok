@@ -3,6 +3,8 @@
 import type { AuthError } from "@supabase/supabase-js";
 import { RedirectType, redirect } from "next/navigation";
 import type { z } from "zod";
+import { loginHref, safeNextPath } from "@/lib/login-next";
+import { createAdminClient } from "@/lib/supabase/admin-client";
 import { createClient } from "@/lib/supabase/server";
 import { createStatelessClient } from "@/lib/supabase/stateless-client";
 import {
@@ -30,6 +32,7 @@ import {
   verifyPasswordResetCodeSchema,
   verifySignupCodeSchema,
 } from "./schemas";
+import { saveSignupNext, takeSignupNext } from "./signup-next";
 
 /**
  * 액션 결과. 실패하면 error에 화면에 보여줄 메시지, 성공하면 null.
@@ -67,16 +70,17 @@ const codeErrorMessage = (action: string, error: AuthError | null) => {
   return "인증번호를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.";
 };
 
-/** 가입 가능한 이메일인지 확인. 가능하면 null, 아니면 에러 메시지 */
-const checkEmailAvailable = async (
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  email: string,
-) => {
-  const { data: registered, error } = await supabase.rpc(
+/**
+ * 가입 가능한 이메일인지 확인. 가능하면 null, 아니면 에러 메시지.
+ * 가입 여부 함수는 서버만 부를 수 있음 (publishable key로 직접 불러 대량 조회하는 걸 막음) -> admin-client
+ */
+const checkEmailAvailable = async (email: string) => {
+  const { data: registered, error } = await createAdminClient().rpc(
     "is_email_registered",
     { p_email: email },
   );
   if (error) {
+    console.error("[checkEmailAvailable] 가입 여부 조회 실패:", error);
     return "잠시 후 다시 시도해 주세요.";
   }
   if (registered) {
@@ -97,8 +101,7 @@ export async function checkSignupEmail(
     return { error: parseError };
   }
 
-  const supabase = await createClient();
-  return { error: await checkEmailAvailable(supabase, data.email) };
+  return { error: await checkEmailAvailable(data.email) };
 }
 
 /**
@@ -108,6 +111,8 @@ export async function checkSignupEmail(
  */
 export async function sendSignupCode(
   input: SendSignupCodeInput,
+  /** 가입을 마친 뒤 돌아갈 화면 (/signup?next=). 인증 화면의 재전송은 안 넘김 -> 처음 적은 값 그대로 */
+  next?: string,
 ): Promise<AuthActionResult> {
   // 필수 항목(만 14세 이상 · 필수 약관)이 true가 아니면 여기서 거부 → 동의 없이 메일이 나가지 않음
   const { data, error: parseError } = parse(sendSignupCodeSchema, input);
@@ -115,13 +120,13 @@ export async function sendSignupCode(
     return { error: parseError };
   }
 
-  const supabase = await createClient();
-
   // [다음]과 발송 사이에 다른 곳에서 가입이 끝났을 수 있으므로 한 번 더 확인
-  const unavailable = await checkEmailAvailable(supabase, data.email);
+  const unavailable = await checkEmailAvailable(data.email);
   if (unavailable) {
     return { error: unavailable };
   }
+
+  const supabase = await createClient();
 
   const { error } = await supabase.auth.signInWithOtp({
     email: data.email,
@@ -131,9 +136,11 @@ export async function sendSignupCode(
     if (error.status === 429) {
       return { error: "잠시 후 다시 요청해 주세요." };
     }
+    console.error("[sendSignupCode] 인증번호 발송 실패:", error.code, error);
     return { error: "인증번호를 보내지 못했어요." };
   }
 
+  if (next !== undefined) await saveSignupNext(next);
   return { error: null };
 }
 
@@ -251,7 +258,7 @@ export async function agreeToTerms(
   return { error: null };
 }
 
-/** 회원가입 5단계(또는 닉네임 변경): 닉네임 저장 → /signup/complete */
+/** 회원가입 5단계(또는 닉네임 변경): 닉네임 저장 → /signup/complete (?next=가입하기 전에 가려던 화면) */
 export async function updateNickname(
   input: UpdateNicknameInput,
 ): Promise<AuthActionResult> {
@@ -268,11 +275,16 @@ export async function updateNickname(
   }
 
   // proxy와 별개로 직접 확인: 약관 동의 기록 없이 가입이 끝나지 않게 함
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("terms_agreed_at")
     .eq("id", userId)
     .maybeSingle();
+  // 잠깐 실패한 걸 "동의 안 함"으로 안내하지 않게
+  if (profileError) {
+    console.error("[updateNickname] 프로필 조회 실패:", profileError);
+    return { error: "잠시 후 다시 시도해 주세요." };
+  }
   if (!profile?.terms_agreed_at) {
     return { error: "약관에 먼저 동의해 주세요." };
   }
@@ -297,11 +309,15 @@ export async function updateNickname(
     return { error: "닉네임을 저장하지 못했어요." };
   }
 
-  redirect("/signup/complete");
+  // 가입하기 전에 가려던 화면은 완료 화면의 [시작하기]로 넘김
+  redirect(loginHref(await takeSignupNext(), "/signup/complete"));
 }
 
-/** 이메일 로그인 → / */
-export async function signIn(input: SignInInput): Promise<AuthActionResult> {
+/** 이메일 로그인 → next (로그인하기 전에 가려던 화면, 없으면 /) */
+export async function signIn(
+  input: SignInInput,
+  next?: string,
+): Promise<AuthActionResult> {
   const { data, error: parseError } = parse(signInSchema, input);
   if (!data) {
     return { error: parseError };
@@ -320,7 +336,8 @@ export async function signIn(input: SignInInput): Promise<AuthActionResult> {
     return { error: "로그인하지 못했어요. 잠시 후 다시 시도해 주세요." };
   }
 
-  redirect("/");
+  // replace: 뒤로가기로 로그인 화면에 돌아오지 않게 (이미 로그인돼서 홈으로 튕김)
+  redirect(safeNextPath(next), RedirectType.replace);
 }
 
 /**
@@ -356,11 +373,11 @@ export async function sendPasswordResetCode(
     return { error: parseError };
   }
 
-  const supabase = createStatelessClient();
-  const { data: loginMethod, error: methodError } = await supabase.rpc(
-    "email_login_method",
-    { p_email: data.email },
-  );
+  // 가입 방법 함수도 서버만 부를 수 있음 (checkEmailAvailable과 같은 이유)
+  const { data: loginMethod, error: methodError } =
+    await createAdminClient().rpc("email_login_method", {
+      p_email: data.email,
+    });
   if (methodError) {
     console.error("[sendPasswordResetCode] 가입 방법 조회 실패:", methodError);
     return { error: "잠시 후 다시 시도해 주세요." };
@@ -375,6 +392,7 @@ export async function sendPasswordResetCode(
     };
   }
 
+  const supabase = createStatelessClient();
   const { error } = await supabase.auth.resetPasswordForEmail(data.email);
   if (error) {
     if (error.status === 429) {

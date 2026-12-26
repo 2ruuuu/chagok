@@ -105,8 +105,9 @@ const FRAME_COLORS: Record<FramedTier, FrameColors> = {
 };
 
 // 레드 명판 금박 글자 (foil-metal, 가만히 있을 때 가운데)
+// 앱은 250%로 깔고 가운데만 보여줌 -> 보이는 30~70% 구간만 옮겨 적음 (어두운 양 끝까지 그리면 첫 · 끝 글자가 바탕에 묻힘)
 const FOIL_GOLD =
-  "linear-gradient(100deg, #71531f 0%, #f5ddbb 25%, #e3a948 45%, #f7e6cc 65%, #71531f 100%)";
+  "linear-gradient(100deg, #f0d09e 0%, #e3a948 37.5%, #f7e6cc 87.5%, #e4d1b3 100%)";
 
 /**
  * card-frame 바탕 (포인터가 가운데일 때 보이는 모습): 반사광 한 줄 + 헤어라인 + 금속 그러데이션.

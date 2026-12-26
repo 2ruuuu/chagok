@@ -53,6 +53,8 @@ const movieInfoSchema = z.object({
 
 const movieListSchema = z.object({
   movieListResult: z.object({
+    /** 조건에 맞는 전체 편수 (한 번에 받는 건 LIST_PAGE_SIZE까지) */
+    totCnt: z.coerce.number(),
     movieList: z.array(
       z.object({
         movieCd: z.string(),
@@ -162,13 +164,32 @@ export const getMovieInfoOrThrow = async (movieCd: string) => {
   return data.movieInfoResult.movieInfo;
 };
 
-/** 제목으로 영화 목록 검색 (티켓 인증 영화 대조). 하루 캐시. 결과가 없으면 빈 배열, 요청 실패는 throw */
-export const searchMovieListOrThrow = async (movieNm: string) => {
+/** 영화 목록을 한 번에 받는 편수 */
+export const LIST_PAGE_SIZE = 100;
+
+/** 개봉 연도 범위. from이 없으면 처음부터 (개봉일이 없는 영화는 빠짐) */
+export type OpenYears = { from?: number; to: number };
+
+/**
+ * 제목으로 영화 목록 검색 (티켓 인증 영화 대조). 하루 캐시. 결과가 없으면 빈 배열, 요청 실패는 throw.
+ * 검색어가 들어간 제목을 전부 찾아서 짧은 제목은 수백 편이 나옴 -> total이 더 크면 일부만 받은 것
+ */
+export const searchMovieListOrThrow = async (
+  movieNm: string,
+  { openYears, page = 1 }: { openYears?: OpenYears; page?: number } = {},
+) => {
   const data = await kobisRequest(
     "/movie/searchMovieList.json",
-    { movieNm, itemPerPage: "20" },
+    {
+      movieNm,
+      itemPerPage: String(LIST_PAGE_SIZE),
+      curPage: String(page),
+      ...(openYears?.from && { openStartDt: String(openYears.from) }),
+      ...(openYears && { openEndDt: String(openYears.to) }),
+    },
     movieListSchema,
     DAY,
   );
-  return data.movieListResult.movieList;
+  const { movieList, totCnt } = data.movieListResult;
+  return { movies: movieList, total: totCnt };
 };

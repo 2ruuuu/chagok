@@ -31,11 +31,12 @@
 
 랜딩 연결: 끝 (2026-12-23)
 
-- 비로그인으로 /에 오면 /welcome으로 리다이렉트 말고 rewrite (주소는 / 그대로). 출시 전은 lib/prelaunch.ts, 출시 후는 lib/supabase/proxy.ts
+- 비로그인으로 /에 처음 오면 /welcome으로 리다이렉트 말고 rewrite (주소는 / 그대로). 둘러보기 쿠키가 있으면 홈, 검색 로봇은 쿠키를 안 남겨서 늘 랜딩 (auth.md 상태별 접근). 출시 전은 lib/prelaunch.ts, 출시 후는 lib/supabase/proxy.ts
   - 구글은 사이트 이름을 도메인 루트(/)에 있는 WebSite 구조화 데이터로 정함 -> 랜딩이 /에 떠야 함
-  - 개발 서버는 로그인 없이 홈이 뜸 -> 랜딩은 /welcome으로 보기
+  - 개발 서버도 똑같음 (전에는 홈이 떴음)
 - /welcome의 canonical은 /
-- 설치한 앱을 로그아웃 상태로 /에서 열면 /login으로 (welcome/_components/InstalledAppRedirect.tsx)
+- 설치한 앱을 로그아웃 상태로 /에서 열면 /browse를 거쳐 홈으로 (welcome/_components/InstalledAppRedirect.tsx)
+- 로그인 없이 열리는 화면 중 회원 리뷰가 있는 /movies/[id] · /reviews와 로그인할지 묻는 화면은 noindex
 - proxy matcher에서 robots.txt|sitemap.xml 제외 (네이버 소유 확인을 html 파일로 하면 그 파일도)
 
 ## 코드 (끝, 2026-12-23)

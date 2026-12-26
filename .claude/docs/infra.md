@@ -7,7 +7,7 @@
 - 목록은 .env.example, 실제 값은 .env.local (git에 안 올라감)
 - NEXT_PUBLIC_SUPABASE_URL: 공개 가능, Vercel Config
 - NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 공개 가능, Vercel Config
-- SUPABASE_SECRET_KEY: 비공개 (RLS 우회 키), Vercel Secret (아직 Vercel에 안 넣음)
+- SUPABASE_SECRET_KEY: 비공개 (RLS 우회 키), Vercel Secret (넣어 둠, 2026-12-24 확인)
 - CRON_SECRET: 비공개, Vercel Secret
 - DISCORD_WEBHOOK_URL: 비공개, 새 검수 요청 알림용 디스코드 웹훅 (src/lib/discord.ts, 서버에서만), Vercel에도 넣어야 함
 - KOBIS_API_KEY: 비공개, 영화진흥위원회 오픈API 키 (kobis.or.kr/kobisopenapi), Vercel에도 넣어야 함
@@ -31,6 +31,9 @@
 - 개발 서버(NODE_ENV=development)는 항상 열림
 - 우리 팀: https://<주소>/team-access?key=<TEAM_ACCESS_KEY>를 한 번 열면 그 브라우저에서 90일 동안 앱을 씀 (로그인은 따로). 키를 바꾸고 재배포하면 예전 링크 · 쿠키는 못 씀
 - 배포하기 전에 Vercel에 TEAM_ACCESS_KEY를 넣어야 함 (없으면 우리도 못 들어감)
+- 출시 직전에 데모 데이터 지우기 (아직): scripts/clean-demo.sql을 Supabase SQL Editor에서 실행
+  - 관람 리뷰를 로그인 없이도 볼 수 있어서, 안 지우면 데모 유저 리뷰가 누구에게나 "실관람 리뷰"로 보임. 랭킹에도 데모 유저가 나옴
+  - 시연용으로 우리 계정에 넣은 데모 카드 · 리뷰도 같이 지워지고 되돌릴 수 없음
 - 출시: Vercel에 SITE_OPEN=true 넣고 재배포 (랜딩이 빌드 때 만들어져서 재배포해야 버튼이 바뀜)
 - 화면만 막는 것이라 Supabase 가입 API는 따로: 대시보드 Authentication에서 새 가입 끄기, 출시 때 다시 켜기
 
@@ -73,6 +76,10 @@ curl -H "Authorization: Bearer $(grep '^CRON_SECRET=' .env.local | cut -d= -f2-)
 - src/app/api/cron/rankings/route.ts: CRON_SECRET 확인 후 admin-client로 보유 기간 정리(runDailyCleanup) -> refresh_rankings 호출 (Hobby라 cron을 더 늘리지 않고 여기에 붙임)
 - 확인 방법은 keep-alive와 같음 (Request Logs requestPath:/api/cron/rankings)
 - 로컬: curl -H "Authorization: Bearer $(grep '^CRON_SECRET=' .env.local | cut -d= -f2-)" http://localhost:3000/api/cron/rankings
+
+## iframe 막기
+
+- next.config.ts headers: 모든 주소에 frame-ancestors 'none' · X-Frame-Options DENY (2026-12-24). 다른 사이트에 차곡을 iframe으로 넣어야 하면 여기를 풀기
 
 ## 폰으로 개발 서버 접속
 

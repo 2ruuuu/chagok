@@ -81,6 +81,49 @@ const purgeTicketImages = async (admin: SupabaseClient) => {
   return total;
 };
 
+/** 가입을 마치지 않은 계정: 가입을 시작한(계정이 생긴) 날부터 7일. 바꾸면 처리방침 · 가입 동의서도 같이 */
+const UNFINISHED_SIGNUP_DAYS = 7;
+/** 하루에 지울 최대 계정 수 (한 명씩 지워서, 남으면 다음 날 이어서) */
+const UNFINISHED_SIGNUP_BATCH = 100;
+
+/**
+ * 가입을 마치지 않은 계정 파기. 인증번호를 받는 순간 계정(이메일)이 생기는데,
+ * 닉네임까지 안 가고 그만두면 설정에 못 들어가서 직접 탈퇴도 못 함 -> 7일 지나면 지움.
+ * 닉네임이 없는 계정만 (닉네임은 있고 약관 기록만 없는 계정은 카드가 있을 수 있어서 안 지움).
+ * 7일 안에 다시 로그인한 계정(가입을 이어서 하는 중)은 건너뜀
+ */
+export const purgeUnfinishedSignups = async (admin: SupabaseClient) => {
+  const before = daysAgo(UNFINISHED_SIGNUP_DAYS);
+  const { data, error } = await admin
+    .from("profiles")
+    .select("id")
+    .is("nickname", null)
+    .lt("created_at", before)
+    .limit(UNFINISHED_SIGNUP_BATCH)
+    .overrideTypes<{ id: string }[], { merge: false }>();
+  if (error) throw error;
+
+  let total = 0;
+  for (const { id } of data) {
+    const { data: found, error: userError } =
+      await admin.auth.admin.getUserById(id);
+    if (userError) {
+      console.error("[cleanup] 가입 미완료 계정 조회 실패", userError.code);
+      continue;
+    }
+    const lastSignIn = found.user.last_sign_in_at;
+    if (lastSignIn && lastSignIn >= before) continue;
+
+    const { error: deleteError } = await admin.auth.admin.deleteUser(id);
+    if (deleteError) {
+      console.error("[cleanup] 가입 미완료 계정 삭제 실패", deleteError.code);
+      continue;
+    }
+    total++;
+  }
+  return total;
+};
+
 /** RPC 하나 실행 (지운 개수 반환) */
 const runPurgeRpc = async (admin: SupabaseClient, name: string) => {
   const { data, error } = await admin.rpc(name);
@@ -98,6 +141,7 @@ export const runDailyCleanup = async (admin: SupabaseClient) => {
     ["문의", () => runPurgeRpc(admin, "purge_expired_inquiries")],
     ["탈퇴 이유", () => runPurgeRpc(admin, "purge_expired_withdrawal_reasons")],
     ["로그인 기록", () => runPurgeRpc(admin, "purge_auth_audit_logs")],
+    ["가입 미완료 계정", () => purgeUnfinishedSignups(admin)],
   ];
 
   for (const [label, step] of steps) {

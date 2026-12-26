@@ -32,10 +32,16 @@ export const normalizeChain = (raw: string | null): Chain | null => {
 const CHAIN_NAME_PATTERN =
   /CGV|LOTTE\s*CINEMA|롯데\s*시네마|MEGABOX|메가박스/gi;
 
+// 메가박스 종이 티켓은 지점 앞에 예매한 기기가 붙음 ("iOS-코엑스", "Android-송도")
+const DEVICE_PREFIX = /^\s*(?:iOS|Android)\s*-\s*/i;
+
 /** 극장: 체인 이름 떼고 지점명만, 공백 제거 ("메가박스 코엑스" -> "코엑스") */
 export const normalizeTheater = (raw: string | null) => {
   if (!raw) return null;
-  const name = raw.replace(CHAIN_NAME_PATTERN, "").replace(/\s/g, "");
+  const name = raw
+    .replace(DEVICE_PREFIX, "")
+    .replace(CHAIN_NAME_PATTERN, "")
+    .replace(/\s/g, "");
   return name || null;
 };
 
@@ -47,7 +53,9 @@ const SEAT_PATTERN = new RegExp(
 
 /** 좌석: "E열 10" · "I-12" · "B - 4" · "D열 9번" · "B열1번" · "가열 12번" -> "E10" · "I12" · "B4" · "D9" · "B1" · "가12". 모양이 다르면 null */
 export const normalizeSeat = (raw: string) => {
-  const match = raw.trim().toUpperCase().match(SEAT_PATTERN);
+  // 옛 메가박스 티켓은 열 뒤에 읽는 법이 붙음 ("J(제이)열 12번")
+  const text = raw.replace(/^(\s*[A-Za-z]{1,2})\s*\([가-힣]+\)/, "$1");
+  const match = text.trim().toUpperCase().match(SEAT_PATTERN);
   if (!match) return null;
   return `${match[1]}${Number(match[2])}`;
 };
@@ -92,8 +100,26 @@ export const expandSeat = (raw: string): string[] | null => {
   return seats;
 };
 
-/** 예매번호: 숫자 · 영문만 (하이픈 · 공백 제거) */
+/**
+ * AI가 준 좌석 칸들을 칸마다 펼침 (못 읽은 칸은 null)
+ * "D열 9번, 10번"이 ["D열 9번", "10번"]으로 나뉘어 오면 숫자만 있는 칸은 앞 칸과 같은 열로
+ */
+export const expandSeats = (raws: string[]): (string[] | null)[] => {
+  let row: string | undefined;
+  return raws.map((raw) => {
+    const isNumberOnly = /^\s*\d{1,3}\s*번?\s*$/.test(raw);
+    const expanded = expandSeat(isNumberOnly && row ? row + raw : raw);
+    row = expanded?.at(-1)?.replace(/\d+$/, "");
+    return expanded;
+  });
+};
+
+// 사업자번호 "236-85-01702". 같은 극장 티켓마다 똑같이 찍혀서 예매번호로 쓰면 남의 티켓과 중복으로 잡힘
+const BUSINESS_NUMBER = /^\s*\d{3}-\d{2}-\d{5}\s*$/;
+
+/** 예매번호: 숫자 · 영문만 (하이픈 · 공백 제거). 사업자번호를 잘못 읽었으면 null */
 export const normalizeBookingNumber = (raw: string | null) => {
+  if (raw && BUSINESS_NUMBER.test(raw)) return null;
   const value = raw?.replace(/[^0-9A-Za-z]/g, "").toUpperCase();
   return value || null;
 };
@@ -116,6 +142,9 @@ const YEAR_LOOKBACK = 10;
 // 연도 없는 티켓의 월일 · 요일이 이 안의 앞날과 맞으면 아직 안 본 예매 티켓일 수 있음 (예매가 열리는 기간보다 넉넉하게)
 const UPCOMING_DAYS = 60;
 
+// 심야 상영을 "24:30" · "25:10"처럼 적는 시각의 끝 (29시 = 다음 날 새벽 5시). 넘으면 오독으로 봄
+const MAX_LATE_HOUR = 29;
+
 /** YYYY-MM-DD의 요일 한 글자. 없는 날짜면 null */
 const weekdayOf = (date: string) => {
   const parsed = new Date(`${date}T00:00:00Z`);
@@ -124,6 +153,10 @@ const weekdayOf = (date: string) => {
   if (parsed.toISOString().slice(0, 10) !== date) return null;
   return WEEKDAYS[parsed.getUTCDay()];
 };
+
+/** YYYY-MM-DD의 다음 날 */
+const nextDate = (date: string) =>
+  new Date(Date.parse(`${date}T00:00:00Z`) + DAY_MS).toISOString().slice(0, 10);
 
 const kstYear = (now: Date) =>
   Number(
@@ -175,14 +208,18 @@ export const resolveShowtime = (
   if (!monthDay || !time) return { ok: false, reason: "missing" };
 
   const md = `${monthDay[1].padStart(2, "0")}-${monthDay[2].padStart(2, "0")}`;
-  const hm = `${time[1].padStart(2, "0")}:${time[2]}`;
-  // 25:10처럼 자정 넘긴 표기는 지문이 흔들려서 검수로
-  if (Number(time[1]) > 23 || Number(time[2]) > 59) {
+  const hm = `${String(Number(time[1]) % 24).padStart(2, "0")}:${time[2]}`;
+  const hour = Number(time[1]);
+  if (hour > MAX_LATE_HOUR || Number(time[2]) > 59) {
     return { ok: false, reason: "missing" };
   }
+  // "3/13(목) 24:30" = 3/14 00:30. 실제 날짜로 바꿔서 어느 쪽으로 적힌 티켓이든 지문이 같게
+  const isLateNight = hour > 23;
 
   const build = (year: number, yearInferred: boolean, yearGuessed: boolean) => {
-    const date = `${year}-${md}`;
+    const printedDate = `${year}-${md}`;
+    if (!weekdayOf(printedDate)) return null;
+    const date = isLateNight ? nextDate(printedDate) : printedDate;
     const weekday = weekdayOf(date);
     if (!weekday) return null;
     const showtime: Showtime = {
@@ -198,12 +235,14 @@ export const resolveShowtime = (
     return showtime;
   };
 
+  // 요일은 티켓에 적힌 날짜로 비교 (자정을 넘겨도 티켓엔 전날 요일이 적힘)
+  const matchesWeekday = (year: number) =>
+    !weekdayText || weekdayText === weekdayOf(`${year}-${md}`);
+
   if (input.year !== null) {
     const showtime = build(input.year, false, false);
     if (!showtime) return { ok: false, reason: "missing" };
-    if (weekdayText && weekdayText !== showtime.weekday) {
-      return { ok: false, reason: "mismatch" };
-    }
+    if (!matchesWeekday(input.year)) return { ok: false, reason: "mismatch" };
     if (showtime.screenedAt > now) return { ok: false, reason: "future" };
     return { ok: true, showtime };
   }
@@ -217,7 +256,7 @@ export const resolveShowtime = (
       showtime !== null &&
       showtime.screenedAt > now &&
       showtime.screenedAt.getTime() <= upcomingLimit &&
-      (!weekdayText || weekdayText === showtime.weekday)
+      matchesWeekday(year)
     );
   });
 
@@ -225,7 +264,7 @@ export const resolveShowtime = (
   for (let year = thisYear; year >= thisYear - YEAR_LOOKBACK; year -= 1) {
     const showtime = build(year, true, weekdayText === null);
     if (!showtime || showtime.screenedAt > now) continue;
-    if (weekdayText && weekdayText !== showtime.weekday) continue;
+    if (!matchesWeekday(year)) continue;
     matches.push(showtime);
     // 요일이 없으면 해를 가릴 단서가 없어서 가장 가까운 해 하나만
     if (!weekdayText) break;

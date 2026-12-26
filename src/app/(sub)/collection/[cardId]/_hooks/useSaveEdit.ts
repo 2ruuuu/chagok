@@ -2,10 +2,10 @@
 
 import { unstable_rethrow, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { getActionErrorMessage } from "@/lib/action-error";
 import { leaveEditToast } from "@/lib/cards/edit-toast";
 
 const TOAST_DURATION_MS = 2000;
-const NETWORK_ERROR = "연결이 불안정해요. 잠시 후 다시 시도해 주세요.";
 
 /** 들어온 화면(카드 상세 · 나의 기록)으로. 링크로 바로 들어와 이전 화면이 없으면 카드 상세로 replace */
 const goBack = (router: ReturnType<typeof useRouter>, cardId: string) => {
@@ -64,7 +64,7 @@ export const useSaveEdit = (cardId: string, savedMessage: string) => {
         startTransition(() => setSaved(true));
       } catch (error) {
         unstable_rethrow(error); // 로그인이 풀렸으면 redirect가 에러로 옴
-        showToast(NETWORK_ERROR);
+        showToast(getActionErrorMessage(error));
       }
     });
   };

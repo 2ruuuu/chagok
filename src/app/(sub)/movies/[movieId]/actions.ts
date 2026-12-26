@@ -1,6 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { isReviewSortValue, REVIEW_PAGE_SIZE } from "@/constants/review-sort";
 import { getMovieReviews } from "@/lib/movies/reviews";
@@ -13,21 +12,25 @@ import {
 const likeSchema = z.object({ reviewId: z.uuid(), liked: z.boolean() });
 
 /**
- * 관람 리뷰 공감 켜기 · 끄기 (liked = 바꾼 뒤 상태). 비로그인이면 로그인 화면으로.
+ * 관람 리뷰 공감 켜기 · 끄기 (liked = 바꾼 뒤 상태). 비로그인이면 저장하지 않고 needsLogin (화면이 로그인할지 물어봄).
  * 성공하면 저장한 시각(savedAt)도 돌려줌 -> 화면이 조회한 값과 어느 쪽이 나중인지 비교 (LikeButton)
  * 이미 켜져 있는데 또 켜거나(23505) 없는 걸 지워도 결과는 같아서 에러로 안 봄
  */
 export const toggleReviewLike = async (
   reviewId: string,
   liked: boolean,
-): Promise<{ error: string | null; savedAt?: number }> => {
+): Promise<{
+  error: string | null;
+  savedAt?: number;
+  needsLogin?: boolean;
+}> => {
   const input = likeSchema.safeParse({ reviewId, liked });
   if (!input.success) return { error: "잠시 후 다시 시도해 주세요." };
 
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId = claimsData?.claims.sub;
-  if (!userId) redirect("/login");
+  if (!userId) return { error: null, needsLogin: true };
 
   // 목데이터 관람 리뷰는 DB에 없어서 저장 없이 성공으로 (하트가 바뀌는 것만 확인)
   if (
