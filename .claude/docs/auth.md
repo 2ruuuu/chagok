@@ -23,7 +23,7 @@
   - 열림: PUBLIC_PATHS(prefix), PUBLIC_EXACT_PATHS(/signup, /signup/verify), BROWSE_PATHS(/movies · /search · /collection/tiers)
   - /: 쿠키 chagok-browse(1년)가 없으면 랜딩(rewrite), 있으면 홈
   - 쿠키는 /browse(랜딩 [먼저 둘러보기] · 설치 앱) · BROWSE_PATHS · 로그인할지 묻는 화면에서 남김. /browse는 next/link로 걸지 않기 (미리 불러오기만 해도 쿠키가 남음)
-  - 나머지 화면: 주소 그대로 /login-required?next=<원래 주소>로 rewrite (로그인할지 묻는 화면). /api는 401, 서버 액션(POST)은 /login
+  - 나머지 화면: 주소 그대로 /login-required?next=<원래 주소>로 rewrite (로그인할지 묻는 화면). /api는 401, 서버 액션은 401 + login_expired -> 화면은 getActionErrorMessage(lib/action-error.ts)로 "로그인이 풀렸어요" 안내 (쓰던 글이 안 사라지게 화면은 안 옮김)
   - 개발 서버도 배포와 똑같음 (전에는 개발 서버만 전부 열려 있었음)
 - 로그인 + 가입 미완료(닉네임 또는 terms_agreed_at 없음): /signup/password, /signup/nickname만
   - 이메일 가입자 + 닉네임 없음 -> /signup/password
@@ -155,7 +155,7 @@
 
 - 로그인 없이 둘러보기: 구현 끝 (2026-12-24). 이메일 · 카카오 · 구글(가입 미완료 계정 -> 닉네임 -> 완료) 모두 원래 화면으로 돌아오는 것 확인 (2026-12-24, localhost). LAN IP(192.168.x.x)에서 소셜 로그인하면 Site URL로 감: Redirect URLs에 http://192.168.*.*:3000/** 가 있는데도 그럼 (2026-12-24 대시보드 확인). Supabase가 IP 주소를 안 받는 것으로 추정, 소셜은 localhost에서 테스트
 - 소셜 로그인 실제 테스트: Kakao 로그인 확인됨, Google(Test users 계정) · 가입 끝까지(약관 → 닉네임 → 홈) 확인 남음
-- 비밀번호 재설정: 끝까지 확인함 (2026-12-24, 테스트 계정: 메일 -> 번호 -> 같은 비밀번호 거부 -> 새 비밀번호 저장 -> 예전 비밀번호 로그인 거부 · 새 비밀번호 로그인). 남은 건 소셜 계정 이메일 안내 확인
+- 비밀번호 재설정: 끝까지 확인함 (2026-12-24, 테스트 계정: 메일 -> 번호 -> 같은 비밀번호 거부 -> 새 비밀번호 저장 -> 예전 비밀번호 로그인 거부 · 새 비밀번호 로그인). 소셜 계정 이메일 안내도 확인함 (2026-12-26)
 - DB 닉네임 제약 2자: 마이그레이션 20261031090000_profile_avatar 작성
 - 랭킹 공개(닉네임 · 프로필 사진 · 카드 수)는 가입 동의서 · 처리방침에 적어 둠 (2026-12-13). 숨기고 싶다는 반응 나오면 설정에 "랭킹에 나를 보이기"
 - 카카오 · 구글 OAuth 설정에 개인정보 처리방침 URL(/privacy) 등록 (출시 전, privacy.md)

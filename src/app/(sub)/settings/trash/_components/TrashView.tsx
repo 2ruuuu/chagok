@@ -6,13 +6,13 @@ import Button from "@/components/button/Button";
 import Dialog from "@/components/dialog/Dialog";
 import PageHeader from "@/components/page-header/PageHeader";
 import Toast from "@/components/toast/Toast";
+import { getActionErrorMessage } from "@/lib/action-error";
 import type { TrashedCard } from "@/lib/cards/trash";
 import { cn } from "@/lib/cn";
 import { purgeCards, restoreCards } from "../actions";
 import TrashItem from "./TrashItem";
 
 const TOAST_DURATION_MS = 2000;
-const NETWORK_ERROR = "연결이 불안정해요. 잠시 후 다시 시도해 주세요.";
 /** 다른 기기에서 먼저 처리했거나 30일이 지나 이미 휴지통에 없는 카드 */
 const ALREADY_GONE = "이미 처리했거나 보관 기간이 지난 카드예요.";
 const DIALOG_TITLE_ID = "purge-dialog-title";
@@ -98,7 +98,7 @@ const TrashView = ({ initialCards }: TrashViewProps) => {
         showToast(count > 0 ? doneMessage(count) : ALREADY_GONE);
       } catch (error) {
         unstable_rethrow(error); // 로그인이 풀렸으면 redirect가 에러로 옴
-        onError(NETWORK_ERROR);
+        onError(getActionErrorMessage(error));
       } finally {
         setBusyIds(new Set());
       }

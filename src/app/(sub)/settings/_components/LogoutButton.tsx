@@ -1,18 +1,20 @@
 "use client";
 
-import { unstable_rethrow } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { signOut } from "@/app/(auth)/actions";
 import { useVerifyStore } from "@/app/verify/_stores/useVerifyStore";
 import Button from "@/components/button/Button";
 import Dialog from "@/components/dialog/Dialog";
 import { clearRecentSearches } from "@/hooks/useRecentSearches";
+import { isLoginExpired } from "@/lib/action-error";
 
 const TITLE_ID = "logout-dialog-title";
 const DESC_ID = "logout-dialog-desc";
 
 /** 설정 맨 아래 로그아웃: 누르면 확인 창 -> [로그아웃] -> /login (실패하면 창 안에 안내) */
 const LogoutButton = () => {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -37,6 +39,13 @@ const LogoutButton = () => {
           useVerifyStore.getState().reset();
           clearRecentSearches();
           throw redirectError;
+        }
+        // 다른 탭에서 먼저 로그아웃한 것 -> 이미 끝났으니 로그인 화면으로
+        if (isLoginExpired(caught)) {
+          useVerifyStore.getState().reset();
+          clearRecentSearches();
+          router.replace("/login");
+          return;
         }
         // 남는 건 연결 끊김 같은 진짜 실패 (쓰던 인증은 그대로 둠)
         setError("로그아웃하지 못했어요. 잠시 후 다시 시도해 주세요.");

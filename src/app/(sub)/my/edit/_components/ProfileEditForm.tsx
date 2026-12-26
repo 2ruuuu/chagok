@@ -10,6 +10,7 @@ import Avatar from "@/components/avatar/Avatar";
 import PageHeader from "@/components/page-header/PageHeader";
 import TextInput from "@/components/text-input/TextInput";
 import Toast from "@/components/toast/Toast";
+import { getActionErrorMessage } from "@/lib/action-error";
 import { cn } from "@/lib/cn";
 import { updateProfile } from "../actions";
 import { resizeAvatar } from "../resize-avatar";
@@ -23,7 +24,6 @@ import AvatarSheet from "./AvatarSheet";
 
 const FORM_ID = "profile-edit-form";
 const TOAST_DURATION_MS = 2000;
-const NETWORK_ERROR = "연결이 불안정해요. 잠시 후 다시 시도해 주세요.";
 
 /** 사진 상태: 원래 사진 그대로 / 새로 고른 사진(미리보기) / 기본 이미지로 */
 type AvatarState =
@@ -155,7 +155,7 @@ const ProfileEditForm = ({ nickname, avatarUrl }: ProfileEditFormProps) => {
     } catch (caught) {
       // 성공하면 액션의 redirect가 에러로 옴 -> 그대로 넘겨야 이동함. 남는 건 연결 끊김 같은 진짜 실패
       unstable_rethrow(caught);
-      showToast(NETWORK_ERROR);
+      showToast(getActionErrorMessage(caught));
     }
   };
 

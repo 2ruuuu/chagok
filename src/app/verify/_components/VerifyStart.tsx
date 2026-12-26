@@ -19,12 +19,9 @@ import WifiOffIcon from "@/assets/icons/wifi-off.svg";
 import ticketReading from "@/assets/imgs/ticket-reading.png";
 import Button from "@/components/button/Button";
 import Toast from "@/components/toast/Toast";
+import { getActionErrorMessage } from "@/lib/action-error";
 import { cn } from "@/lib/cn";
-import {
-  DAILY_RECOGNIZE_LIMIT,
-  MIN_IMAGE_SHORT_SIDE,
-  NETWORK_ERROR,
-} from "../_constants";
+import { DAILY_RECOGNIZE_LIMIT, MIN_IMAGE_SHORT_SIDE } from "../_constants";
 import {
   getMockRecognizeResult,
   MOCK_RECOGNIZE_MS,
@@ -196,7 +193,7 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
         if (result?.error) showToast(result.error);
       } catch (error) {
         unstable_rethrow(error); // 성공하면 redirect가 에러로 옴
-        showToast(NETWORK_ERROR);
+        showToast(getActionErrorMessage(error));
       }
     });
   };

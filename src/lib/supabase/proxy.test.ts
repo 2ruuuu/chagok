@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getActionErrorMessage } from "@/lib/action-error";
 import { updateSession } from "./proxy";
 
 const ORIGIN = "https://chagok.test";
@@ -25,11 +26,17 @@ vi.mock("@supabase/ssr", () => ({
   }),
 }));
 
-const visit = (path: string, init?: { method?: string; browsing?: boolean }) =>
+const visit = (
+  path: string,
+  init?: { method?: string; browsing?: boolean; action?: boolean },
+) =>
   updateSession(
     new NextRequest(`${ORIGIN}${path}`, {
       method: init?.method,
-      headers: init?.browsing ? { cookie: "chagok-browse=1" } : {},
+      headers: {
+        ...(init?.browsing && { cookie: "chagok-browse=1" }),
+        ...(init?.action && { "next-action": "id" }),
+      },
     }),
   );
 
@@ -106,10 +113,26 @@ describe("비로그인", () => {
     expect(url.searchParams.get("next")).toBe("/collection?year=2026");
   });
 
-  it("API는 401, 막힌 화면의 서버 액션(POST)은 로그인으로", async () => {
+  it("API는 401, 막힌 화면의 POST는 로그인으로", async () => {
     expect((await visit("/api/verify/recognize")).status).toBe(401);
-    const action = await visit("/my/edit", { method: "POST" });
-    expect(action.headers.get("location")).toBe(`${ORIGIN}/login`);
+    const post = await visit("/my/edit", { method: "POST" });
+    expect(post.headers.get("location")).toBe(`${ORIGIN}/login`);
+  });
+
+  it("막힌 화면의 서버 액션은 로그인이 풀렸다고 알려 줌", async () => {
+    const action = await visit("/my/edit", { method: "POST", action: true });
+    expect(action.status).toBe(401);
+    // Next는 정확히 이 값일 때만 본문을 에러 메시지로 넘겨줌
+    expect(action.headers.get("content-type")).toBe("text/plain");
+    const error = new Error(await action.text());
+    expect(getActionErrorMessage(error)).toBe(
+      "로그인이 풀렸어요. 다시 로그인해 주세요.",
+    );
+  });
+
+  it("둘러보는 화면의 서버 액션은 그대로 실행됨", async () => {
+    const action = await visit("/movies/123", { method: "POST", action: true });
+    expect(isOpen(action)).toBe(true);
   });
 });
 

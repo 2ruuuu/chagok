@@ -6,6 +6,7 @@ import {
   BROWSE_HREF,
   LOGIN_REQUIRED_PATH,
 } from "@/constants/browse";
+import { LOGIN_EXPIRED } from "@/lib/action-error";
 import { getSupabaseEnv } from "@/lib/env";
 
 /**
@@ -148,7 +149,17 @@ export async function updateSession(request: NextRequest) {
         NextResponse.json({ error: "로그인이 필요해요." }, { status: 401 }),
       );
     }
-    // 서버 액션(POST)은 화면을 바꿔 보여줄 수 없어서 로그인으로
+    // 서버 액션은 다른 화면으로 보내면 응답을 못 읽어서 "연결 끊김"으로 보임 -> 로그인이 풀렸다고 알려 줌 (lib/action-error.ts)
+    // 글자는 content-type이 정확히 text/plain일 때만 화면까지 감
+    if (request.headers.has("next-action")) {
+      return withSessionCookies(
+        new NextResponse(LOGIN_EXPIRED, {
+          status: 401,
+          headers: { "content-type": "text/plain" },
+        }),
+      );
+    }
+    // 그 밖의 POST는 화면을 바꿔 보여줄 수 없어서 로그인으로
     const isRead = request.method === "GET" || request.method === "HEAD";
     if (!isRead) return redirectTo("/login");
 

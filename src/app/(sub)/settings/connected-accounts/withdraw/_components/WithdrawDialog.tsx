@@ -6,6 +6,7 @@ import { useVerifyStore } from "@/app/verify/_stores/useVerifyStore";
 import Button from "@/components/button/Button";
 import Dialog from "@/components/dialog/Dialog";
 import { clearRecentSearches } from "@/hooks/useRecentSearches";
+import { getActionErrorMessage } from "@/lib/action-error";
 import { withdraw } from "../actions";
 import type { WithdrawFormValues } from "../schemas";
 
@@ -53,7 +54,12 @@ const WithdrawDialog = ({
           throw redirectError;
         }
         // 남는 건 연결 끊김 같은 진짜 실패 (쓰던 인증은 그대로 둠)
-        setError("탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요.");
+        setError(
+          getActionErrorMessage(
+            caught,
+            "탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요.",
+          ),
+        );
       }
     });
   };

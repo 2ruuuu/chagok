@@ -4,12 +4,12 @@ import { unstable_rethrow, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import Button from "@/components/button/Button";
 import Dialog from "@/components/dialog/Dialog";
+import { getActionErrorMessage } from "@/lib/action-error";
 import { leaveEditToast } from "@/lib/cards/edit-toast";
 import { trashCard } from "../actions";
 
 const TITLE_ID = "delete-card-dialog-title";
 const DESC_ID = "delete-card-dialog-desc";
-const NETWORK_ERROR = "연결이 불안정해요. 잠시 후 다시 시도해 주세요.";
 
 /**
  * 보던 목록(컬렉션 연도 · 정렬, 알림)으로. 링크로 바로 들어와 이전 화면이 없으면 컬렉션으로 replace
@@ -60,7 +60,7 @@ const DeleteCardDialog = ({ cardId, open, onClose }: DeleteCardDialogProps) => {
         leaveDeletedCard(router);
       } catch (error) {
         unstable_rethrow(error); // 로그인이 풀렸으면 redirect가 에러로 옴
-        setError(NETWORK_ERROR);
+        setError(getActionErrorMessage(error));
       }
     });
   };

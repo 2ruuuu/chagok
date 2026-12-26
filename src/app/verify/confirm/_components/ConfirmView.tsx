@@ -7,12 +7,12 @@ import CircleCheckIcon from "@/assets/icons/circle-check-green.svg";
 import Button from "@/components/button/Button";
 import MiniCard from "@/components/mini-card/MiniCard";
 import Toast from "@/components/toast/Toast";
+import { getActionErrorMessage } from "@/lib/action-error";
 import { cn } from "@/lib/cn";
 import InfoMismatchSheet from "../../_components/InfoMismatchSheet";
 import { MovieMeta } from "../../_components/MovieSummary";
 import VerifyHeader from "../../_components/VerifyHeader";
 import VerifyStepGuard from "../../_components/VerifyStepGuard";
-import { NETWORK_ERROR } from "../../_constants";
 import { MOCK_TICKET_ID } from "../../_mocks/recognized";
 import {
   type RecognizedTicket,
@@ -73,7 +73,7 @@ const ConfirmView = () => {
         if (result?.error) showToast(result.error);
       } catch (error) {
         unstable_rethrow(error); // 성공하면 redirect가 에러로 옴
-        showToast(NETWORK_ERROR);
+        showToast(getActionErrorMessage(error));
       }
     });
   };
