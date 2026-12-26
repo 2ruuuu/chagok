@@ -1,5 +1,6 @@
 import type { UseFormRegisterReturn } from "react-hook-form";
 import { TEXT_MAX_LENGTH } from "@/constants/review";
+import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { cn } from "@/lib/cn";
 
 interface EditTextFieldProps {
@@ -30,6 +31,7 @@ const EditTextField = ({
   field,
 }: EditTextFieldProps) => {
   const errorId = `${id}-error`;
+  const isKeyboardOpen = useKeyboardInset() > 0;
 
   return (
     <div className="mt-10 flex flex-col">
@@ -39,6 +41,7 @@ const EditTextField = ({
       <div
         className={cn(
           "relative mt-1 h-50 rounded-lg border bg-common-0/10 md:mt-2 md:h-60",
+          isKeyboardOpen && "max-md:h-36", // 줄여야 버튼이 키보드 위로 올라올 자리가 생김 (BottomCta)
           error
             ? "border-status-danger"
             : "border-line-normal focus-within:border-label-normal",

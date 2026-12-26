@@ -1,6 +1,8 @@
 import {
   getMovieInfoOrThrow,
   type KobisMovieListItem,
+  LIST_PAGE_SIZE,
+  type OpenYears,
   searchMovieListOrThrow,
 } from "@/lib/movies/kobis";
 import {
@@ -19,6 +21,8 @@ import {
 const PREVIEW_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CAST_COUNT = 3;
+/** 개봉 연도로 좁혀도 많을 때 받아 볼 최대 쪽수. "사랑"처럼 이보다 많으면 고르지 않고 검수로 */
+const MAX_LIST_PAGES = 5;
 
 const normalizeTitle = (title: string) =>
   title.toLowerCase().replace(/[\s\p{P}\p{S}]/gu, "");
@@ -110,6 +114,43 @@ const pickCandidate = (
     .sort((a, b) => b.openDate.localeCompare(a.openDate))[0];
 };
 
+/** 범위 안의 영화를 전부 받음. 너무 많아 다 못 받으면 null */
+const searchAllPages = async (query: string, openYears: OpenYears) => {
+  const first = await searchMovieListOrThrow(query, { openYears });
+  const pageCount = Math.ceil(first.total / LIST_PAGE_SIZE);
+  if (pageCount > MAX_LIST_PAGES) return null;
+
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, pageCount - 1) }, (_, i) =>
+      searchMovieListOrThrow(query, { openYears, page: i + 2 }),
+    ),
+  );
+  return [first, ...rest].flatMap(({ movies }) => movies);
+};
+
+/**
+ * 검색어로 찾아서 제목 · 관람일이 맞는 영화를 고름.
+ * 짧은 제목("멘" 665편 · "돈" 350편)은 목록이 100편에서 잘림. 잘린 목록에서 고르면 못 찾거나
+ * 옛날 같은 제목("돈" 2019년 티켓에 1950년 영화)을 잡음 -> 관람일 무렵 개봉한 영화부터, 없으면 그 전 영화에서 전부 받아 고름
+ */
+const searchCandidate = async (query: string, title: string, date: string) => {
+  const { movies, total } = await searchMovieListOrThrow(query);
+  if (total <= movies.length) return pickCandidate(movies, title, date);
+
+  const from = Number(date.slice(0, 4)) - 1;
+  const to = new Date(
+    Date.parse(date) + PREVIEW_DAYS * DAY_MS,
+  ).getUTCFullYear();
+  for (const openYears of [{ from, to }, { to: from - 1 }]) {
+    const all = await searchAllPages(query, openYears);
+    // 다 못 봤으면 더 옛날 영화로 넘어가지 않음 (가까운 해에 같은 제목이 있을 수 있어서)
+    if (!all) return undefined;
+    const candidate = pickCandidate(all, title, date);
+    if (candidate) return candidate;
+  }
+  return undefined;
+};
+
 /** 못 찾으면 null -> 검수. KOBIS · TMDB 요청이 실패하면 throw -> 다시 시도 (있는 영화를 "없음"으로 처리하지 않게) */
 export const findMovie = async (
   title: string,
@@ -126,11 +167,7 @@ export const findMovie = async (
 
   let candidate: ReturnType<typeof pickCandidate> | undefined;
   for (const [query, name] of searches) {
-    candidate = pickCandidate(
-      await searchMovieListOrThrow(query),
-      name,
-      watchedDate,
-    );
+    candidate = await searchCandidate(query, name, watchedDate);
     if (candidate) break;
   }
   if (!candidate) return null;
