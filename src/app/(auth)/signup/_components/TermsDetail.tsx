@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import AuthHeader from "@/app/(auth)/_components/AuthHeader";
 import TermsContent from "@/components/terms-content/TermsContent";
 import type { TermsDoc } from "@/constants/terms";
+import { useCloseRequest } from "@/hooks/useCloseRequest";
 
 interface TermsDetailProps {
   doc: TermsDoc;
@@ -21,18 +22,10 @@ const TermsDetail = ({ doc, onClose }: TermsDetailProps) => {
   useEffect(() => {
     const returnFocus = document.activeElement as HTMLElement | null;
     headingRef.current?.focus();
+    return () => returnFocus?.focus();
+  }, []);
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      returnFocus?.focus();
-    };
-  }, [onClose]);
+  useCloseRequest(true, onClose);
 
   return createPortal(
     <div

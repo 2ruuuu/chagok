@@ -158,7 +158,7 @@ const NotificationSettings = ({ initialValues }: NotificationSettingsProps) => {
                         </p>
                         <p
                           id={descriptionId}
-                          className="text-caption1 text-neutral-40 md:text-label2"
+                          className="text-caption1 break-keep text-neutral-40 md:text-label2"
                         >
                           {item.description}
                         </p>

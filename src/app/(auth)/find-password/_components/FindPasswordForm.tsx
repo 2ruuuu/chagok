@@ -16,11 +16,16 @@ import BottomCta from "@/components/bottom-cta/BottomCta";
 import Button from "@/components/button/Button";
 import TextInput from "@/components/text-input/TextInput";
 import Toast from "@/components/toast/Toast";
+import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 
 type SendPasswordResetCodeOutput = z.output<typeof sendPasswordResetCodeSchema>;
 
 /** 토스트를 보여준 뒤 인증 화면으로 넘어가기까지 기다리는 시간 */
 const TOAST_DELAY_MS = 1000;
+/** 화면 위에서 입력칸 아래 안내 두 줄까지 + 간격 + 버튼 + 키보드와의 간격 (px) */
+const CONTENT_TO_KEYBOARD = 388;
+/** 내용을 올릴 수 있는 최대 거리 (폼 위 여백 pt-10에서 8은 남김) */
+const MAX_CONTENT_LIFT = 32;
 
 interface FindPasswordFormProps {
   /** 처음에 채워 둘 이메일 (인증 화면에서 [이메일 다시 입력하기]로 돌아온 경우) */
@@ -51,6 +56,7 @@ const FindPasswordForm = ({ defaultEmail }: FindPasswordFormProps) => {
   // setError로 넣으면 isValid가 false가 되어 같은 이메일로 다시 못 누름 → 서버 에러는 따로 둠
   const [serverError, setServerError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const keyboardInset = useKeyboardInset();
 
   // × 지우기: 값·에러를 비우고 다시 입력할 수 있게 포커스
   const clearEmail = () => {
@@ -92,7 +98,17 @@ const FindPasswordForm = ({ defaultEmail }: FindPasswordFormProps) => {
       noValidate
       className="flex flex-1 flex-col justify-between pt-10"
     >
-      <div className="flex flex-col gap-6">
+      {/* 작은 화면은 키보드 위로 올라온 버튼이 안내 글을 반쯤 덮어서, 모자란 만큼 내용을 위로 올림 */}
+      <div
+        className="flex flex-col gap-6 transition-transform duration-250 ease-out"
+        style={
+          keyboardInset > 0
+            ? {
+                transform: `translateY(calc(-1 * clamp(0px, ${CONTENT_TO_KEYBOARD + keyboardInset}px - 100dvh, ${MAX_CONTENT_LIFT}px)))`,
+              }
+            : undefined
+        }
+      >
         <div className="flex flex-col gap-2.5">
           <h1 className="text-heading1">
             비밀번호를
