@@ -88,7 +88,7 @@ const PendingTickets = ({ tickets }: PendingTicketsProps) => {
       >
         확인 중인 티켓
       </h2>
-      <ul className="grid gap-2.5 md:grid-cols-2 md:gap-3 xl:grid-cols-3 xl:gap-4">
+      <ul className="grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-3 xl:grid-cols-3 xl:gap-4">
         {items.map((ticket) => (
           <li key={ticket.id}>
             <button
