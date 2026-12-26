@@ -25,6 +25,7 @@ import {
 import {
   type ApproveInput,
   approveSchema,
+  cancelSchema,
   movieSearchSchema,
   pickMovieSchema,
   rejectSchema,
@@ -68,7 +69,7 @@ export const approveTicket = async (
     },
     {
       "23505":
-        "같은 회차 · 좌석이 이미 인증됐거나, 이 회원이 같은 회차 카드를 이미 받았어요. 값이 맞으면 '이미 인증된 티켓'으로 반려해 주세요.",
+        "같은 회차 · 좌석이 이미 인증됐거나, 이 회원이 같은 회차로 이미 카드를 받았거나 인증이 취소됐어요. 값이 맞으면 '이미 인증된 티켓'으로 반려해 주세요.",
       not_pending: ALREADY_DONE_ERROR,
       ticket_not_found: ALREADY_DONE_ERROR,
       poster_required:
@@ -97,6 +98,30 @@ export const rejectTicket = async (input: {
   );
   if (result.error) return result;
   return goToNext("rejected");
+};
+
+/**
+ * 인증 취소: 이 티켓으로 받은 카드 · 관람 리뷰를 지우고 회원에게 이유를 알림 (admin_cancel_ticket).
+ * 자동으로 인증된 티켓도 취소할 수 있음
+ */
+export const cancelTicket = async (input: {
+  ticketId: string;
+  reason: string;
+}): Promise<AdminActionResult> => {
+  const parsed = cancelSchema.safeParse(input);
+  if (!parsed.success) return { error: "취소하는 이유를 골라 주세요." };
+  const { ticketId, reason } = parsed.data;
+
+  const result = await runAdminAction(
+    "admin_cancel_ticket",
+    { p_ticket_id: ticketId, p_reason: reason },
+    {
+      not_verified:
+        "이미 취소됐거나 인증된 티켓이 아니에요. 새로고침해 주세요.",
+    },
+  );
+  if (result.error) return result;
+  redirect(`/admin/tickets/${ticketId}?done=canceled`, RedirectType.replace);
 };
 
 export type MovieCandidate = {

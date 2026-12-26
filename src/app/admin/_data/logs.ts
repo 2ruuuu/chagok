@@ -6,6 +6,7 @@ export type AdminAction =
   | "ticket_approved"
   | "ticket_rejected"
   | "ticket_released"
+  | "ticket_canceled"
   | "quota_reset"
   | "inquiry_handled"
   | "inquiry_reopened"

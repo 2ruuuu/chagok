@@ -16,7 +16,9 @@ import { getAdminLogs } from "@/app/admin/_data/logs";
 import { getNicknames } from "@/app/admin/_data/members";
 import { type AdminTicket, getTicket } from "@/app/admin/_data/tickets";
 import { releaseTicket } from "@/app/admin/members/actions";
+import { cancelTicket } from "@/app/admin/tickets/actions";
 import {
+  CANCEL_REASONS,
   REJECT_REASONS,
   toReviewReasonLabels,
 } from "@/constants/ticket-review";
@@ -24,6 +26,7 @@ import { requireAdmin } from "@/lib/admin";
 import { cn } from "@/lib/cn";
 import { formatRelativeTime } from "@/lib/relative-time";
 import { theaterLabel } from "@/lib/ticket/display";
+import ReasonButton from "./_components/ReasonButton";
 import ReviewForm from "./_components/ReviewForm";
 
 interface ValueListProps {
@@ -63,6 +66,19 @@ const readValues = ({
   ["좌석", extracted?.seats?.join(", ")],
   ["예매번호", bookingNumber],
 ];
+
+/** 취소하면 지워지는 것 (되돌릴 수 없어서 누르기 전에 알려 줌) */
+const cancelDescription = ({ hasCard, hasReview }: AdminTicket) => {
+  const removed = [
+    hasCard && "받은 카드와 메모",
+    hasReview && "관람 리뷰",
+  ].filter(Boolean);
+  const warning =
+    removed.length > 0
+      ? `${removed.join(", ")}까지 바로 지워지고 되돌릴 수 없어요.`
+      : "아직 카드를 받지 않은 티켓이에요. 되돌릴 수 없어요.";
+  return `${warning} 고른 이유는 회원 알림에 그대로 나가요. '${CANCEL_REASONS[0].label}'만 같은 티켓으로 다시 인증할 수 있어요.`;
+};
 
 /** 티켓 하나: 왼쪽 사진, 오른쪽 읽은 값 + 검수 폼. 이미 처리한 티켓은 보기만 */
 const AdminTicketPage = async ({
@@ -197,8 +213,42 @@ const AdminTicketPage = async ({
                         ] satisfies ValueListProps["items"][number],
                       ]
                     : []),
+                  ...(ticket.cancelReason
+                    ? [
+                        [
+                          "취소 이유",
+                          CANCEL_REASONS.find(
+                            ({ value }) => value === ticket.cancelReason,
+                          )?.label,
+                        ] satisfies ValueListProps["items"][number],
+                      ]
+                    : []),
+                  ...(ticket.status === "verified"
+                    ? [
+                        [
+                          "카드",
+                          ticket.hasCard
+                            ? "받음"
+                            : ticket.hasReview
+                              ? "받은 뒤 지움"
+                              : "아직 안 받음",
+                        ] satisfies ValueListProps["items"][number],
+                      ]
+                    : []),
                 ]}
               />
+              {/* 탈퇴한 회원은 카드도 알릴 사람도 없음 */}
+              {ticket.status === "verified" && ticket.userId && (
+                <ReasonButton
+                  label="인증 취소하기"
+                  pendingLabel="취소하는 중"
+                  title="왜 취소하나요?"
+                  description={cancelDescription(ticket)}
+                  reasons={CANCEL_REASONS}
+                  action={cancelTicket}
+                  ticketId={ticket.id}
+                />
+              )}
               {ticket.status === "holding" && (
                 <ActionButton
                   action={releaseTicket.bind(null, ticket.id)}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CANCEL_REASONS } from "@/constants/ticket-review";
 import {
   isAutoChain,
   normalizeSeat,
@@ -73,6 +74,11 @@ export type ApproveOutput = z.output<typeof approveSchema>;
 export const rejectSchema = z.object({
   ticketId: z.uuid(),
   reason: z.enum(["blurry", "not_ticket", "duplicate"]),
+});
+
+export const cancelSchema = z.object({
+  ticketId: z.uuid(),
+  reason: z.enum(CANCEL_REASONS.map(({ value }) => value)),
 });
 
 export const movieSearchSchema = z.object({

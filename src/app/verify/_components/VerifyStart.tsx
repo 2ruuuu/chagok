@@ -148,7 +148,7 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
   } | null>(null);
   // 중복 · 자동 인증이 어려운 티켓의 인식 결과 (안내 문구 · 확인 요청에 씀)
   const [duplicateMine, setDuplicateMine] = useState<
-    "pending" | "approved" | "issued" | null
+    "pending" | "approved" | "issued" | "canceled" | null
   >(null);
   const [unsupported, setUnsupported] = useState<{
     ticketId: string;
@@ -494,6 +494,32 @@ const VerifyStart = ({ samplePosters }: VerifyStartProps) => {
         actions={
           <Button type="button" onClick={backToStart}>
             확인
+          </Button>
+        }
+      />
+    );
+  }
+
+  // 관리자가 인증을 취소한 회차 (우리가 잘못 확인한 경우가 아니면 다시 못 함)
+  if (view === "duplicate" && duplicateMine === "canceled") {
+    return (
+      <VerifyNotice
+        icon={TicketCheckIcon}
+        title="인증이 취소된 티켓이에요"
+        description={
+          <>
+            이 회차는 다시 인증할 수 없어요.
+            <br />
+            사실과 다르면 문의해 주세요.
+          </>
+        }
+        onBack={backToStart}
+        actions={
+          <Button
+            type="button"
+            onClick={() => router.push("/settings/contact")}
+          >
+            문의하기
           </Button>
         }
       />

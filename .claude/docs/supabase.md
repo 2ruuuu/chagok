@@ -136,8 +136,8 @@ cards (20261122110000)
 
 notifications (20261122120000)
 
-- 앱 안 알림: type ticket_approved · ticket_rejected · notice, body, ticket_id, read_at
-- 본인 것만 조회, 직접 수정은 read_at만 (읽음 표시). 만드는 건 approve_ticket · reject_ticket (공지는 notices 테이블, type notice는 안 씀). 조회 · 읽음 처리는 lib/notifications.ts · (sub)/notifications/actions.ts
+- 앱 안 알림: type ticket_approved · ticket_rejected · ticket_canceled(20261226100000) · notice, body, ticket_id, read_at
+- 본인 것만 조회, 직접 수정은 read_at만 (읽음 표시). 만드는 건 approve_ticket · reject_ticket · admin_cancel_ticket (공지는 notices 테이블, type notice는 안 씀). 조회 · 읽음 처리는 lib/notifications.ts · (sub)/notifications/actions.ts
 
 notices (20261221090000 · 20261221100000)
 
@@ -167,6 +167,7 @@ rankings · ranking_runs (20261123090000)
 - approve_ticket(p_ticket_id, p_movie_id?, p_chain?, p_theater?, p_screened_at?, p_seat?, p_screen?) · reject_ticket(p_ticket_id, p_reason): 검수, service_role만 (관리자 화면은 아래 admin_approve_ticket · admin_reject_ticket으로 부름)
   - pending만 처리, 상태 변경 + notifications 생성을 한 번에. 사용법은 ticket-verify.md "검수 운영"
 - admin_approve_ticket · admin_reject_ticket · admin_release_ticket · admin_reset_quota · admin_set_inquiry_handled · admin_save_notice · admin_delete_notice · admin_set_review_hidden (20261226090000): 관리자 화면, service_role만. 첫 인자가 관리자 id, admins에 없으면 not_admin으로 전부 취소. 처리 + admin_logs 기록을 한 트랜잭션으로
+- admin_cancel_ticket(p_admin_id, p_ticket_id, p_reason) (20261226100000): 인증 취소. verified만 (아니면 not_verified), 카드 · 관람 리뷰 삭제 + 알림 + 기록. 이유 wrong_info · duplicate · not_owned · forged
 - refresh_rankings(): 랭킹 다시 집계, service_role만 (/api/cron/rankings)
   - 오늘 00:00(KST) 전에 받은 카드만 셈 (cron이 늦게 돌아도 기준 같음), 닉네임 없는 사람 빠짐
   - 순위: rank() over (장수 내림차순), 같은 순위 안 순서는 reached_at

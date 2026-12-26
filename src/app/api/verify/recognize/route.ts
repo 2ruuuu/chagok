@@ -2,6 +2,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { DAILY_RECOGNIZE_LIMIT } from "@/app/verify/_constants";
 import type { RecognizeResult } from "@/app/verify/_stores/useVerifyStore";
+import {
+  type CancelReason,
+  canRetryAfterCancel,
+} from "@/constants/ticket-review";
 import { createAdminClient } from "@/lib/supabase/admin-client";
 import { createClient } from "@/lib/supabase/server";
 import { buildRecognizedTicket } from "@/lib/ticket/display";
@@ -82,7 +86,7 @@ const saveFailure = async (
 
 /**
  * 중복으로 막힌 게 내 티켓 때문이면 그 상태 (안내 문구가 달라짐). 좌석은 안 봄: 한 사람은 같은 회차에 한 장만.
- * pending: 확인 중 / approved: 확인이 끝나 카드를 받을 수 있음 / issued: 이미 카드를 받은 회차
+ * pending: 확인 중 / approved: 확인이 끝나 카드를 받을 수 있음 / issued: 이미 카드를 받은 회차 / canceled: 인증이 취소돼 다시 못 하는 회차
  * 조회가 실패하면 일반 중복 안내로
  */
 const findMyTicket = async (
@@ -94,18 +98,19 @@ const findMyTicket = async (
     screenedAt: Date | null;
     bookingNumber: string | null;
   },
-): Promise<"pending" | "approved" | "issued" | undefined> => {
+): Promise<"pending" | "approved" | "issued" | "canceled" | undefined> => {
   const { data, error } = await admin
     .from("tickets")
     .select(
-      "status, theater, screened_at, booking_number, cards(id), reviews(id)",
+      "status, cancel_reason, theater, screened_at, booking_number, cards(id), reviews(id)",
     )
     .eq("user_id", userId)
-    .in("status", ["pending", "verified"])
+    .in("status", ["pending", "verified", "canceled"])
     .eq("chain", ticket.chain ?? "")
     .overrideTypes<
       {
-        status: "pending" | "verified";
+        status: "pending" | "verified" | "canceled";
+        cancel_reason: CancelReason | null;
         theater: string | null;
         screened_at: string | null;
         booking_number: string | null;
@@ -121,7 +126,7 @@ const findMyTicket = async (
 
   const isEmpty = (value: unknown) =>
     value === null || (Array.isArray(value) && value.length === 0);
-  const mine = data.filter(
+  const matched = data.filter(
     (row) =>
       (row.theater === ticket.theater &&
         row.screened_at !== null &&
@@ -131,7 +136,13 @@ const findMyTicket = async (
         row.booking_number === ticket.bookingNumber &&
         (ticket.chain !== "etc" || row.theater === ticket.theater)),
   );
-  if (mine.length === 0) return undefined;
+  const mine = matched.filter((row) => row.status !== "canceled");
+  if (mine.length === 0) {
+    // 다시 인증할 수 있는 취소면 막은 건 다른 사람 티켓 -> 일반 중복 안내
+    return matched.some((row) => !canRetryAfterCancel(row.cancel_reason))
+      ? "canceled"
+      : undefined;
+  }
   if (mine.some((row) => row.status === "pending")) return "pending";
   return mine.some((row) => isEmpty(row.cards) && isEmpty(row.reviews))
     ? "approved"

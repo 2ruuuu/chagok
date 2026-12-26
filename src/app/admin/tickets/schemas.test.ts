@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   type ApproveInput,
   approveSchema,
+  cancelSchema,
   pickMovieSchema,
   resolveTheater,
 } from "./schemas";
@@ -62,6 +63,16 @@ describe("승인 폼", () => {
     expect(errorOf({ seat: " " })).toBe("seat");
     expect(errorOf({ screenedAt: "" })).toBe("screenedAt");
     expect(errorOf({ screenedAt: "2999-01-01T10:00" })).toBe("screenedAt");
+  });
+});
+
+describe("인증 취소", () => {
+  it("정해 둔 이유만 받음", () => {
+    const parse = (reason: string) =>
+      cancelSchema.safeParse({ ticketId: input().ticketId, reason }).success;
+    expect(parse("not_owned")).toBe(true);
+    expect(parse("blurry")).toBe(false);
+    expect(parse("")).toBe(false);
   });
 });
 

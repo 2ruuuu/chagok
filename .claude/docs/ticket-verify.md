@@ -246,7 +246,7 @@
 
 ## 알림
 
-- 보냄: 확인 완료, 확인 실패, 공지 · 업데이트
+- 보냄: 확인 완료, 확인 실패, 인증 취소(이유와 함께, 누르면 문의하기 · 우리 실수면 /verify), 공지 · 업데이트
 - 안 보냄: 카드 발급 (3사는 발급 화면을 바로 보니까)
 - 앱 안 알림 목록(/notifications) + 종 빨간 점만, 웹 푸시는 나중에 반응 보고
 - 문구 예: "Hope 티켓 확인이 끝났어요. 별점과 리뷰를 남기고 카드를 받아보세요."
@@ -256,6 +256,7 @@
 - 관리자 화면 /admin에서 (2026-12-26, admin.md). 아래 SQL은 관리자 화면이 안 될 때만 (처리 기록이 안 남음)
 - 승인 · 반려는 DB 함수 하나로 묶기 (상태 변경 + 알림 생성 + 반려 시 지문 해제) -> 대시보드에서 컬럼만 바꾸면 알림이 안 생김
 - 새 pending 들어오면 디스코드 웹훅으로 나한테 알림 (DISCORD_WEBHOOK_URL, 서버에서만 호출). 개인정보는 안 보냄: 영화 제목 · 사유 · /admin 주소만 (극장 · 상영 일시 · 좌석 · id 뺌, privacy.md)
+- 인증 취소 (2026-12-26): 승인 · 자동 인증된 티켓을 관리자 화면에서 취소 (tickets.status canceled + cancel_reason, admin.md). 지문은 풀리지만 우리 실수(wrong_info)가 아니면 같은 사람은 같은 회차 · 예매번호가 계속 막힘 (tickets_user_showtime_idx · tickets_user_booking_idx) -> 다시 올리면 "인증이 취소된 티켓이에요" (?mock=canceled)
 - SQL로 검수하는 방법 (approve_ticket · reject_ticket, 마이그레이션 20261122120000)
   1. SQL Editor에서 검수할 티켓 찾기 -> Storage ticket-images의 image_path 원본과 값 대조
      select id, movie_title, chain, theater, screen, screened_at, seats, seat, booking_number, review_reason, image_path from public.tickets where status = 'pending' order by requested_at;

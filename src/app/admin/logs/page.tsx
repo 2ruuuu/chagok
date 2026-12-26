@@ -12,6 +12,7 @@ const TICKET_ACTIONS: AdminAction[] = [
   "ticket_approved",
   "ticket_rejected",
   "ticket_released",
+  "ticket_canceled",
 ];
 
 /** 처리 기록: 누가 언제 무엇을 했는지 최근 100개 */

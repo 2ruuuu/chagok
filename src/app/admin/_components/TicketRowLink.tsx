@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  CANCEL_REASONS,
   REJECT_REASONS,
   toReviewReasonLabels,
 } from "@/constants/ticket-review";
@@ -26,9 +27,10 @@ const TicketRowLink = ({
   nickname,
 }: TicketRowLinkProps) => {
   const reasons = toReviewReasonLabels(ticket.reviewReason);
-  const rejected = REJECT_REASONS.find(
-    (reason) => reason.value === ticket.rejectReason,
-  );
+  // 반려 · 취소된 티켓은 그 이유
+  const failed =
+    REJECT_REASONS.find(({ value }) => value === ticket.rejectReason) ??
+    CANCEL_REASONS.find(({ value }) => value === ticket.cancelReason);
   const place = theaterLabel(
     ticket.chain,
     ticket.theater,
@@ -69,11 +71,11 @@ const TicketRowLink = ({
           .filter(Boolean)
           .join(" · ")}
       </span>
-      {(rejected || reasons.length > 0) && (
+      {(failed || reasons.length > 0) && (
         <span className="flex flex-wrap gap-1.5">
-          {rejected && (
+          {failed && (
             <span className="rounded-sm bg-primary-50 px-2 py-1 text-label3">
-              {rejected.label}
+              {failed.label}
             </span>
           )}
           {reasons.map((reason) => (

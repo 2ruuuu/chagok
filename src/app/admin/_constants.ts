@@ -16,6 +16,7 @@ export const TICKET_STATUS_LABELS: Record<TicketStatus, string> = {
   verified: "인증됨",
   rejected: "반려됨",
   released: "인증하다 그만둠",
+  canceled: "취소됨",
 };
 
 /** 티켓이 안 읽힌 이유 (recognize_failures.reason) */
@@ -23,7 +24,8 @@ export const FAILURE_LABELS: Record<string, string> = {
   not_ticket: "티켓 화면이 아니라고 봄 (예매 내역 · 결제 내역 · 다른 사진)",
   multiple: "티켓이 여러 장 찍힘",
   future: "아직 상영 전인 티켓",
-  duplicate: "이미 인증된 티켓이거나 같은 회차를 이미 인증함",
+  duplicate:
+    "이미 인증된 티켓이거나 같은 회차를 이미 인증함 (취소된 티켓 포함)",
   read_error: "AI가 응답하지 않음 (회원 잘못 아님)",
   movie_error: "영화 정보를 불러오지 못함 (회원 잘못 아님)",
 };
@@ -32,6 +34,7 @@ export const ACTION_LABELS: Record<AdminAction, string> = {
   ticket_approved: "티켓 승인",
   ticket_rejected: "티켓 반려",
   ticket_released: "잡힌 티켓 풀기",
+  ticket_canceled: "인증 취소",
   quota_reset: "인식 횟수 초기화",
   inquiry_handled: "문의 처리",
   inquiry_reopened: "문의 다시 열기",
@@ -42,10 +45,11 @@ export const ACTION_LABELS: Record<AdminAction, string> = {
   review_shown: "리뷰 다시 보이기",
 };
 
-/** 티켓 승인 · 반려 뒤 다음 화면에 보여줄 안내 (?done=) */
+/** 티켓 승인 · 반려 · 취소 뒤 화면에 보여줄 안내 (?done=) */
 export const DONE_MESSAGES: Record<string, string> = {
   approved: "승인했어요. 회원에게 알림이 갔어요.",
   rejected: "반려했어요. 회원에게 알림이 갔어요.",
+  canceled: "인증을 취소했어요. 회원에게 알림이 갔어요.",
 };
 
 /** 관리자 화면 공통 상자 */

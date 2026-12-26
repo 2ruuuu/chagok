@@ -15,11 +15,12 @@ import Button from "@/components/button/Button";
 import { chipVariants } from "@/components/chip/chipVariants";
 import { CARD_TIER_NAMES } from "@/constants/collection";
 import { CLOSED_THEATERS, THEATERS } from "@/constants/theaters";
+import { REJECT_REASONS } from "@/constants/ticket-review";
 import { getActionErrorMessage } from "@/lib/action-error";
 import { cardTier } from "@/lib/cards/tier";
 import { cn } from "@/lib/cn";
 import { type Chain, isAutoChain } from "@/lib/ticket/normalize";
-import { approveTicket } from "../../actions";
+import { approveTicket, rejectTicket } from "../../actions";
 import {
   type ApproveInput,
   type ApproveOutput,
@@ -27,7 +28,7 @@ import {
   resolveTheater,
 } from "../../schemas";
 import MoviePicker from "./MoviePicker";
-import RejectButton from "./RejectButton";
+import ReasonButton from "./ReasonButton";
 
 interface FieldProps {
   id: string;
@@ -307,7 +308,17 @@ const ReviewForm = ({ ticket }: ReviewFormProps) => {
       )}
 
       <div className="flex gap-2">
-        <RejectButton ticketId={ticket.id} disabled={isPending} />
+        <ReasonButton
+          label="반려하기"
+          pendingLabel="반려하는 중"
+          title="왜 반려하나요?"
+          description="고른 이유가 회원 알림에 그대로 나가요. 회원은 같은 티켓으로 다시 시도할 수 있어요."
+          reasons={REJECT_REASONS}
+          action={rejectTicket}
+          ticketId={ticket.id}
+          disabled={isPending}
+          className="flex-1 shrink"
+        />
         <Button
           variant={isPending ? "disable" : "primary"}
           disabled={isPending}

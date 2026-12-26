@@ -30,3 +30,17 @@ export const REJECT_REASONS = [
 ] as const;
 
 export type RejectReason = (typeof REJECT_REASONS)[number]["value"];
+
+/** 인증 취소 이유 (tickets.cancel_reason). 문구는 admin_cancel_ticket이 알림에 쓰는 것과 같게 */
+export const CANCEL_REASONS = [
+  { value: "wrong_info", label: "티켓 정보를 잘못 확인했어요" },
+  { value: "duplicate", label: "이미 인증된 티켓이에요" },
+  { value: "not_owned", label: "본인이 관람한 티켓이 아니에요" },
+  { value: "forged", label: "사진이 수정된 티켓이에요" },
+] as const;
+
+export type CancelReason = (typeof CANCEL_REASONS)[number]["value"];
+
+/** 우리가 잘못 확인한 것만 같은 티켓으로 다시 인증할 수 있음 (나머지는 DB unique 인덱스가 막음) */
+export const canRetryAfterCancel = (reason: CancelReason | null) =>
+  reason === "wrong_info";

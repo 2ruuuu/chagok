@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { RejectReason } from "@/constants/ticket-review";
+import type { CancelReason, RejectReason } from "@/constants/ticket-review";
 import { TICKET_IMAGE_BUCKET } from "@/lib/retention/daily-cleanup";
 import { createAdminClient } from "@/lib/supabase/admin-client";
 import type { ExtractedTicket } from "@/lib/ticket/extract";
@@ -15,7 +15,8 @@ export type TicketStatus =
   | "pending"
   | "verified"
   | "rejected"
-  | "released";
+  | "released"
+  | "canceled";
 
 export type AdminMovie = {
   id: string;
@@ -47,7 +48,7 @@ export const toAdminMovie = (row: MovieRow): AdminMovie => ({
   director: row.director,
 });
 
-export const TICKET_SELECT = `id, user_id, status, chain, theater, screen, screened_at, seats, seat, booking_number, movie_title, image_path, extracted, review_reason, reject_reason, hold_expires_at, created_at, requested_at, reviewed_at, movies(${MOVIE_SELECT})`;
+export const TICKET_SELECT = `id, user_id, status, chain, theater, screen, screened_at, seats, seat, booking_number, movie_title, image_path, extracted, review_reason, reject_reason, cancel_reason, hold_expires_at, created_at, requested_at, reviewed_at, movies(${MOVIE_SELECT}), cards(id), reviews(id)`;
 
 export type TicketRow = {
   id: string;
@@ -65,11 +66,15 @@ export type TicketRow = {
   extracted: Partial<ExtractedTicket> | null;
   review_reason: string | null;
   reject_reason: RejectReason | null;
+  cancel_reason: CancelReason | null;
   hold_expires_at: string | null;
   created_at: string;
   requested_at: string | null;
   reviewed_at: string | null;
   movies: MovieRow | null;
+  /** 티켓 하나에 하나씩이라(ticket_id unique) 배열이 아니라 객체로 옴 */
+  cards: { id: string } | null;
+  reviews: { id: string } | null;
 };
 
 export const toAdminTicket = (row: TicketRow) => ({
@@ -90,10 +95,14 @@ export const toAdminTicket = (row: TicketRow) => ({
   extracted: row.extracted,
   reviewReason: row.review_reason,
   rejectReason: row.reject_reason,
+  cancelReason: row.cancel_reason,
   createdAt: row.created_at,
   requestedAt: row.requested_at,
   reviewedAt: row.reviewed_at,
   movie: row.movies && toAdminMovie(row.movies),
+  /** 이 티켓으로 받은 카드 (휴지통에 있어도) · 쓴 관람 리뷰가 남아 있는지 */
+  hasCard: row.cards !== null,
+  hasReview: row.reviews !== null,
 });
 
 export type AdminTicket = ReturnType<typeof toAdminTicket>;

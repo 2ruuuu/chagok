@@ -40,7 +40,7 @@
 
 | 정보 | 기간 | 파기 |
 |---|---|---|
-| 티켓 사진 | 발급(verified_at) 후 90일 / 반려(reviewed_at) 후 30일 / released · holding은 올린 날부터 30일 / pending은 검수 끝날 때까지 | cron: Storage 삭제 -> image_path null |
+| 티켓 사진 | 발급(verified_at) 후 90일 (그 뒤 인증이 취소돼도 같은 기준) / 반려(reviewed_at) 후 30일 / released · holding은 올린 날부터 30일 / pending은 검수 끝날 때까지 | cron: Storage 삭제 -> image_path null |
 | 티켓 정보(지문) | 카드 · 관람 리뷰가 있는 동안, 둘 다 없으면 상영일(없으면 created_at)부터 1년. pending · 승인됐는데 카드를 안 받은 티켓(탈퇴 전) 제외, 사진 먼저 지워진 행만 | purge_expired_tickets (알림의 ticket_id는 null로) |
 | 티켓 인식 횟수 (recognize_usage) | 마지막으로 올린 날 것만, 탈퇴할 때까지 | 날이 바뀌면 덮어씀, 탈퇴하면 cascade |
 | 티켓이 안 읽힌 기록 (recognize_failures, 이유 · 시각만) | 30일 (탈퇴하면 cascade) | purge_expired_recognize_failures |
